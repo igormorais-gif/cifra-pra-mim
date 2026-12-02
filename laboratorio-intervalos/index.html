@@ -2,7 +2,7 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratório de Intervalos</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#222;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px 18px 42px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:inherit}header a{font-size:13px;text-decoration:none}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.045em;margin:22px 0 18px}h2{font-size:17px;margin:0}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #c9c7c0;border-radius:7px;padding:10px 13px;cursor:pointer;min-height:42px}button.active,button.primary{background:#222;color:white;border-color:#222}button:focus-visible,select:focus-visible{outline:2px solid #a52b32;outline-offset:2px}button:disabled{opacity:.4}nav,.line,.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{border-bottom:1px solid #ccc;padding-bottom:14px;margin-bottom:22px}nav button{flex:1}section{margin:20px 0}.line{margin:12px 0}.spread{justify-content:space-between}.pills button{min-width:40px;padding:7px 9px}.muted{font-size:12px;color:#686762}.scroll{overflow-x:auto;background:white;border:1px solid #e1dfd8;border-radius:9px;margin:16px 0;padding:6px;overscroll-behavior-x:contain}svg{width:100%;display:block;height:auto;min-width:710px}#board svg{min-width:660px}progress{width:100%;height:7px;accent-color:#222}#feedback{min-height:22px;font-size:14px}#hintText{min-height:18px;font-size:13px;color:#777}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#222;vertical-align:middle;margin-right:5px}footer{border-top:1px solid #ddd;margin-top:32px;padding-top:12px;font-size:11px;color:#777}[hidden]{display:none!important}label{font-size:12px;color:#555;display:grid;gap:4px}#targetControls{align-items:end}@media(max-width:600px){main{padding:16px 12px}button,select{font-size:14px}#board svg{min-width:610px}.pills{gap:5px}}
-.audio-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.playing{filter:drop-shadow(0 0 4px #b92e37)}[data-midi]{cursor:pointer}[data-midi]:focus-visible{outline:2px solid #b92e37}#source svg,#target svg{min-width:1020px}#mapNote{min-height:18px}</style></head><body><main><header><a href="../">← Hub</a><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
+.audio-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.playing{filter:drop-shadow(0 0 4px #b92e37)}[data-midi]{cursor:pointer}[data-midi]:focus-visible{outline:2px solid #b92e37}#source svg,#target svg{min-width:0;width:100%;height:auto} @media(max-width:720px){#source,#target{overflow-x:hidden;padding:6px 3px}#source svg+svg,#target svg+svg{border-top:1px solid #e1dfd8;margin-top:2px;padding-top:3px}}#mapNote{min-height:18px}</style></head><body><main><header><a href="../">← Hub</a><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Braço</button><button id="tabEx">2. Pentagrama</button></nav>
 <section id="map"><div class="line spread"><h2>Fundamental</h2><label>Referência<select id="root"></select></label></div><div class="audio-row"><button id="playRoots">▶ Ouvir fundamentais</button><span class="muted" id="mapNote">Toque nas notas do braço.</span></div><div id="board" class="scroll"></div><div class="muted"><span class="dot"></span>Fundamentais de referência · 5ª e 6ª cordas</div><div class="line spread"><h2>Intervalos</h2><button id="all">Todos</button></div><div class="pills" id="filter"></div></section>
 <section id="exercise" hidden><div class="line spread"><h2 id="stage"></h2><button id="new">Novo exercício</button></div><progress id="progress" max="14" value="0"></progress><div class="line spread muted"><span id="score"></span><span id="phase"></span></div><div class="audio-row"><button id="playSource">▶ Ouvir sequência</button><button id="playPair">▶ Ouvir intervalo</button><button id="stopAudio">■ Parar</button></div><div id="source" class="scroll"></div>
@@ -63,25 +63,35 @@ if(choices.length){trans=choices[rand(choices.length)];ok=true}}
 if(!ok){seq=[28,33,32,35,30,34,31,35].map(d=>({d,a:0}));trans=seq.map(n=>({d:n.d+1,a:pitch(n)+2-pitch({d:n.d+1,a:0})}))}
 made=[trans[0]];answers=[];stage=1;idx=0;dir=1;ghost=null;finished=false;$('feedback').textContent='';$('interval').value='';render();
 }
-function staff(notes,target){
-const x=i=>100+i*132,y=d=>142-(d-30)*7;
-let s='<svg viewBox="0 0 1080 235" role="img" aria-label="Pentagrama em clave de sol"><g stroke="#777" stroke-width="1">';
-for(let j=0;j<5;j++)s+='<path d="M10 '+(142-j*14)+' H1070"/>';
+function staffSystem(notes,target,start,end,mobile){
+const width=mobile?454:1080,step=mobile?116:132,x=i=>(mobile?78:100)+(i-start)*step,y=d=>142-(d-30)*7;
+let s='<svg viewBox="0 0 '+width+' 235" role="img" aria-label="Pentagrama em clave de sol"><g stroke="#777" stroke-width="1">';
+for(let j=0;j<5;j++)s+='<path d="M10 '+(142-j*14)+' H'+(width-10)+'"/>';
 s+='</g><path d="M314 801Q300 854 291 906Q282 958 282 1012Q282 1059 288.5 1100.5Q295 1142 307 1177Q320 1217 341 1252.5Q362 1288 385.5 1311Q409 1334 427 1334Q451 1334 493 1249Q514 1206 524 1156Q534 1106 534 1049Q534 978 515 907.5Q496 837 459.5 775Q423 713 372 666L407 498Q422 500 432 501Q442 502 447 502Q508 502 556 467.5Q604 433 632.5 377Q661 321 661 254Q661 177 621.5 115.5Q582 54 503 25Q508 8 532 -117Q538 -147 541 -164.5Q544 -182 545 -195Q546 -208 546 -225Q546 -275 521.5 -314.5Q497 -354 455.5 -376Q414 -398 363 -398Q311 -398 271 -378.5Q231 -359 208 -324.5Q185 -290 185 -245Q185 -197 211.5 -165Q238 -133 287 -133Q329 -133 355.5 -163.5Q382 -194 382 -236Q382 -272 357 -299Q332 -326 292 -326H282Q308 -365 364 -365Q433 -365 472 -320Q511 -275 511 -205Q511 -188 507 -159.5Q503 -131 493 -91Q483 -51 477.5 -25Q472 1 470 12Q436 2 390 2Q304 2 222 52Q142 102 96 184Q50 266 50 361Q50 451 91 530Q132 609 192.5 675Q253 741 314 801ZM341 826Q364 838 390 870.5Q416 903 440 945Q464 987 479 1029.5Q494 1072 494 1106Q494 1142 483 1163Q472 1184 445 1184Q421 1184 398.5 1162Q376 1140 358.5 1103.5Q341 1067 331 1022Q321 977 321 930Q321 898 327.5 872Q334 846 341 826ZM398 379Q371 373 347 353.5Q323 334 308.5 306.5Q294 279 294 248Q294 223 307 196.5Q320 170 339 154Q352 142 365 136Q380 129 380 123Q380 120 370 117Q332 126 301.5 151Q271 176 253.5 211.5Q236 247 236 287Q236 330 253.5 370Q271 410 302.5 442Q334 474 374 490L345 641Q229 547 174.5 456.5Q120 366 120 277Q120 212 154 156Q188 100 247 65.5Q306 31 380 31Q400 31 420.5 35Q441 39 464 45ZM495 55Q593 97 593 227Q593 270 571 305.5Q549 341 512 362Q475 383 429 383Z" transform="translate(20 142) scale(.056 -.056)" fill="#222"/>';
-function drawNote(n,xx,ghosted=false,naturalSign=false){let yy=y(n.d),q='<g data-midi="'+pitch(n)+'" role="button" tabindex="0" aria-label="'+name(n)+'" opacity="'+(ghosted?.32:1)+'" stroke="#222" fill="#222">';
+function drawNote(n,xx,ghosted=false,naturalSign=false,primary=false){let yy=y(n.d),q='<g '+(primary?'data-primary-note="1" ':'')+'data-midi="'+pitch(n)+'" role="button" tabindex="0" aria-label="'+name(n)+'" opacity="'+(ghosted?.32:1)+'" stroke="#222" fill="#222">';
 for(let d=28;d>=n.d;d-=2)q+='<path d="M'+(xx-12)+' '+y(d)+' h24"/>';
 for(let d=40;d<=n.d;d+=2)q+='<path d="M'+(xx-12)+' '+y(d)+' h24"/>';
 q+='<ellipse cx="'+xx+'" cy="'+yy+'" rx="8" ry="5.3" transform="rotate(-13 '+xx+' '+yy+')" fill="white" stroke-width="1.8"/>';
 if(n.a||naturalSign)q+='<text x="'+(xx-13)+'" y="'+(yy+5)+'" text-anchor="end" font-size="19" stroke="none">'+(n.a?acc(n.a):'♮')+'</text>';
 if(!ghosted)q+='<text x="'+xx+'" y="208" text-anchor="middle" font-size="14" stroke="none">'+name(n)+'</text>';return q+'</g>'}
-let accidentState={};notes.forEach((n,i)=>{s+=drawNote(n,x(i),false,n.a===0&&!!accidentState[n.d]);accidentState[n.d]=n.a});
+let accidentState={};for(let i=start;i<=end&&i<notes.length;i++){let n=notes[i];s+=drawNote(n,x(i),false,n.a===0&&!!accidentState[n.d],i!==start||start===0);accidentState[n.d]=n.a}
 let labels=target?answers.slice(0,notes.length-1):answers;
-labels.forEach((it,i)=>{s+='<text x="'+((x(i)+x(i+1))/2)+'" y="19" text-anchor="middle" font-size="15">'+it.label+(it.dir>0?'↑':'↓')+'</text><text x="'+((x(i)+x(i+1))/2)+'" y="36" text-anchor="middle" font-size="11">'+full(it.label)+'</text>'});
-if(stage===1&&!target){let a=seq[idx],b=seq[idx+1];s+='<path d="M'+(x(idx)+13)+' '+y(a.d)+' L'+(x(idx+1)-13)+' '+y(b.d)+'" stroke="#b92e37" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x(idx)+66)+'" y="20" text-anchor="middle" fill="#b92e37" font-size="18">?</text>';if(ghost)s+=drawNote(ghost,x(idx)+66,true)}
-if(stage===2&&target&&!finished)s+='<rect x="'+(x(idx+1)-18)+'" y="31" width="36" height="158" rx="5" fill="#b92e37" fill-opacity=".05" stroke="#b92e37" stroke-dasharray="4 4"/>';
+labels.forEach((it,i)=>{if(i<start||i+1>end)return;s+='<text x="'+((x(i)+x(i+1))/2)+'" y="19" text-anchor="middle" font-size="15">'+it.label+(it.dir>0?'↑':'↓')+'</text><text x="'+((x(i)+x(i+1))/2)+'" y="36" text-anchor="middle" font-size="'+(mobile?12:11)+'">'+full(it.label)+'</text>'});
+if(stage===1&&!target&&idx>=start&&idx+1<=end){let a=seq[idx],b=seq[idx+1];s+='<path d="M'+(x(idx)+13)+' '+y(a.d)+' L'+(x(idx+1)-13)+' '+y(b.d)+'" stroke="#b92e37" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x(idx)+step/2)+'" y="20" text-anchor="middle" fill="#b92e37" font-size="18">?</text>';if(ghost)s+=drawNote(ghost,x(idx)+step/2,true)}
+if(stage===2&&target&&!finished&&idx+1>start&&idx+1<=end)s+='<rect x="'+(x(idx+1)-18)+'" y="31" width="36" height="158" rx="5" fill="#b92e37" fill-opacity=".05" stroke="#b92e37" stroke-dasharray="4 4"/>';
 return s+'</svg>'}
+function staff(notes,target){
+const mobile=window.matchMedia('(max-width: 720px)').matches;
+if(!mobile)return staffSystem(notes,target,0,7,false);
+let last=target&&stage===2&&!finished?Math.min(7,idx+1):notes.length-1;
+let html='';for(let start=0;start<last||start===0;start+=3){html+=staffSystem(notes,target,start,Math.min(7,start+3),true)}
+return html;
+}
+function redrawStaves(){ $('source').innerHTML=staff(seq,false);$('target').innerHTML=staff(made,true); }
+const staffMedia=window.matchMedia('(max-width: 720px)');
+if(staffMedia.addEventListener)staffMedia.addEventListener('change',redrawStaves);else staffMedia.addListener(redrawStaves);
 function render(){
-$('source').innerHTML=staff(seq,false);$('target').innerHTML=staff(made,true);
+redrawStaves();
 $('stage').textContent=finished?'Concluído':stage===1?'Identificar':'Reproduzir';
 let done=answers.length+made.length-1;$('progress').value=done;$('score').textContent=done+' / 14';$('phase').textContent='Etapa '+stage+' de 2';
 $('identify').hidden=stage!==1;$('reproduce').hidden=stage!==2;$('targetControls').hidden=finished;$('up').classList.toggle('active',dir===1);$('down').classList.toggle('active',dir===-1);$('hintText').textContent='';
@@ -91,7 +101,7 @@ $('hint').onclick=()=>{const a=seq[idx],b=seq[idx+1],it=interval(a,b);if(it.n<5)
 function prefill(){let n=made[made.length-1];$('letter').value=mod(n.d,7);$('oct').value=Math.floor(n.d/7);$('acc').value=n.a}
 $('confirm1').onclick=()=>{let it=interval(seq[idx],seq[idx+1]);if($('interval').value!==it.label||dir!==it.dir){$('feedback').textContent='Tente novamente.';return}answers.push(it);idx++;ghost=null;$('interval').value='';$('feedback').textContent='Correto.';if(idx===7){stage=2;idx=0;prefill();$('feedback').textContent='Agora, a partir da nova nota.'}render()};
 $('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('acc').value},t=trans[idx+1];if(!t||n.d!==t.d||n.a!==t.a){$('feedback').textContent='Tente novamente.';return}made.push(n);idx++;finished=idx===7;$('feedback').textContent=finished?'Sequência concluída!':'Correto.';if(!finished)prefill();render()};
-function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-midi]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
+function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-primary-note]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
 $('playSource').onclick=()=>staffPlay('source',seq);$('playTarget').onclick=()=>staffPlay('target',made);$('playPair').onclick=()=>{if(stage===1)play([seq[idx],seq[idx+1]].map(n=>({midi:pitch(n)})));else if(made.length>1)play(made.slice(-2).map(n=>({midi:pitch(n)})))};
 $('stopAudio').onclick=stop;for(const id of ['source','target']){$(id).onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};$(id).onkeydown=$('board').onkeydown}
 $('new').onclick=generate;generate();
