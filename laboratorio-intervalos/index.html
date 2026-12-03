@@ -2,12 +2,12 @@
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Laboratório de Intervalos</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#222;font:15px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:24px 18px 42px}header{display:flex;justify-content:space-between;align-items:center;gap:12px}a{color:inherit}header a{font-size:13px;text-decoration:none}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-.045em;margin:22px 0 18px}h2{font-size:17px;margin:0}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #c9c7c0;border-radius:7px;padding:10px 13px;cursor:pointer;min-height:42px}button.active,button.primary{background:#222;color:white;border-color:#222}button:focus-visible,select:focus-visible{outline:2px solid #a52b32;outline-offset:2px}button:disabled{opacity:.4}nav,.line,.pills{display:flex;gap:8px;flex-wrap:wrap;align-items:center}nav{border-bottom:1px solid #ccc;padding-bottom:14px;margin-bottom:22px}nav button{flex:1}section{margin:20px 0}.line{margin:12px 0}.spread{justify-content:space-between}.pills button{min-width:40px;padding:7px 9px}.muted{font-size:12px;color:#686762}.scroll{overflow-x:auto;background:white;border:1px solid #e1dfd8;border-radius:9px;margin:16px 0;padding:6px;overscroll-behavior-x:contain}svg{width:100%;display:block;height:auto;min-width:710px}#board svg{min-width:660px}progress{width:100%;height:7px;accent-color:#222}#feedback{min-height:22px;font-size:14px}#hintText{min-height:18px;font-size:13px;color:#777}.dot{display:inline-block;width:13px;height:13px;border-radius:50%;background:#222;vertical-align:middle;margin-right:5px}footer{border-top:1px solid #ddd;margin-top:32px;padding-top:12px;font-size:11px;color:#777}[hidden]{display:none!important}label{font-size:12px;color:#555;display:grid;gap:4px}#targetControls{align-items:end}#nextInterval{font-size:15px;font-weight:650;color:#a52b32}#interval{max-width:100%}@media(max-width:600px){main{padding:16px 12px}button,select{font-size:14px}#board svg{min-width:610px}.pills{gap:5px}}
-.audio-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.playing{filter:drop-shadow(0 0 4px #b92e37)}[data-midi]{cursor:pointer}[data-midi]:focus-visible{outline:2px solid #b92e37}#source svg,#target svg{min-width:0;width:100%;height:auto} @media(max-width:720px){#source,#target{overflow-x:hidden;padding:6px 3px}#source svg+svg,#target svg+svg{border-top:1px solid #e1dfd8;margin-top:2px;padding-top:3px}}#mapNote{min-height:18px}</style></head><body><main><header><a href="../">← Hub</a><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
+.audio-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.playing{filter:drop-shadow(0 0 4px #b92e37)}[data-midi]{cursor:pointer}[data-midi]:focus-visible{outline:2px solid #b92e37}#source svg,#target svg,.historyStaff svg{min-width:0;width:100%;height:auto}#history details{border-bottom:1px solid #ddd;padding:9px 0}#history summary{cursor:pointer;font-weight:600} @media(max-width:720px){#source,#target{overflow-x:hidden;padding:6px 3px}#source svg+svg,#target svg+svg{border-top:1px solid #e1dfd8;margin-top:2px;padding-top:3px}}#mapNote{min-height:18px}</style></head><body><main><header><a href="../">← Hub</a><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Braço</button><button id="tabEx">2. Pentagrama</button></nav>
 <section id="map"><div class="line spread"><h2>Fundamental</h2><label>Referência<select id="root"></select></label></div><div class="audio-row"><button id="playRoots">▶ Ouvir fundamentais</button><span class="muted" id="mapNote">Toque nas notas do braço.</span></div><div id="board" class="scroll"></div><div class="muted"><span class="dot"></span>Fundamentais de referência · 5ª e 6ª cordas</div><div class="line spread"><h2>Intervalos</h2><button id="all">Todos</button></div><div class="pills" id="filter"></div></section>
-<section id="exercise" hidden><div class="line spread"><h2 id="stage"></h2><div class="line"><button id="new">Novo exercício</button><button id="fresh" hidden>Nova sequência</button></div></div><progress id="progress" max="14" value="0"></progress><div class="line spread muted"><span id="score"></span><span id="phase"></span></div><div class="audio-row"><button id="playSource">▶ Ouvir sequência</button><button id="playPair">▶ Ouvir intervalo</button><button id="stopAudio">■ Parar</button></div><div id="source" class="scroll"></div>
+<section id="exercise" hidden><div class="line spread"><h2 id="stage"></h2><div class="line"><button id="new">Trocar sequência</button></div></div><progress id="progress" max="14" value="0"></progress><div class="line spread muted"><span id="score"></span><span id="phase"></span></div><div class="audio-row"><button id="playSource">▶ Ouvir sequência</button><button id="playPair">▶ Ouvir intervalo</button><button id="stopAudio">■ Parar</button></div><div id="source" class="scroll"></div>
 <div id="identify"><div class="line"><select id="interval" aria-label="Intervalo"></select><button id="up" class="active" aria-label="Ascendente">↑</button><button id="down" aria-label="Descendente">↓</button><button id="confirm1" class="primary">Confirmar</button><button id="hint">Inversão</button></div></div><div id="hintText"></div>
-<div id="reproduce" hidden><div class="line spread"><h2>Reproduzir a sequência</h2><button id="playTarget">▶ Ouvir resposta</button></div><div id="nextInterval" class="line" role="status" aria-live="polite"></div><div id="target" class="scroll"></div><div id="targetControls" class="line"><label>Nota<select id="letter"></select></label><label>Acidente<select id="acc"><option value="-2">♭♭</option><option value="-1">♭</option><option value="0">♮</option><option value="1">♯</option><option value="2">𝄪</option></select></label><label>Oitava<select id="oct"></select></label><button id="confirm2" class="primary">Confirmar</button></div></div><p id="feedback" role="status" aria-live="polite"></p></section>
+<div id="reproduce" hidden><div class="line spread"><h2>Reproduzir a sequência</h2><button id="playTarget">▶ Ouvir resposta</button></div><div id="nextInterval" class="line" role="status" aria-live="polite"></div><div id="target" class="scroll"></div><div id="targetControls" class="line"><label>Nota<select id="letter"></select></label><label>Acidente<select id="acc"><option value="-2">♭♭</option><option value="-1">♭</option><option value="0">♮</option><option value="1">♯</option><option value="2">𝄪</option></select></label><label>Oitava<select id="oct"></select></label><button id="confirm2" class="primary">Confirmar</button></div></div><p id="feedback" role="status" aria-live="polite"></p><section id="history" hidden><h2>Transposições concluídas</h2><div id="historyList"></div></section></section>
 <footer>Referência pedagógica: Sérgio Benevenuto · Clareando os Intervalos</footer></main>
 <script>
 'use strict';
@@ -60,8 +60,8 @@ function interval(a,b){let n=Math.abs(b.d-a.d)+1,st=Math.abs(pitch(b)-pitch(a)),
 let opts=[];for(let n=2;n<=7;n++)for(let a=(n===4||n===5||n===2)?-1:-2;a<=1;a++)opts.push((a<0?'♭'.repeat(-a):'♯'.repeat(a))+n);
 $('interval').innerHTML='<option value="">Intervalo</option>'+opts.map(x=>'<option value="'+x+'">'+x+' — '+full(x)+'</option>').join('');
 $('letter').innerHTML=pt.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('');$('oct').innerHTML=[3,4,5,6].map(x=>'<option value="'+x+'">'+(x-1)+'</option>').join('');
-let seq=[],trans=[],made=[],answers=[],stage=1,idx=0,dir=1,ghost=null,finished=false,repeatRound=false;
-function generate(){stop();repeatRound=false;
+let seq=[],trans=[],made=[],answers=[],stage=1,idx=0,dir=1,ghost=null,finished=false,repeatRound=false,completedRounds=[];
+function generate(){stop();repeatRound=false;completedRounds=[];
 let ok=false;
 for(let attempt=0;attempt<150&&!ok;attempt++){
 seq=[{d:29+rand(8),a:rand(3)-1}];
@@ -75,6 +75,7 @@ function repeatIntervals(){
 if(!finished)return;
 stop();
 const previousSource=seq,previousTarget=made.map(n=>({...n}));
+completedRounds.push(previousTarget);
 const candidates=[];
 for(let d=26;d<=42;d++)for(let a=-1;a<=1;a++){
 const dd=d-previousTarget[0].d,shift=pitch({d,a})-pitch(previousTarget[0]);
@@ -82,11 +83,10 @@ if(!shift||!dd)continue;
 const t=previousTarget.map(n=>({d:n.d+dd,a:pitch(n)+shift-pitch({d:n.d+dd,a:0})}));
 if(t.every(n=>Math.abs(n.a)<=2&&n.d>=26&&n.d<=42))candidates.push(t);
 }
+const unused=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0])&&!completedRounds.some(round=>pitch(round[0])===pitch(t[0])));
 const preferred=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0]));
-seq=previousTarget;
-const pool=preferred.length?preferred:candidates;
+const pool=unused.length?unused:preferred.length?preferred:candidates;
 trans=pool.length?pool[rand(pool.length)]:previousSource.map(n=>({...n}));
-answers=seq.slice(1).map((n,i)=>interval(seq[i],n));
 made=[trans[0]];stage=2;idx=0;dir=1;ghost=null;finished=false;repeatRound=true;
 $('feedback').textContent='Mesmos intervalos, nova nota de partida.';prefill();render();
 }
@@ -116,12 +116,22 @@ return html;
 }
 function redrawStaves(){ $('source').innerHTML=staff(seq,false);$('target').innerHTML=staff(made,true); }
 const staffMedia=window.matchMedia('(max-width: 720px)');
-if(staffMedia.addEventListener)staffMedia.addEventListener('change',redrawStaves);else staffMedia.addListener(redrawStaves);
+function resizeStaves(){redrawStaves();$('historyList').dataset.count='-1';renderHistory()}
+if(staffMedia.addEventListener)staffMedia.addEventListener('change',resizeStaves);else staffMedia.addListener(resizeStaves);
+function renderHistory(){
+const list=$('historyList');
+$('history').hidden=completedRounds.length===0;
+if(+list.dataset.count===completedRounds.length)return;
+list.dataset.count=completedRounds.length;
+list.innerHTML=completedRounds.map((round,i)=>'<details><summary>Transposição '+(i+1)+' · '+name(round[0])+' · 7/7 ✓</summary><div class="scroll historyStaff">'+staff(round,false)+'</div></details>').join('');
+}
 function render(){
 redrawStaves();
 $('stage').textContent=finished?'Concluído':stage===1?'Identificar':repeatRound?'Transpor os mesmos intervalos':'Reproduzir';
-let total=repeatRound?7:14,done=(repeatRound?0:answers.length)+made.length-1;$('progress').max=total;$('progress').value=done;$('score').textContent=done+' / '+total;$('phase').textContent=repeatRound?'Nova transposição':'Etapa '+stage+' de 2';
-$('new').textContent=finished?'Próximo exercício':'Novo exercício';$('new').classList.toggle('primary',finished);$('fresh').hidden=!finished;
+let total=14+completedRounds.length*7,done=answers.length+completedRounds.length*7+made.length-1;
+$('progress').max=total;$('progress').value=done;$('score').textContent=done+' / '+total+' respostas corretas';$('phase').textContent=stage===1?'Etapa 1 de 2': 'Transposição '+(completedRounds.length+1)+(finished?' concluída':'');
+$('new').textContent=finished?'Continuar: nova transposição':'Trocar sequência';$('new').classList.toggle('primary',finished);$('new').hidden=!finished&&(stage!==1||answers.length>0);
+renderHistory();
 let next=stage===2&&!finished?answers[idx]:null;$('nextInterval').textContent=next?'Próximo: '+full(next.label)+' · '+(next.dir>0?'ascendente ↑':'descendente ↓'):'';$('nextInterval').hidden=!next;
 $('identify').hidden=stage!==1;$('reproduce').hidden=stage!==2;$('targetControls').hidden=finished;$('up').classList.toggle('active',dir===1);$('down').classList.toggle('active',dir===-1);$('hintText').textContent='';
 }
@@ -133,5 +143,5 @@ $('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('
 function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-primary-note]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
 $('playSource').onclick=()=>staffPlay('source',seq);$('playTarget').onclick=()=>staffPlay('target',made);$('playPair').onclick=()=>{if(stage===1)play([seq[idx],seq[idx+1]].map(n=>({midi:pitch(n)})));else if(made.length>1)play(made.slice(-2).map(n=>({midi:pitch(n)})))};
 $('stopAudio').onclick=stop;for(const id of ['source','target']){$(id).onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};$(id).onkeydown=$('board').onkeydown}
-$('new').onclick=()=>finished?repeatIntervals():generate();$('fresh').onclick=generate;generate();
+$('new').onclick=()=>{if(finished)repeatIntervals();else if(stage===1&&answers.length===0)generate()};$('historyList').onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};generate();
 </script></body></html>
