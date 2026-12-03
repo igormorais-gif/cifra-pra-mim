@@ -14,7 +14,14 @@
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
 const letters=['C','D','E','F','G','A','B'], natural=[0,2,4,5,7,9,11], degree=['1','♭2','2','♭3','3','4','♯4/♭5','5','♭6','6','♭7','7'];
 const pt=['Dó','Ré','Mi','Fá','Sol','Lá','Si'], ord=['','primeira','segunda','terça','quarta','quinta','sexta','sétima','oitava'];
-function intervalWords(label){if(label==='♯4/♭5')return ['quarta aumentada / quinta diminuta','4A / 5d'];if(label==='1')return ['fundamental','1J'];let n=+label.match(/\d+/)[0],perfect=[1,4,5,8].includes(n),delta=(label.match(/♯/g)||[]).length-(label.match(/♭/g)||[]).length;let quality=delta>0?'aumentada':delta===0?(perfect?'justa':'maior'):delta===-1&&!perfect?'menor':'diminuta';let suffix=delta>0?'A'.repeat(delta):delta===0?(perfect?'J':'M'):delta===-1&&!perfect?'m':'d'.repeat(-delta-(perfect?0:1));return [ord[n]+' '+quality,n+suffix]}
+function intervalWords(label){
+if(label==='♯4/♭5')return ['quarta aumentada / quinta diminuta','4aum / 5dim'];
+if(label==='1')return ['fundamental','1J'];
+let n=+label.match(/\d+/)[0],perfect=[1,4,5,8].includes(n),delta=(label.match(/♯/g)||[]).length-(label.match(/♭/g)||[]).length;
+let diminished=delta<0?Math.max(0,-delta-(perfect?0:1)):0;
+let quality=delta>1?'duplamente aumentada':delta===1?'aumentada':delta===0?(perfect?'justa':'maior'):delta===-1&&!perfect?'menor':diminished>1?'duplamente diminuta':'diminuta';
+let suffix=delta>0?(delta>1?'aum'.repeat(delta):'aum'):delta===0?(perfect?'J':'M'):delta===-1&&!perfect?'m':'dim'.repeat(diminished);
+return [ord[n]+' '+quality,n+suffix]}
 function full(label){let [words,notation]=intervalWords(label);return words+' ('+notation+')'}
 let audio, voices=[], run=0;
 function stop(){run++;for(const o of voices){try{o.stop()}catch(e){}}voices=[];document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
