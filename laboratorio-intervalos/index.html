@@ -91,35 +91,55 @@ function interval(a,b){let n=Math.abs(b.d-a.d)+1,st=Math.abs(pitch(b)-pitch(a)),
 let opts=[];for(let n=2;n<=7;n++)for(let a=(n===4||n===5||n===2)?-1:-2;a<=1;a++)opts.push((a<0?'♭'.repeat(-a):'♯'.repeat(a))+n);
 $('interval').innerHTML='<option value="">Intervalo</option>'+opts.map(x=>'<option value="'+x+'">'+x+' — '+full(x)+'</option>').join('');
 $('letter').innerHTML=pt.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('');$('oct').innerHTML=[3,4,5,6].map(x=>'<option value="'+x+'">'+(x-1)+'</option>').join('');
-let seq=[],trans=[],made=[],answers=[],stage=1,idx=0,dir=1,ghost=null,finished=false,repeatRound=false,completedRounds=[];
-function generate(){stop();repeatRound=false;completedRounds=[];
-let ok=false;
-for(let attempt=0;attempt<150&&!ok;attempt++){
-seq=[{d:29+rand(8),a:rand(3)-1}];
-while(seq.length<8){let b={d:28+rand(13),a:rand(4)===0?(rand(2)?1:-1):0},a=seq[seq.length-1],it=interval(a,b);if(it.n>=2&&it.n<=7&&opts.includes(it.label)&&it.st>0&&Math.sign(b.d-a.d)===it.dir)seq.push(b)}
-let choices=[];for(let dd=-3;dd<=3;dd++)for(let aa=-1;aa<=1;aa++){if(!dd)continue;let start={d:seq[0].d+dd,a:aa},shift=pitch(start)-pitch(seq[0]);let t=seq.map(n=>{let d=n.d+dd;return {d,a:pitch(n)+shift-pitch({d,a:0})}});if(t.every(n=>Math.abs(n.a)<=2&&n.d>=26&&n.d<=42))choices.push(t)}
-if(choices.length){trans=choices[rand(choices.length)];ok=true}}
-if(!ok){seq=[28,33,32,35,30,34,31,35].map(d=>({d,a:0}));trans=seq.map(n=>({d:n.d+1,a:pitch(n)+2-pitch({d:n.d+1,a:0})}))}
-made=[trans[0]];answers=[];stage=1;idx=0;dir=1;ghost=null;finished=false;$('feedback').textContent='';$('interval').value='';render();
+let seq=[],trans=[],made=[],answers=[],stage=1,idx=0,dir=1,ghost=null,finished=false,completedRounds=[];
+const patternKey=notes=>notes.slice(1).map((n,i)=>{let it=interval(notes[i],n);return it.label+':'+it.dir}).join('|');
+const usedPatterns=new Set();
+function validPair(a,b){const it=interval(a,b);return it.n>=2&&it.n<=7&&opts.includes(it.label)&&it.st>0&&Math.sign(b.d-a.d)===it.dir}
+function targetChoices(source){
+let choices=[];
+for(let dd=-3;dd<=3;dd++)for(let aa=-1;aa<=1;aa++){
+if(!dd)continue;
+let start={d:source[0].d+dd,a:aa},shift=pitch(start)-pitch(source[0]);if(!shift)continue;
+let t=source.map(n=>{let d=n.d+dd;return {d,a:pitch(n)+shift-pitch({d,a:0})}});
+if(t.every(n=>Math.abs(n.a)<=2&&n.d>=26&&n.d<=42))choices.push(t);
 }
-function repeatIntervals(){
-if(!finished)return;
+return choices;
+}
+function createSequence(){
+for(let attempt=0;attempt<250;attempt++){
+let source=[{d:29+rand(8),a:rand(3)-1}];
+for(let i=1;i<8;i++){
+const prev=source[i-1],choices=[];
+for(let d=28;d<=40;d++)for(let a=-1;a<=1;a++)if(validPair(prev,{d,a}))choices.push({d,a});
+if(!choices.length)break;
+const naturals=choices.filter(n=>n.a===0),pool=rand(4)!==0&&naturals.length?naturals:choices;
+source.push(pool[rand(pool.length)]);
+}
+if(source.length!==8||usedPatterns.has(patternKey(source)))continue;
+const choices=targetChoices(source);
+if(choices.length)return {source,target:choices[rand(choices.length)]};
+}
+// Finite fallback search: all-natural patterns that can be transposed up an octave.
+function search(notes){
+if(notes.length===8)return usedPatterns.has(patternKey(notes))?null:{source:notes,target:notes.map(n=>({d:n.d+7,a:n.a}))};
+for(let d=28;d<=35;d++){
+let n={d,a:0};
+if(notes.length&&!validPair(notes[notes.length-1],n))continue;
+let result=search([...notes,n]);if(result)return result;
+}
+return null;
+}
+return search([]);
+}
+function generate(archive=false){
+const next=createSequence();
+if(!next){$('feedback').textContent='Não foi possível gerar outra estrutura inédita nesta sessão.';return}
 stop();
-const previousSource=seq,previousTarget=made.map(n=>({...n}));
-completedRounds.push({source:previousSource.map(n=>({...n})),target:previousTarget,answers:answers.map(it=>({...it}))});
-const candidates=[];
-for(let d=26;d<=42;d++)for(let a=-1;a<=1;a++){
-const dd=d-previousTarget[0].d,shift=pitch({d,a})-pitch(previousTarget[0]);
-if(!shift||!dd)continue;
-const t=previousTarget.map(n=>({d:n.d+dd,a:pitch(n)+shift-pitch({d:n.d+dd,a:0})}));
-if(t.every(n=>Math.abs(n.a)<=2&&n.d>=26&&n.d<=42))candidates.push(t);
-}
-const unused=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0])&&!completedRounds.some(round=>pitch(round.target[0])===pitch(t[0])));
-const preferred=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0]));
-const pool=unused.length?unused:preferred.length?preferred:candidates;
-trans=pool.length?pool[rand(pool.length)]:previousSource.map(n=>({...n}));
-seq=previousTarget;made=[trans[0]];answers=[];stage=1;idx=0;dir=1;ghost=null;finished=false;repeatRound=true;
-$('interval').value='';$('feedback').textContent='Identifique os intervalos novamente na sequência transposta.';render();
+if(archive)completedRounds.push({source:seq.map(n=>({...n})),target:made.map(n=>({...n})),answers:answers.map(it=>({...it}))});
+seq=next.source;trans=next.target;usedPatterns.add(patternKey(seq));
+made=[trans[0]];answers=[];stage=1;idx=0;dir=1;ghost=null;finished=false;
+$('feedback').textContent=archive?'Nova estrutura intervalar. Identifique os intervalos.':'';
+$('interval').value='';render();
 }
 function staffSystem(notes,target,start,end,mobile,archivedLabels=null){
 const width=mobile?454:1080,step=mobile?116:132,x=i=>(mobile?78:100)+(i-start)*step,y=d=>142-(d-30)*7;
@@ -185,5 +205,5 @@ $('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('
 function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-primary-note]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
 $('playSource').onclick=()=>staffPlay('source',seq);$('playTarget').onclick=()=>staffPlay('target',made);$('playPair').onclick=()=>{if(stage===1)play([seq[idx],seq[idx+1]].map(n=>({midi:pitch(n)})));else if(made.length>1)play(made.slice(-2).map(n=>({midi:pitch(n)})))};
 $('stopAudio').onclick=stop;for(const id of ['source','target']){$(id).onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};$(id).onkeydown=$('board').onkeydown}
-$('new').onclick=()=>{if(finished)repeatIntervals();else if(stage===1&&answers.length===0&&completedRounds.length===0)generate()};$('historyList').onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};generate();
+$('new').onclick=()=>{if(finished){generate(true);$('stage').scrollIntoView({block:'start'})}else if(stage===1&&answers.length===0&&completedRounds.length===0)generate()};$('historyList').onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};generate();
 </script></body></html>
