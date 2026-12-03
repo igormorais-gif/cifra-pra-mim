@@ -7,7 +7,7 @@
 <section id="map"><div class="line spread"><h2>Fundamental</h2><label>Referência<select id="root"></select></label></div><div class="audio-row"><button id="playRoots">▶ Ouvir fundamentais</button><span class="muted" id="mapNote">Toque nas notas do braço.</span></div><div id="board" class="scroll"></div><div class="muted"><span class="dot"></span>Fundamentais de referência · 5ª e 6ª cordas</div><div class="line spread"><h2>Intervalos</h2><button id="all">Todos</button></div><div class="pills" id="filter"></div></section>
 <section id="exercise" hidden><div class="line spread"><h2 id="stage"></h2><div class="line"><button id="new">Trocar sequência</button></div></div><progress id="progress" max="14" value="0"></progress><div class="line spread muted"><span id="score"></span><span id="phase"></span></div><div class="audio-row"><button id="playSource">▶ Ouvir sequência</button><button id="playPair">▶ Ouvir intervalo</button><button id="stopAudio">■ Parar</button></div><div id="source" class="scroll"></div>
 <div id="identify"><div class="line"><select id="interval" aria-label="Intervalo"></select><button id="up" class="active" aria-label="Ascendente">↑</button><button id="down" aria-label="Descendente">↓</button><button id="confirm1" class="primary">Confirmar</button><button id="hint">Inversão</button></div></div><div id="hintText"></div>
-<div id="reproduce" hidden><div class="line spread"><h2>Reproduzir a sequência</h2><button id="playTarget">▶ Ouvir resposta</button></div><div id="nextInterval" class="line" role="status" aria-live="polite"></div><div id="target" class="scroll"></div><div id="targetControls" class="line"><label>Nota<select id="letter"></select></label><label>Acidente<select id="acc"><option value="-2">♭♭</option><option value="-1">♭</option><option value="0">♮</option><option value="1">♯</option><option value="2">𝄪</option></select></label><label>Oitava<select id="oct"></select></label><button id="confirm2" class="primary">Confirmar</button></div></div><p id="feedback" role="status" aria-live="polite"></p><section id="history" hidden><h2>Transposições concluídas</h2><div id="historyList"></div></section></section>
+<div id="reproduce" hidden><div class="line spread"><h2>Reproduzir a sequência</h2><button id="playTarget">▶ Ouvir resposta</button></div><div id="nextInterval" class="line" role="status" aria-live="polite"></div><div id="target" class="scroll"></div><div id="targetControls" class="line"><label>Nota<select id="letter"></select></label><label>Acidente<select id="acc"><option value="-2">♭♭</option><option value="-1">♭</option><option value="0">♮</option><option value="1">♯</option><option value="2">𝄪</option></select></label><label>Oitava<select id="oct"></select></label><button id="confirm2" class="primary">Confirmar</button></div></div><p id="feedback" role="status" aria-live="polite"></p><section id="history" hidden><h2>Exercícios concluídos</h2><div id="historyList"></div></section></section>
 <footer>Referência pedagógica: Sérgio Benevenuto · Clareando os Intervalos</footer></main>
 <script>
 'use strict';
@@ -75,7 +75,7 @@ function repeatIntervals(){
 if(!finished)return;
 stop();
 const previousSource=seq,previousTarget=made.map(n=>({...n}));
-completedRounds.push(previousTarget);
+completedRounds.push({source:previousSource.map(n=>({...n})),target:previousTarget,answers:answers.map(it=>({...it}))});
 const candidates=[];
 for(let d=26;d<=42;d++)for(let a=-1;a<=1;a++){
 const dd=d-previousTarget[0].d,shift=pitch({d,a})-pitch(previousTarget[0]);
@@ -83,14 +83,14 @@ if(!shift||!dd)continue;
 const t=previousTarget.map(n=>({d:n.d+dd,a:pitch(n)+shift-pitch({d:n.d+dd,a:0})}));
 if(t.every(n=>Math.abs(n.a)<=2&&n.d>=26&&n.d<=42))candidates.push(t);
 }
-const unused=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0])&&!completedRounds.some(round=>pitch(round[0])===pitch(t[0])));
+const unused=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0])&&!completedRounds.some(round=>pitch(round.target[0])===pitch(t[0])));
 const preferred=candidates.filter(t=>pitch(t[0])!==pitch(previousSource[0]));
 const pool=unused.length?unused:preferred.length?preferred:candidates;
 trans=pool.length?pool[rand(pool.length)]:previousSource.map(n=>({...n}));
-made=[trans[0]];stage=2;idx=0;dir=1;ghost=null;finished=false;repeatRound=true;
-$('feedback').textContent='Mesmos intervalos, nova nota de partida.';prefill();render();
+seq=previousTarget;made=[trans[0]];answers=[];stage=1;idx=0;dir=1;ghost=null;finished=false;repeatRound=true;
+$('interval').value='';$('feedback').textContent='Identifique os intervalos novamente na sequência transposta.';render();
 }
-function staffSystem(notes,target,start,end,mobile){
+function staffSystem(notes,target,start,end,mobile,archivedLabels=null){
 const width=mobile?454:1080,step=mobile?116:132,x=i=>(mobile?78:100)+(i-start)*step,y=d=>142-(d-30)*7;
 let s='<svg viewBox="0 0 '+width+' 235" role="img" aria-label="Pentagrama em clave de sol"><g stroke="#777" stroke-width="1">';
 for(let j=0;j<5;j++)s+='<path d="M10 '+(142-j*14)+' H'+(width-10)+'"/>';
@@ -102,16 +102,16 @@ q+='<ellipse cx="'+xx+'" cy="'+yy+'" rx="8" ry="5.3" transform="rotate(-13 '+xx+
 if(n.a||naturalSign)q+='<text x="'+(xx-13)+'" y="'+(yy+5)+'" text-anchor="end" font-size="19" stroke="none">'+(n.a?acc(n.a):'♮')+'</text>';
 if(!ghosted)q+='<text x="'+xx+'" y="208" text-anchor="middle" font-size="14" stroke="none">'+name(n)+'</text>';return q+'</g>'}
 let accidentState={};for(let i=start;i<=end&&i<notes.length;i++){let n=notes[i];s+=drawNote(n,x(i),false,n.a===0&&!!accidentState[n.d],i!==start||start===0);accidentState[n.d]=n.a}
-let labels=target?answers.slice(0,finished?notes.length-1:notes.length):answers;
-labels.forEach((it,i)=>{if(i<start||i+1>end)return;let mid=(x(i)+x(i+1))/2,active=target&&!finished&&i===idx,fill=active?'#b92e37':'#222',[words,notation]=intervalWords(it.label);s+='<g fill="'+fill+'" text-anchor="middle"><text x="'+mid+'" y="15" font-size="15" font-weight="'+(active?700:400)+'">'+it.label+(it.dir>0?'↑':'↓')+'</text><text x="'+mid+'" y="29" font-size="'+(mobile?11:12)+'">'+(mobile?words:full(it.label))+'</text>';if(mobile)s+='<text x="'+mid+'" y="41" font-size="12">('+notation+')</text>';s+='</g>'});
-if(stage===1&&!target&&idx>=start&&idx+1<=end){let a=seq[idx],b=seq[idx+1];s+='<path d="M'+(x(idx)+13)+' '+y(a.d)+' L'+(x(idx+1)-13)+' '+y(b.d)+'" stroke="#b92e37" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x(idx)+step/2)+'" y="20" text-anchor="middle" fill="#b92e37" font-size="18">?</text>';if(ghost)s+=drawNote(ghost,x(idx)+step/2,true)}
-if(stage===2&&target&&!finished&&idx+1>start&&idx+1<=end)s+='<rect x="'+(x(idx+1)-18)+'" y="31" width="36" height="158" rx="5" fill="#b92e37" fill-opacity=".05" stroke="#b92e37" stroke-dasharray="4 4"/>';
+let labels=archivedLabels??(target?answers.slice(0,finished?notes.length-1:notes.length):answers);
+labels.forEach((it,i)=>{if(i<start||i+1>end)return;let mid=(x(i)+x(i+1))/2,active=!archivedLabels&&target&&!finished&&i===idx,fill=active?'#b92e37':'#222',[words,notation]=intervalWords(it.label);s+='<g fill="'+fill+'" text-anchor="middle"><text x="'+mid+'" y="15" font-size="15" font-weight="'+(active?700:400)+'">'+it.label+(it.dir>0?'↑':'↓')+'</text><text x="'+mid+'" y="29" font-size="'+(mobile?11:12)+'">'+(mobile?words:full(it.label))+'</text>';if(mobile)s+='<text x="'+mid+'" y="41" font-size="12">('+notation+')</text>';s+='</g>'});
+if(!archivedLabels&&stage===1&&!target&&idx>=start&&idx+1<=end){let a=seq[idx],b=seq[idx+1];s+='<path d="M'+(x(idx)+13)+' '+y(a.d)+' L'+(x(idx+1)-13)+' '+y(b.d)+'" stroke="#b92e37" stroke-width="1.5" stroke-dasharray="4 3"/><text x="'+(x(idx)+step/2)+'" y="20" text-anchor="middle" fill="#b92e37" font-size="18">?</text>';if(ghost)s+=drawNote(ghost,x(idx)+step/2,true)}
+if(!archivedLabels&&stage===2&&target&&!finished&&idx+1>start&&idx+1<=end)s+='<rect x="'+(x(idx+1)-18)+'" y="31" width="36" height="158" rx="5" fill="#b92e37" fill-opacity=".05" stroke="#b92e37" stroke-dasharray="4 4"/>';
 return s+'</svg>'}
-function staff(notes,target){
+function staff(notes,target,archivedLabels=null){
 const mobile=window.matchMedia('(max-width: 720px)').matches;
-if(!mobile)return staffSystem(notes,target,0,7,false);
-let last=target&&stage===2&&!finished?Math.min(7,idx+1):notes.length-1;
-let html='';for(let start=0;start<last||start===0;start+=3){html+=staffSystem(notes,target,start,Math.min(7,start+3),true)}
+if(!mobile)return staffSystem(notes,target,0,7,false,archivedLabels);
+let last=!archivedLabels&&target&&stage===2&&!finished?Math.min(7,idx+1):notes.length-1;
+let html='';for(let start=0;start<last||start===0;start+=3){html+=staffSystem(notes,target,start,Math.min(7,start+3),true,archivedLabels)}
 return html;
 }
 function redrawStaves(){ $('source').innerHTML=staff(seq,false);$('target').innerHTML=staff(made,true); }
@@ -123,14 +123,14 @@ const list=$('historyList');
 $('history').hidden=completedRounds.length===0;
 if(+list.dataset.count===completedRounds.length)return;
 list.dataset.count=completedRounds.length;
-list.innerHTML=completedRounds.map((round,i)=>'<details><summary>Transposição '+(i+1)+' · '+name(round[0])+' · 7/7 ✓</summary><div class="scroll historyStaff">'+staff(round,false)+'</div></details>').join('');
+list.innerHTML=completedRounds.map((round,i)=>'<details><summary>Exercício '+(i+1)+' · '+name(round.source[0])+' → '+name(round.target[0])+' · 14/14 ✓</summary><p class="muted">Identificação</p><div class="scroll historyStaff">'+staff(round.source,false,round.answers)+'</div><p class="muted">Reprodução</p><div class="scroll historyStaff">'+staff(round.target,false,round.answers)+'</div></details>').join('');
 }
 function render(){
 redrawStaves();
-$('stage').textContent=finished?'Concluído':stage===1?'Identificar':repeatRound?'Transpor os mesmos intervalos':'Reproduzir';
-let total=14+completedRounds.length*7,done=answers.length+completedRounds.length*7+made.length-1;
-$('progress').max=total;$('progress').value=done;$('score').textContent=done+' / '+total+' respostas corretas';$('phase').textContent=stage===1?'Etapa 1 de 2': 'Transposição '+(completedRounds.length+1)+(finished?' concluída':'');
-$('new').textContent=finished?'Continuar: nova transposição':'Trocar sequência';$('new').classList.toggle('primary',finished);$('new').hidden=!finished&&(stage!==1||answers.length>0);
+$('stage').textContent=finished?'Concluído':stage===1?'Identificar':'Reproduzir';
+let total=14*(completedRounds.length+1),done=answers.length+completedRounds.length*14+made.length-1;
+$('progress').max=total;$('progress').value=done;$('score').textContent=done+' / '+total+' respostas corretas';$('phase').textContent='Exercício '+(completedRounds.length+1)+' · '+(finished?'Concluído':'Etapa '+stage+' de 2');
+$('new').textContent=finished?'Novo exercício':'Trocar sequência';$('new').classList.toggle('primary',finished);$('new').hidden=!finished&&(stage!==1||answers.length>0||completedRounds.length>0);
 renderHistory();
 let next=stage===2&&!finished?answers[idx]:null;$('nextInterval').textContent=next?'Próximo: '+full(next.label)+' · '+(next.dir>0?'ascendente ↑':'descendente ↓'):'';$('nextInterval').hidden=!next;
 $('identify').hidden=stage!==1;$('reproduce').hidden=stage!==2;$('targetControls').hidden=finished;$('up').classList.toggle('active',dir===1);$('down').classList.toggle('active',dir===-1);$('hintText').textContent='';
@@ -147,5 +147,5 @@ $('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('
 function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-primary-note]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
 $('playSource').onclick=()=>staffPlay('source',seq);$('playTarget').onclick=()=>staffPlay('target',made);$('playPair').onclick=()=>{if(stage===1)play([seq[idx],seq[idx+1]].map(n=>({midi:pitch(n)})));else if(made.length>1)play(made.slice(-2).map(n=>({midi:pitch(n)})))};
 $('stopAudio').onclick=stop;for(const id of ['source','target']){$(id).onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};$(id).onkeydown=$('board').onkeydown}
-$('new').onclick=()=>{if(finished)repeatIntervals();else if(stage===1&&answers.length===0)generate()};$('historyList').onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};generate();
+$('new').onclick=()=>{if(finished)repeatIntervals();else if(stage===1&&answers.length===0&&completedRounds.length===0)generate()};$('historyList').onclick=e=>{let g=e.target.closest('[data-midi]');if(g)play([{midi:+g.dataset.midi,el:g}])};generate();
 </script></body></html>
