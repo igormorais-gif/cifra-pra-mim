@@ -137,6 +137,15 @@
 .hat-reset{margin-top:8px;background:#386a58;color:#fff;border:1px solid #73ac95;border-radius:7px;padding:8px;font-weight:700;cursor:pointer}
 .hat-note{font-size:10px;color:#b2c8bf;line-height:1.45;margin:9px 0 0}
 @media(max-width:620px){.hat-grid,.hat-vol-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+<style>
+.surdo-pattern{margin:10px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.surdo-beat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#222931;border:1px solid #474b52;border-radius:8px;padding:6px 4px}
+.surdo-cell{font-size:9px;text-align:center;display:grid;gap:4px;place-items:center;min-height:45px;color:#b8b8bf}
+.surdo-cell b{font-size:11px;color:#f3d282;font-variant-numeric:tabular-nums}
+.surdo-cell.off{opacity:.40}
+.surdo-caption{font-size:10px;line-height:1.45;color:#c3c3cb}
+@media(max-width:620px){.surdo-pattern{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><main class="shell"><div class="eyebrow">LABORATÓRIO DE CAIXAS · LEVADA DA MOCIDADE</div><h1>Caixa da Mocidade</h1><p class="sub">Pegada tradicional · samples de caixa acústica · 2/4</p><section class="panel">
 <div class="tempo-board"><div class="tempo-head"><span>POSIÇÕES · 2/4</span><div class="bpm-box"><button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button><label for="bpm"><output id="bpmValue">103</output> BPM</label><button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button></div></div><input id="bpm" type="range" min="55" max="160" step="1" value="103" aria-label="Andamento em BPM"><div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div><div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div><details class="sync-adjust"><summary>Ajuste fino da sincronia</summary><div class="sync-controls"><span>Imagem</span><input id="sync" aria-label="Ajuste visual de sincronia" type="range" min="-150" max="150" value="0" step="5"><output id="syncValue">0 ms</output></div></details></div>
 
@@ -181,7 +190,9 @@
         <option value="low">Bumbo grave</option>
       </select>
     </label>
-    <span class="microhint">1º seco · 2º encorpado · madeira audível no celular</span>
+    <span class="microhint">8 ataques em 16 posições · mesma programação de tempo e dinâmica do surdo/bumbo documentado</span>
+         <div id="surdoPattern" class="surdo-pattern" aria-label="Oito ataques do surdo-bumbo distribuídos em 16 posições"></div>
+         <span class="surdo-caption">Intensidades relativas: 100, 30, 100, 30, 100, 60, 100 e 60%. Madeira e bumbo grave preservados.</span>
   </div>
   <div class="roll-level">
  <label for="rollLevel">Volume exclusivo da rufada (Ilha) <output id="rollLevelValue">130%</output></label>
@@ -189,17 +200,13 @@
  <p class="source" id="rollSourceStatus">Preparado para tentar uma gravação real CC0 durante a reprodução.</p>
  <p class="source">Amostra externa: Iwan Sounds and DIY / Wikimedia Commons, CC0; há fallback local se indisponível.</p>
  </div>
- <div class="micro-ruler"><span>Caixa: <b>0 · +12 · −20 · −20 ms</b> (editável)</span><span>Hi-hat: <b>0 · +12 · −17 · −17 ms</b></span></div>
-  <div class="microlevel">
-    <label for="ghostLevel">Golpes leves: <output id="ghostLevelVal" for="ghostLevel">62%</output></label>
-    <input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes não acentuados">
-  </div>
-  <p class="microhint">A/B compara uma frase reta e outra deslocada sem interromper o loop. Para voltar ao padrão original, use “Padrão do Reel” nos controles abaixo. Os deslocamentos são experimentais, não medições da Mocidade.</p>
+ <div class="micro-ruler"><span>Caixa + Hi-hat: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo (8 ataques): <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div>
+
+<p class="microhint">Caixa e hi-hat compartilham os <b>mesmos deslocamentos e percentuais nas 16 posições</b>. O clique segue os oito ataques do surdo/bumbo documentado. Reto zera os deslocamentos; A/B compara uma volta reta e outra deslocada.</p>
   <details class="microdetails">
-    <summary>Editar os 16 golpes · quatro grupos de semicolcheias</summary>
-    <div class="micropresets"><button type="button" id="microReel">Padrão do Reel</button><button type="button" id="microSoft">Suave</button><button type="button" id="microZero">Reto (0 ms)</button></div>
+    <summary>Conferir os 16 golpes da caixa · microtempo e intensidade</summary>
     <div class="microgrid" id="microSliders"></div>
-    <p class="microhint">Valores positivos atrasam e negativos adiantam. Os quatro tempos de semínima formam dois compassos em 2/4. Os valores do Reel são experimentais, não medições da bateria da Mocidade.</p>
+    <p class="microhint">Os valores da caixa acompanham automaticamente os 16 controles do hi-hat. Na União da Ilha, a 15ª posição continua a rufada da 14ª, sem criar novo golpe.</p>
   </details>
 </section>
 
@@ -290,16 +297,8 @@ let ACCENT=STROKE.map(s=>s==='TA'||s==='CA');
 let DYNAMIC=STROKE.map((s,i)=>ACCENT[i]?'accent':'ghost');
 let VELOCITY=STROKE.map(()=>1);
 function accentGain(index){
- const syllable=STROKE[index%16];
- if(rhythmKind==='ilha'){
-  const k=index%16,v=ISLAND_VELOCITY[k],kind=DYNAMIC[k];
-  if(!syllable)return 0;
-  if(syllable==='CRRRR')return .62*v;
-  if(kind==='accent')return .80*(.87+.13*v);
-  if(kind==='secondary')return .70*(.86+.14*v);
-  return ghostLevel*(.90+.10*v);
- }
- return syllable==='TA'?.80:syllable==='CA'?.74:ghostLevel;
+ const k=index%16;
+ return STROKE[k]?hatLevels[k]/100*.80:0;
 }
 const POSITIONS=['1','e','&','a','2','e','&','a'];
 const E=id=>document.getElementById(id);
@@ -308,7 +307,7 @@ const bpmSlider=E('bpm'), bpmValue=E('bpmValue'), syncSlider=E('sync'), syncValu
 let bpm=103, syncMs=0, ctx=null, samples=null, running=false, loading=false, raf=0, timer=0;
 let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
-let microMode='shifted',microOffsets=Array.from({length:4},()=>[0,12,-20,-20]).flat(),loopParts=[];
+let microMode='shifted',microOffsets=Array.from({length:4},()=>[0,12,-17,-17]).flat(),loopParts=[];
 let ghostLevel=.62; // QUI/TI equilibrados; CO da Ilha preserva dinamica relativa
 let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 let rollLevel=1.30,rollSample=null;
@@ -316,6 +315,23 @@ let rollLevel=1.30,rollSample=null;
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
 let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatLevel=.55,hatBus=null,hatHighlighted=-1;
 const HAT_SHIFTS=[0,12,-17,-17];
+
+// Bumbo/surdo da matriz de referencia: apenas oito ataques em 16 passos.
+// Índices e percentuais do dossie E3 (não são medidas de uma bateria de escola).
+const SURDO_STEPS=[0,3,4,7,8,11,12,15];
+const SURDO_LEVELS=[100,30,100,30,100,60,100,60];
+const SURDO_OFFSETS_MS=[0,-8,0,-17,0,-17,0,0];
+const SURDO_BY_STEP=Object.fromEntries(SURDO_STEPS.map((step,j)=>[step,{level:SURDO_LEVELS[j],offset:SURDO_OFFSETS_MS[j]}]));
+function surdoTiming(step){
+ if(microMode==='straight'||(microMode==='ab'&&step<16))return 0;
+ return (SURDO_BY_STEP[step%16]?.offset||0)/1000;
+}
+function syncCaixaDynamics(){
+ ACCENT=STROKE.map((note,i)=>!!note&&hatLevels[i]>=85);
+ DYNAMIC=STROKE.map((note,i)=>!note?'ghost':hatLevels[i]>=85?'accent':hatLevels[i]>=65?'secondary':'ghost');
+ VELOCITY=hatLevels.map(v=>v/100);
+}
+
 function hatTiming(i){
  return microMode==='straight'||(microMode==='ab'&&i<16)?0:HAT_SHIFTS[i%4]/1000;
 }
@@ -352,7 +368,7 @@ function renderHatSliders(){
   slider.addEventListener('input',()=>{
    hatLevels[i]=Number(slider.value);
    E('hatLV'+i).textContent=slider.value+'%';
-   updateHatGrid();
+   syncCaixaDynamics();renderPatternMeter();renderMicroControls();updateHatGrid();updateArrivalTimeline();
   });
   slider.addEventListener('change',()=>{if(running)launchLoop();});
  }
@@ -360,6 +376,7 @@ function renderHatSliders(){
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const tick=()=>60/bpm/4;
+syncCaixaDynamics();
 function renderPatternMeter(){
  E('meter').innerHTML=[0,1].map(bar=>
   '<div class="measure" role="group" aria-label="Compasso '+(bar+1)+'">'+
@@ -490,10 +507,7 @@ function loopAbsolutePhase(){
  const n=loopStepCount(),x=(ctx.currentTime-origin)/tick();
  return (x%n+n)%n;
 }
-function activeOffset(step){
- if(microMode==='straight'||(microMode==='ab'&&step<16))return 0;
- return microOffsets[step%16]/1000;
-}
+function activeOffset(step){return hatTiming(step);}
 function renderLoopBuffers(){
  const rate=ctx.sampleRate,steps=loopStepCount(),unit=tick(),frames=Math.max(1,Math.round(steps*unit*rate));
  const drum=ctx.createBuffer(1,frames,rate),data=drum.getChannelData(0);
@@ -520,7 +534,7 @@ function renderLoopBuffers(){
  }
 
 
- function addRecordedRoll(start,duration){
+ function addRecordedRoll(start,duration,velocity){
   if(!rollSample)return false;
   const input=rollSample.data;
   const count=Math.max(2,Math.round(duration*rate));
@@ -532,7 +546,7 @@ function renderLoopBuffers(){
    const value=input[ix]*(1-fraction)+input[Math.min(ix+1,input.length-1)]*fraction;
    const attack=Math.sin(Math.PI/2*Math.min(1,t/.007));
    const release=Math.sin(Math.PI/2*Math.min(1,(duration-t)/.023));
-   const amplitude=rollLevel*attack*Math.max(0,release);
+   const amplitude=rollLevel*velocity*attack*Math.max(0,release);
    data[((begin+p)%frames+frames)%frames]+=value*amplitude;
   }
   return true;
@@ -551,7 +565,7 @@ function renderLoopBuffers(){
   const count=Math.ceil(duration*rate),smooth=1-Math.exp(-2*Math.PI*5350/rate);
   const offsets=[.004,.009,.015,.021,.013,.019,.011,.025,.017];
   const rates=[1,.986,1.018,1.004,.976,1.012,.996,1.025,.992];
-  const gain=.57*(.80+.20*velocity)*rollLevel*2.65;
+  const gain=.57*velocity*rollLevel*2.65;
   let filtered=0;
   for(let p=0;p<count;p++){
    const t=p/rate,u=t/duration;
@@ -606,45 +620,43 @@ function renderLoopBuffers(){
    // Microtiming pode adiantar o CO: a rufada deve terminar ANTES dele.
    const coTime=(i+2)*unit+activeOffset(i+2);
    const len=Math.max(.065,coTime-start-.014);
-   if(!addRecordedRoll(start,len))addBuzzRoll(start,len,ISLAND_VELOCITY[13]);
+   const rollVelocity=hatLevels[k]/100;
+   if(rollVelocity>0&&!addRecordedRoll(start,len,rollVelocity))addBuzzRoll(start,len,rollVelocity);
    continue;
   }
   const kind=DYNAMIC[k],sample=(kind==='accent'||kind==='secondary')?samples.accent:samples.ghost;
   addSample(sample,start,accentGain(k),kind);
  }
- // Duas vozes independentes no mesmo relogio: bumbo subgrave e bloco de madeira.
- // Madeira tem energia em 700-2400 Hz para o alto-falante do celular.
- for(let i=0;i<steps;i+=4){
-  const second=(Math.floor(i/4)%2)===1,base=Math.round(i*unit*rate);
-  const wantLow=kickTone==='low'||kickTone==='both';
-  const wantWood=kickTone==='wood'||kickTone==='both';
-  const lowAmp=kickTone==='both'?.72:1;
-  const woodAmp=kickTone==='both'?.76:1;
+
+ // Clique: exatamente as 8 posicoes, 8 offsets e 8 intensidades do bumbo/surdo.
+ // Ausencia de ataque continua sendo ausencia; os percentuais controlam ganho linear.
+ for(let i=0;i<steps;i++){
+  const surdo=SURDO_BY_STEP[i%16];
+  if(!surdo||surdo.level<=0)continue;
+  const at=i*unit+surdoTiming(i),base=Math.round(at*rate),v=surdo.level/100;
+  const main=i%4===0;
+  const wantLow=kickTone==='low'||kickTone==='both',wantWood=kickTone==='wood'||kickTone==='both';
+  const lowScale=kickTone==='both'?.72:1,woodScale=kickTone==='both'?.76:1;
   if(wantLow){
-   const duration=second?.175:.105,amp=(second?.58:.36)*lowAmp;
+   const duration=main?.165:.105;
    for(let p=0;p<Math.round(duration*rate);p++){
-    const t=p/rate,env=Math.exp(-t/(second?.058:.036));
-    const phase=2*Math.PI*((second?107:121)*t-(second?160:185)*t*t/2);
-    const fundamental=Math.sin(phase),harmonic=Math.sin(2*phase)*.27;
-    const transient=Math.sin(2*Math.PI*260*t)*.1*Math.exp(-t/.006);
-    const onset=Math.min(1,t/.0015);
-    kick[(base+p)%frames]+=amp*onset*env*(.77*fundamental+harmonic+transient);
+    const t=p/rate,env=Math.exp(-t/(main?.052:.036)),onset=Math.min(1,t/.0015);
+    const phase=2*Math.PI*((main?107:121)*t-(main?160:185)*t*t/2);
+    const fundamental=.77*Math.sin(phase)+.27*Math.sin(2*phase);
+    const transient=.10*Math.sin(2*Math.PI*260*t)*Math.exp(-t/.006);
+    kick[((base+p)%frames+frames)%frames]+=.56*v*lowScale*onset*env*(fundamental+transient);
    }
   }
   if(wantWood){
-   let seed=0x5ed12+i*173,noiseHP=0;
-   const length=Math.round(.070*rate);
-   for(let p=0;p<length;p++){
-    const t=p/rate,env=Math.exp(-t/(second?.017:.012));
-    // Tom de madeira afinado no medio-agudo, com transiente porcussivo curto.
-    const phase=2*Math.PI*(second?725:835)*t;
-    const woodTone=Math.sin(phase)*.50+Math.sin(phase*1.47)*.25+Math.sin(phase*2.23)*.15;
+   let seed=(0x5ed12+i*173)|0,noiseHP=0;
+   for(let p=0;p<Math.round(.065*rate);p++){
+    const t=p/rate,env=Math.exp(-t/(main?.017:.012)),onset=Math.min(1,t/.0009);
+    const phase=2*Math.PI*(main?725:835)*t;
+    const tone=.50*Math.sin(phase)+.25*Math.sin(phase*1.47)+.15*Math.sin(phase*2.23);
     seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
     const noise=(seed>>>0)/2147483648-1;
     noiseHP+=.12*(noise-noiseHP);
-    const tick=noiseHP*.37*Math.exp(-t/.007);
-    const onset=Math.min(1,t/.0009);
-    kick[(base+p)%frames]+=(second?.59:.45)*woodAmp*env*onset*(woodTone+tick);
+    kick[((base+p)%frames+frames)%frames]+=.56*v*woodScale*env*onset*(tone+noiseHP*.37*Math.exp(-t/.007));
    }
   }
  }
@@ -735,11 +747,11 @@ function updateArrivalTimeline(){
  const phrase=Math.floor(elapsed/span);
  const shifted=microMode==='shifted'||(microMode==='ab'&&phrase%2!==0);
  const displayMode=shifted?'deslocado':'reto';
- const key=[rhythmKind,microMode,displayMode,arrivalScale,bpm,microOffsets.join(',')].join('|');
+ const key=[rhythmKind,microMode,displayMode,arrivalScale,bpm,HAT_SHIFTS.join(','),hatLevels.join(',')].join('|');
  if(key!==arrivalSignature){
   const factor=arrivalScale==='zoom'?3:1;
   for(let i=0;i<16;i++){
-   const syllable=STROKE[i],ms=shifted?microOffsets[i]:0;
+   const syllable=STROKE[i],ms=shifted?HAT_SHIFTS[i%4]:0;
    // Deslocamento apresentado como fracacao da largura de uma semicolcheia.
    // No zoom a DISTANCIA GRAFICA aumenta 3x, os ms sonoros nao mudam.
    const fraction=Math.max(-.7,Math.min(.7,ms/(step*1000)*factor));
@@ -777,7 +789,7 @@ function updateArrivalTimeline(){
   }
   if(hit>=0){
    const dot=E('arrivalDot'+hit);if(dot)dot.classList.add('is-sounding');
-   const syllable=STROKE[hit],ms=shifted?microOffsets[hit]:0;
+   const syllable=STROKE[hit],ms=shifted?HAT_SHIFTS[hit%4]:0;
    E('arrivalLive').textContent='Ouvindo · tempo '+(Math.floor(hit/4)+1)+' · '+syllable+' · '+(ms>0?'+':'')+ms+' ms · '+displayMode;
   }else E('arrivalLive').textContent='Visualização pronta · toque em Reproduzir para acompanhar o ataque.';
   arrivalLastHit=hit;
@@ -792,6 +804,7 @@ function setRhythm(kind){
  ACCENT=kind==='ilha'?ISLAND_ACCENT.slice():STROKE.map(s=>s==='TA'||s==='CA');
  DYNAMIC=STROKE.map((s,i)=>kind==='ilha'?(ACCENT[i]?'accent':s==='PA'?'secondary':'ghost'):(ACCENT[i]?'accent':'ghost'));
  VELOCITY=kind==='ilha'?ISLAND_VELOCITY.slice():STROKE.map(()=>1);
+ syncCaixaDynamics();
  renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
  E('rhythmCaption').textContent=kind==='ilha'
@@ -819,33 +832,22 @@ function microStatus(){
  if(running)status.textContent='LOOP contínuo · '+({straight:'reto',shifted:'microtiming',ab:'comparação A/B'}[microMode])+' · 16 golpes sem pausa na virada';
 }
 function renderMicroControls(){
- const groups=E('microSliders');groups.textContent='';
- for(let b=0;b<4;b++){
-  const card=document.createElement('section');card.className='microgroup';
-  const title=document.createElement('h3');title.textContent=(b<2?'1º':'2º')+' compasso · tempo '+(b%2+1);card.appendChild(title);
-  const slots=document.createElement('div');slots.className='microslots';
-  for(let n=0;n<4;n++){
-   const i=b*4+n,field=document.createElement('label');field.className='microslot';
-   const num=document.createElement('strong');num.textContent=(STROKE[i]||'~')+' · '+(n+1)+'ª';
-   const val=document.createElement('output');val.id='microValue'+i;val.textContent=(microOffsets[i]>0?'+':'')+microOffsets[i]+' ms';
-   const slider=document.createElement('input');slider.type='range';slider.min='-40';slider.max='40';slider.step='1';slider.value=String(microOffsets[i]);
-   slider.id='micro'+i;slider.setAttribute('aria-label','Deslocamento do golpe '+(i+1)+' em milissegundos');
-   slider.addEventListener('input',()=>{
-     microOffsets[i]=Number(slider.value);val.textContent=(microOffsets[i]>0?'+':'')+microOffsets[i]+' ms';updateArrivalTimeline();
-   });
-   slider.addEventListener('change',()=>{if(running)launchLoop();});
-   field.append(num,val,slider);slots.appendChild(field);
-  }
-  card.appendChild(slots);groups.appendChild(card);
- }
+ const groups=E('microSliders');if(!groups)return;
+ groups.innerHTML=[0,1,2,3].map(b=>'<section class="microgroup"><h3>Tempo '+(b+1)+'</h3><div class="microslots">'+
+  [0,1,2,3].map(n=>{
+   const i=b*4+n,v=hatLevels[i],offset=HAT_SHIFTS[n],label=STROKE[i]||'~';
+   return '<div class="microslot"><strong>'+label+' · '+(n+1)+'ª</strong><output>'+(offset>0?'+':'')+offset+' ms</output><output>'+v+'%</output></div>';
+  }).join('')+'</div></section>').join('');
 }
-function applyMicroPreset(pattern){
- for(let b=0;b<4;b++)for(let i=0;i<4;i++)microOffsets[b*4+i]=pattern[i];
- renderMicroControls();
- if(running)launchLoop();
- updateArrivalTimeline();
+function renderSurdoPattern(){
+ const root=E('surdoPattern');if(!root)return;
+ root.innerHTML=[0,1,2,3].map(b=>'<div class="surdo-beat">'+
+ [0,1,2,3].map(n=>{
+  const i=b*4+n,x=SURDO_BY_STEP[i];
+  return '<span class="surdo-cell '+(x?'':'off')+'" title="'+(x?'Surdo '+(i+1)+': '+x.level+'% / '+x.offset+' ms':'Sem golpe')+'"><small>'+(i+1)+'</small><b>'+(x?x.level+'%':'—')+'</b><small>'+(x?(x.offset>0?'+':'')+x.offset+' ms':'·')+'</small></span>';
+ }).join('')+'</div>').join('');
 }
-
+renderSurdoPattern();
 function stopVoices(){
   stopLoop();
   for(const voice of scheduled){try{voice.stop()}catch(_e){}try{voice.disconnect()}catch(_e){}}
@@ -1008,25 +1010,17 @@ reset.addEventListener('click',()=>{
 document.querySelectorAll('[data-micro]').forEach(button=>{
  button.addEventListener('click',()=>setMicroMode(button.dataset.micro));
 });
-E('microReel').addEventListener('click',()=>applyMicroPreset([0,12,-20,-20]));
-E('microSoft').addEventListener('click',()=>applyMicroPreset([0,6,-10,-10]));
-E('microZero').addEventListener('click',()=>applyMicroPreset([0,0,0,0]));
 E('rollLevel').addEventListener('input',event=>{
  rollLevel=Number(event.target.value)/100;
  E('rollLevelValue').textContent=Math.round(rollLevel*100)+'%';
 });
 E('rollLevel').addEventListener('change',()=>{if(running&&rhythmKind==='ilha')launchLoop();});
-E('ghostLevel').addEventListener('input',event=>{
- ghostLevel=Number(event.target.value)/100;
- E('ghostLevelVal').textContent=Math.round(ghostLevel*100)+'%';
-});
-E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
 function setKickGain(){
  if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
 E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);updateHatGrid();});
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
- E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();renderHatSliders();updateHatGrid();if(running)launchLoop();});
+ E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();syncCaixaDynamics();renderPatternMeter();renderMicroControls();renderHatSliders();updateHatGrid();updateArrivalTimeline();if(running)launchLoop();});
  renderHatSliders();updateHatGrid();
  E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();});
 E('kickTimbre').addEventListener('change',event=>{
