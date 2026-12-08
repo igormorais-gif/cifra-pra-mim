@@ -301,7 +301,7 @@
     }
   ],
   "aplicacao_no_laboratorio_2026_12_08": {
-    "hipotese": "Igualar microtempo e niveis individuais da caixa ao hi-hat; substituir clique regular por oito ataques de bumbo/surdo transcritos da configuracao observada.",
+    "hipotese": "Igualar somente os deslocamentos temporais da caixa ao hi-hat; preservar acentuacao, niveis e timbres de cada levada. Manter clique com oito ataques de bumbo/surdo transcritos da configuracao observada.",
     "caixa": {
       "voz": "Manter silabas, manulacao e ataques da levada selecionada (Mocidade, reta, Ilha)",
       "deslocamento_reto_ms": [
@@ -316,26 +316,8 @@
         -17,
         -17
       ],
-      "intensidade_por_posicao_pct": "Vinculada ao vetor hi_hat das 16 posicoes; mudancas no editor do hi-hat aplicam-se a caixa.",
-      "intensidades_iniciais_pct": [
-        90,
-        62,
-        75,
-        58,
-        94,
-        52,
-        62,
-        65,
-        83,
-        83,
-        79,
-        100,
-        60,
-        85,
-        100,
-        46
-      ],
-      "excecao": "Na Ilha antiga, a posicao 15 e continuacao da rufada iniciada na 14. Nao se adiciona ataque independente."
+      "intensidade_por_posicao_pct": "Independente do hi-hat. Usa a dinâmica e o padrão de acentos originais da levada selecionada (Mocidade, reta ou Ilha). TA = 0.80, CA = 0.74 e golpes leves = 0.62 por padrão, reguláveis no controle de golpes leves. União da Ilha preserva sua tabela original de acentos e velocidades.",
+      "excecao": "Na União da Ilha antiga, a posição 15 é continuação da rufada iniciada na posição 14; sua dinâmica e volume próprios são preservados, sem novo ataque."
     },
     "clique_surdobumbo": {
       "ataques": [
@@ -381,7 +363,7 @@
       "ausencias": "As demais 8 posicoes nao produzem ataque.",
       "timbres": "Bumbo grave, Madeira e Grave + Madeira; os percentuais sao ganhos relativos dentro da voz."
     },
-    "comparacao_ab": "Primeira volta sem deslocamentos; segunda volta com offsets de caixa/hi-hat e surdo documentados; intensidades iguais nas duas voltas.",
-    "restricao": "O motor de audio e os samples nao reproduzem a curva interna do aplicativo original. A matriz de caixa do preset original permanece no dossie como referencia, nao e o novo padrao da caixa."
+    "comparacao_ab": "Primeira volta reta e segunda volta deslocada. Intensidades de caixa, hi-hat e clique mantidas em cada volta, independentes entre as três vozes.",
+    "restricao": "Intensidades da matriz observada permanecem no hi-hat e no clique; a caixa conserva as acentuacoes da levada. Os deslocamentos temporais caixa/hi-hat compartilham o vetor hibrido. Timbres e curvas de volume sao do laboratorio."
   }
 }
