@@ -206,7 +206,7 @@
 @media(max-width:620px){.hat-grid,.hat-vol-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 <style>
-.surdo-pattern{margin:10px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.surdo-pattern{flex-basis:100%;width:100%;margin:10px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .surdo-beat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#222931;border:1px solid #474b52;border-radius:8px;padding:6px 4px}
 .surdo-cell{font-size:9px;text-align:center;display:grid;gap:4px;place-items:center;min-height:45px;color:#b8b8bf}
 .surdo-cell b{font-size:11px;color:#f3d282;font-variant-numeric:tabular-nums}
@@ -269,7 +269,7 @@
 </section>
 
   <div class="micro-kick" role="group" aria-label="Clique bumbo para acompanhar a levada">
-    <label for="kickToggle"><input type="checkbox" id="kickToggle" checked> 🥁 Clique bumbo</label>
+    <label for="kickToggle"><input type="checkbox" id="kickToggle" checked> 🥁 Clique / surdo</label>
     <label for="kickVolume">Volume <output id="kickVolumeValue" for="kickVolume">45%</output></label>
     <input type="range" min="0" max="100" value="45" step="1" id="kickVolume" aria-label="Volume do clique bumbo">
     <label for="kickTimbre" class="timbre-label">Timbre
@@ -917,6 +917,7 @@ function setMicroMode(next){
  if(running)launchLoop();
  updateArrivalTimeline();
  updateHatGrid();
+ renderSurdoPattern();
  microStatus();
 }
 function microStatus(){
@@ -932,10 +933,16 @@ function renderMicroControls(){
 }
 function renderSurdoPattern(){
  const root=E('surdoPattern');if(!root)return;
+ const steps=running&&ctx?Math.max(0,(outputClock()-origin)/tick()):phaseOnPause;
+ const shifted=microMode==='shifted'||(microMode==='ab'&&Math.floor(steps/16)%2===1);
+ const signature=(shifted?'shifted':'straight')+'|'+(kickOn?'on':'off');
+ if(root.dataset.signature===signature)return;
+ root.dataset.signature=signature;
+ root.style.opacity=kickOn?'1':'.5';
  root.innerHTML=[0,1,2,3].map(b=>'<div class="surdo-beat">'+
  [0,1,2,3].map(n=>{
-  const i=b*4+n,x=SURDO_BY_STEP[i];
-  return '<span class="surdo-cell '+(x?'':'off')+'" title="'+(x?'Surdo '+(i+1)+': '+x.level+'% / '+x.offset+' ms':'Sem golpe')+'"><small>'+(i+1)+'</small><b>'+(x?x.level+'%':'—')+'</b><small>'+(x?(x.offset>0?'+':'')+x.offset+' ms':'·')+'</small></span>';
+  const i=b*4+n,x=SURDO_BY_STEP[i],ms=x&&shifted?x.offset:0;
+  return '<span class="surdo-cell '+(x?'':'off')+'" title="'+(x?'Clique '+(i+1)+': '+x.level+'% / '+ms+' ms':'Sem golpe')+'"><small>'+(i+1)+'</small><b>'+(x?x.level+'%':'—')+'</b><small>'+(x?(ms>0?'+':'')+ms+' ms':'·')+'</small></span>';
  }).join('')+'</div>').join('');
 }
 renderSurdoPattern();
@@ -1129,6 +1136,7 @@ function render(){
     core.setAttribute('r',String((strong?11:4)+(strong?12:4)*t));
   }
   updateHatGrid();
+  renderSurdoPattern();
   if(running)raf=requestAnimationFrame(render);
 }
 async function start(){
@@ -1179,7 +1187,7 @@ E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&c
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
  E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();syncCaixaDynamics();renderPatternMeter();renderMicroControls();renderHatSliders();updateHatGrid();updateArrivalTimeline();if(running)launchLoop();});
  renderHatSliders();updateHatGrid();
- E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();});
+ E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();renderSurdoPattern();});
 E('kickTimbre').addEventListener('change',event=>{
  kickTone=event.target.value;
  if(running)launchLoop();
