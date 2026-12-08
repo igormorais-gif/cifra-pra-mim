@@ -442,7 +442,7 @@ async function ensureAudio(){
   ctx??=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   if(ctx.state==='suspended')await ctx.resume();
   if(!kickBus){kickBus=ctx.createGain();kickBus.gain.value=kickOn?kickLevel:0;kickBus.connect(ctx.destination);}
- if(!hatBus){hatBus=ctx.createGain();hatBus.gain.value=hatLevel;hatBus.connect(ctx.destination);}
+ if(!hatBus){hatBus=ctx.createGain();hatBus.gain.value=hatOn?hatLevel:0;hatBus.connect(ctx.destination);}
   if(samples)return;
   const [ghost,accent]=await Promise.all([
     ctx.decodeAudioData(bufferFromBase64(SAMPLE_GHOST_B64)),
@@ -792,7 +792,7 @@ function setRhythm(kind){
  ACCENT=kind==='ilha'?ISLAND_ACCENT.slice():STROKE.map(s=>s==='TA'||s==='CA');
  DYNAMIC=STROKE.map((s,i)=>kind==='ilha'?(ACCENT[i]?'accent':s==='PA'?'secondary':'ghost'):(ACCENT[i]?'accent':'ghost'));
  VELOCITY=kind==='ilha'?ISLAND_VELOCITY.slice():STROKE.map(()=>1);
- renderPatternMeter();renderMicroControls();updateArrivalTimeline();
+ renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
  E('rhythmCaption').textContent=kind==='ilha'
    ?'União da Ilha antiga: PA–CO–PA–PA–CO–PA–PA–CO / PA–CO–PA–PA–CO–CRRRR–(~)–CO. Rufada de uma colcheia; acentos e manulação preservados.'
@@ -802,6 +802,7 @@ function setRhythm(kind){
  if(kind!=='mocidade'){
   microMode='straight';
   document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro==='straight')));
+  updateHatGrid();
  }
  if(running){launchLoop();microStatus();}
  else{status.textContent='Levada selecionada: '+(kind==='ilha'?'União da Ilha antiga':kind==='reta'?'TA–QUI–TI–CA':'Mocidade');render();}
