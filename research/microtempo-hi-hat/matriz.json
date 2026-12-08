@@ -1,0 +1,303 @@
+{
+  "versao": "1.0",
+  "data": "2026-12-08",
+  "projeto": "Essência do Lúdico",
+  "natureza": "Transcrição de configuração observada e hipótese híbrida proposta pelo usuário",
+  "fonte": "Dossiê microtempo e intensidade v1.1, fornecido pelo usuário; configuração observada no aplicativo Ciclos Rítmicos (André Hosoi).",
+  "ressalvas": [
+    "Offsets originais do hi-hat: 0, 0, -17, -17 ms.",
+    "Offset +12 ms na segunda semicolcheia é híbrido proposto pelo usuário a partir de demonstração relatada em Reels; vídeo original não incluído no dossiê.",
+    "Intensidades são percentuais exibidos na interface; curva de ganho interna desconhecida.",
+    "Valores não são medições da bateria da Mocidade.",
+    "Caixa e bumbo registrados aqui são parte da configuração observada; o laboratório de caixa mantém a sua própria levada, não substituída por esta."
+  ],
+  "modo_do_laboratorio": {
+    "reto_ms": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "deslocado_ms": [
+      0,
+      12,
+      -17,
+      -17
+    ],
+    "ab": "Uma volta reta e outra deslocada, alternadas, com 16 passos por volta"
+  },
+  "posicoes": [
+    {
+      "posicao": 1,
+      "tempo": 1,
+      "subdivisao": 1,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 100
+        },
+        "caixa": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 60
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 0,
+          "intensidade_pct_interface": 90
+        }
+      }
+    },
+    {
+      "posicao": 2,
+      "tempo": 1,
+      "subdivisao": 2,
+      "vozes": {
+        "bumbo": null,
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 12,
+          "intensidade_pct_interface": 62
+        }
+      }
+    },
+    {
+      "posicao": 3,
+      "tempo": 1,
+      "subdivisao": 3,
+      "vozes": {
+        "bumbo": null,
+        "caixa": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 60
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 75
+        }
+      }
+    },
+    {
+      "posicao": 4,
+      "tempo": 1,
+      "subdivisao": 4,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": -8,
+          "intensidade_pct_interface": 30
+        },
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 58
+        }
+      }
+    },
+    {
+      "posicao": 5,
+      "tempo": 2,
+      "subdivisao": 1,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 100
+        },
+        "caixa": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 100
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 0,
+          "intensidade_pct_interface": 94
+        }
+      }
+    },
+    {
+      "posicao": 6,
+      "tempo": 2,
+      "subdivisao": 2,
+      "vozes": {
+        "bumbo": null,
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 12,
+          "intensidade_pct_interface": 52
+        }
+      }
+    },
+    {
+      "posicao": 7,
+      "tempo": 2,
+      "subdivisao": 3,
+      "vozes": {
+        "bumbo": null,
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 62
+        }
+      }
+    },
+    {
+      "posicao": 8,
+      "tempo": 2,
+      "subdivisao": 4,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 30
+        },
+        "caixa": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 30
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 65
+        }
+      }
+    },
+    {
+      "posicao": 9,
+      "tempo": 3,
+      "subdivisao": 1,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 100
+        },
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 0,
+          "intensidade_pct_interface": 83
+        }
+      }
+    },
+    {
+      "posicao": 10,
+      "tempo": 3,
+      "subdivisao": 2,
+      "vozes": {
+        "bumbo": null,
+        "caixa": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 60
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 12,
+          "intensidade_pct_interface": 83
+        }
+      }
+    },
+    {
+      "posicao": 11,
+      "tempo": 3,
+      "subdivisao": 3,
+      "vozes": {
+        "bumbo": null,
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 79
+        }
+      }
+    },
+    {
+      "posicao": 12,
+      "tempo": 3,
+      "subdivisao": 4,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 60
+        },
+        "caixa": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 100
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 100
+        }
+      }
+    },
+    {
+      "posicao": 13,
+      "tempo": 4,
+      "subdivisao": 1,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 100
+        },
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 0,
+          "intensidade_pct_interface": 60
+        }
+      }
+    },
+    {
+      "posicao": 14,
+      "tempo": 4,
+      "subdivisao": 2,
+      "vozes": {
+        "bumbo": null,
+        "caixa": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 30
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": 0,
+          "deslocamento_hibrido_ms": 12,
+          "intensidade_pct_interface": 85
+        }
+      }
+    },
+    {
+      "posicao": 15,
+      "tempo": 4,
+      "subdivisao": 3,
+      "vozes": {
+        "bumbo": null,
+        "caixa": {
+          "deslocamento_ms": -17,
+          "intensidade_pct_interface": 30
+        },
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 100
+        }
+      }
+    },
+    {
+      "posicao": 16,
+      "tempo": 4,
+      "subdivisao": 4,
+      "vozes": {
+        "bumbo": {
+          "deslocamento_ms": 0,
+          "intensidade_pct_interface": 60
+        },
+        "caixa": null,
+        "hi_hat": {
+          "deslocamento_original_ms": -17,
+          "deslocamento_hibrido_ms": -17,
+          "intensidade_pct_interface": 46
+        }
+      }
+    }
+  ]
+}
