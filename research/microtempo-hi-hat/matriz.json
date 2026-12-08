@@ -299,5 +299,89 @@
         }
       }
     }
-  ]
+  ],
+  "aplicacao_no_laboratorio_2026_12_08": {
+    "hipotese": "Igualar microtempo e niveis individuais da caixa ao hi-hat; substituir clique regular por oito ataques de bumbo/surdo transcritos da configuracao observada.",
+    "caixa": {
+      "voz": "Manter silabas, manulacao e ataques da levada selecionada (Mocidade, reta, Ilha)",
+      "deslocamento_reto_ms": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "deslocamento_deslocado_ms": [
+        0,
+        12,
+        -17,
+        -17
+      ],
+      "intensidade_por_posicao_pct": "Vinculada ao vetor hi_hat das 16 posicoes; mudancas no editor do hi-hat aplicam-se a caixa.",
+      "intensidades_iniciais_pct": [
+        90,
+        62,
+        75,
+        58,
+        94,
+        52,
+        62,
+        65,
+        83,
+        83,
+        79,
+        100,
+        60,
+        85,
+        100,
+        46
+      ],
+      "excecao": "Na Ilha antiga, a posicao 15 e continuacao da rufada iniciada na 14. Nao se adiciona ataque independente."
+    },
+    "clique_surdobumbo": {
+      "ataques": [
+        1,
+        4,
+        5,
+        8,
+        9,
+        12,
+        13,
+        16
+      ],
+      "deslocamentos_deslocado_ms": [
+        0,
+        -8,
+        0,
+        -17,
+        0,
+        -17,
+        0,
+        0
+      ],
+      "deslocamentos_reto_ms": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "intensidades_pct": [
+        100,
+        30,
+        100,
+        30,
+        100,
+        60,
+        100,
+        60
+      ],
+      "ausencias": "As demais 8 posicoes nao produzem ataque.",
+      "timbres": "Bumbo grave, Madeira e Grave + Madeira; os percentuais sao ganhos relativos dentro da voz."
+    },
+    "comparacao_ab": "Primeira volta sem deslocamentos; segunda volta com offsets de caixa/hi-hat e surdo documentados; intensidades iguais nas duas voltas.",
+    "restricao": "O motor de audio e os samples nao reproduzem a curva interna do aplicativo original. A matriz de caixa do preset original permanece no dossie como referencia, nao e o novo padrao da caixa."
+  }
 }
