@@ -178,6 +178,32 @@
 .roll-level output{font-variant-numeric:tabular-nums;color:#f2c453}
 .roll-level input{width:100%;height:22px;accent-color:#f2c453}
 .roll-level .source{color:#b7bbc4;font-size:10px;line-height:1.45;margin:5px 0 0}
+
+.hat-panel{padding:12px;background:#1b2928;border:1px solid #4c7770;border-radius:12px;margin:11px 0;color:#d6f1e8}
+.hat-head,.hat-volume{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:12px}
+.hat-head strong{font-size:14px;letter-spacing:.02em}
+.hat-head label{display:flex;align-items:center;gap:8px;font-weight:700}
+.hat-head input{accent-color:#55d3a6;width:18px;height:18px}
+.hat-volume{justify-content:flex-start;margin:11px 0 7px}
+.hat-volume input,.hat-vol-sliders input{accent-color:#55d3a6;max-width:140px}
+.hat-pattern{font-size:11px;color:#c5eee0;margin:5px 0}
+.hat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:12px}
+.hat-beat{background:#223634;border:1px solid #45625c;border-radius:8px;padding:6px 3px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
+.hat-step{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:58px;min-width:0;border-radius:5px}
+.hat-step.playing{background:#54a18b60}
+.hat-step i{display:block;border-radius:50%;background:#5fe2b7}
+.hat-step small{font-size:9px;font-variant-numeric:tabular-nums;color:#e0f6ee}
+.hat-step em{font-size:9px;color:#a6d2c4;font-style:normal;font-variant-numeric:tabular-nums}
+.hat-details summary{font-size:12px;color:#c1edde;cursor:pointer;font-weight:750;margin:12px 0 5px}
+.hat-vol-sliders{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.hat-group{background:#263c37;border-radius:8px;padding:7px 5px;display:grid;gap:7px}
+.hat-group b{font-size:11px}
+.hat-group label{font-size:10px;display:grid;gap:2px;min-width:0}
+.hat-group output{font-weight:800;color:#8de5c2}
+.hat-group input{width:100%;min-width:0}
+.hat-reset{margin-top:8px;background:#386a58;color:#fff;border:1px solid #73ac95;border-radius:7px;padding:8px;font-weight:700;cursor:pointer}
+.hat-note{font-size:10px;color:#b2c8bf;line-height:1.45;margin:9px 0 0}
+@media(max-width:620px){.hat-grid,.hat-vol-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style></head><body><main class="shell"><div class="eyebrow">LABORATÓRIO DE CAIXAS · MOCIDADE INDEPENDENTE DE PADRE MIGUEL</div><h1>Caixa da Mocidade Independente de Padre Miguel</h1><p class="sub">Pegada tradicional · samples de caixa acústica · 2/4</p><section class="panel">
 <div class="transport" role="group" aria-label="Controles do laboratório">
   <button id="play" class="btn transport-play" type="button" aria-label="Reproduzir" title="Reproduzir">▶</button>
@@ -221,6 +247,17 @@
     </div>
   </div>
 
+
+<section class="hat-panel" aria-label="Hi-hat independente">
+ <div class="hat-head"><strong>HI-HAT · 16 INTENSIDADES</strong><label for="hatToggle"><input id="hatToggle" type="checkbox" checked> Ouvir hi-hat</label></div>
+ <div class="hat-volume"><label for="hatVolume">Volume</label><input type="range" min="0" max="100" value="55" id="hatVolume" aria-label="Volume do hi-hat"><output id="hatVolumeValue">55%</output></div>
+ <p class="hat-pattern"><b>Reto:</b> 0 · 0 · 0 · 0 ms</p>
+ <p class="hat-pattern"><b>Deslocado:</b> 0 · +12 · −17 · −17 ms</p>
+ <div id="hatGrid" class="hat-grid" aria-label="Dezesseis ataques do hi-hat, dinâmica e microtiming"></div>
+ <details class="hat-details"><summary>Editar a intensidade de cada nota</summary><div id="hatSliders" class="hat-vol-sliders"></div><button type="button" class="hat-reset" id="hatRestore">Restaurar as 16 intensidades</button></details>
+ <p class="hat-note">Intensidades da matriz documentada, relativas a esta voz. Timbre e curva de volume são próprios do laboratório, não uma reprodução exata do aplicativo de referência. Reto, Deslocado e A/B aplicam-se também ao hi-hat; a caixa mantém seus próprios ajustes.</p>
+</section>
+
   <div class="micro-kick" role="group" aria-label="Clique bumbo para acompanhar a levada">
     <label for="kickToggle"><input type="checkbox" id="kickToggle" checked> 🥁 Clique bumbo</label>
     <label for="kickVolume">Volume <output id="kickVolumeValue" for="kickVolume">45%</output></label>
@@ -240,7 +277,7 @@
  <p class="source" id="rollSourceStatus">Preparado para tentar uma gravação real CC0 durante a reprodução.</p>
  <p class="source">Amostra externa: Iwan Sounds and DIY / Wikimedia Commons, CC0; há fallback local se indisponível.</p>
  </div>
- <div class="micro-ruler"><span>Grade: <b>0 ms</b></span><span>Reel: <b>0 · +12 · −20 · −20 ms</b> por tempo</span></div>
+ <div class="micro-ruler"><span>Caixa: <b>0 · +12 · −20 · −20 ms</b> (editável)</span><span>Hi-hat: <b>0 · +12 · −17 · −17 ms</b></span></div>
   <div class="microlevel">
     <label for="ghostLevel">Golpes leves: <output id="ghostLevelVal" for="ghostLevel">62%</output></label>
     <input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes não acentuados">
@@ -363,6 +400,52 @@ let microMode='shifted',microOffsets=Array.from({length:4},()=>[0,12,-20,-20]).f
 let ghostLevel=.62; // QUI/TI equilibrados; CO da Ilha preserva dinamica relativa
 let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 let rollLevel=1.30,rollSample=null;
+
+const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
+let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatLevel=.55,hatBus=null,hatHighlighted=-1;
+const HAT_SHIFTS=[0,12,-17,-17];
+function hatTiming(i){
+ return microMode==='straight'||(microMode==='ab'&&i<16)?0:HAT_SHIFTS[i%4]/1000;
+}
+function updateHatGrid(){
+ const grid=E('hatGrid');if(!grid)return;
+ const steps=running&&ctx?Math.max(0,(outputClock()-origin)/tick()):phaseOnPause;
+ const shifted=microMode==='shifted'||microMode==='ab'&&Math.floor(steps/16)%2===1;
+ const signature=hatLevels.join(',')+'|'+shifted;
+ if(grid.dataset.signature!==signature){
+  grid.dataset.signature=signature;
+  grid.innerHTML=[0,1,2,3].map(b=>'<div class="hat-beat" role="group" aria-label="Tempo '+(b+1)+'">'+
+    [0,1,2,3].map(n=>{
+      const i=b*4+n,v=hatLevels[i],ms=shifted?HAT_SHIFTS[n]:0,diameter=8+Math.round(v*.12);
+      return '<div class="hat-step" id="hatStep'+i+'" title="Nota '+(i+1)+' · '+v+'% · '+ms+' ms"><small>'+(i+1)+'</small><i style="width:'+diameter+'px;height:'+diameter+'px;opacity:'+(0.4+.6*v/100).toFixed(2)+'"></i><small>'+v+'%</small><em>'+(ms>0?'+':'')+ms+' ms</em></div>';
+     }).join('')+'</div>').join('');
+  hatHighlighted=-1;
+ }
+ const next=running?Math.floor(phase(true))%16:-1;
+ if(next!==hatHighlighted){
+  if(hatHighlighted>=0)E('hatStep'+hatHighlighted)?.classList.remove('playing');
+  if(next>=0)E('hatStep'+next)?.classList.add('playing');
+  hatHighlighted=next;
+ }
+}
+function renderHatSliders(){
+ const root=E('hatSliders');if(!root)return;
+ root.innerHTML=[0,1,2,3].map(b=>'<div class="hat-group"><b>Tempo '+(b+1)+'</b>'+
+ [0,1,2,3].map(n=>{
+  const i=b*4+n;
+  return '<label for="hatL'+i+'">'+(n+1)+'ª <output id="hatLV'+i+'">'+hatLevels[i]+'%</output><input id="hatL'+i+'" type="range" min="0" max="100" value="'+hatLevels[i]+'" aria-label="Nota '+(i+1)+' do hi-hat"></label>';
+ }).join('')+'</div>').join('');
+ for(let i=0;i<16;i++){
+  const slider=E('hatL'+i);
+  slider.addEventListener('input',()=>{
+   hatLevels[i]=Number(slider.value);
+   E('hatLV'+i).textContent=slider.value+'%';
+   updateHatGrid();
+  });
+  slider.addEventListener('change',()=>{if(running)launchLoop();});
+ }
+}
+
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const tick=()=>60/bpm/4;
 function renderPatternMeter(){
@@ -450,6 +533,7 @@ async function ensureAudio(){
   if(!drumBus){drumBus=ctx.createGain();drumBus.gain.value=drumLevel;drumBus.connect(ctx.destination);}
   if(!pulseBus){pulseBus=ctx.createGain();pulseBus.gain.value=pulseLevel;pulseBus.connect(ctx.destination);}
   if(!kickBus){kickBus=ctx.createGain();kickBus.gain.value=kickOn?kickLevel:0;kickBus.connect(ctx.destination);}
+ if(!hatBus){hatBus=ctx.createGain();hatBus.gain.value=hatLevel;hatBus.connect(ctx.destination);}
   if(samples)return;
   const [ghost,accent]=await Promise.all([
     ctx.decodeAudioData(bufferFromBase64(SAMPLE_GHOST_B64)),
@@ -506,6 +590,26 @@ function renderLoopBuffers(){
  const drum=ctx.createBuffer(1,frames,rate),data=drum.getChannelData(0);
  const click=ctx.createBuffer(1,frames,rate),pulse=click.getChannelData(0);
  const bass=ctx.createBuffer(1,frames,rate),kick=bass.getChannelData(0);
+
+ // Hi-hat em PCM, independente das vozes de caixa e click-bumbo.
+ const hiHat=ctx.createBuffer(1,frames,rate),hatData=hiHat.getChannelData(0);
+ const hp=1-Math.exp(-2*Math.PI*2500/rate),lp=1-Math.exp(-2*Math.PI*11500/rate);
+ for(let i=0;i<steps;i++){
+  const v=hatLevels[i%16]/100;if(v===0)continue;
+  const base=Math.round((i*unit+hatTiming(i))*rate);
+  const dur=Math.min(unit*.80,i%4===0?.069:.046);
+  let seed=(0x152491+i*1037)|0,low=0,high=0;
+  for(let p=0;p<Math.ceil(dur*rate);p++){
+   const t=p/rate;
+   seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;
+   const raw=(seed>>>0)/2147483648-1;
+   low+=hp*(raw-low);high+=lp*((raw-low)-high);
+   const ring=.16*Math.sin(2*Math.PI*6422*t)+.095*Math.sin(2*Math.PI*8890*t);
+   const env=Math.min(1,t/.0014)*Math.exp(-t/(i%4===0?.023:.014));
+   hatData[((base+p)%frames+frames)%frames]+=.36*v*(high+ring)*env;
+  }
+ }
+
 
  function addRecordedRoll(start,duration){
   if(!rollSample)return false;
@@ -648,7 +752,7 @@ function renderLoopBuffers(){
  }
  let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(data[i]));
  if(peak>.90){const factor=.90/peak;for(let i=0;i<frames;i++)data[i]*=factor;}
- return {drum,click,bass,seconds:frames/rate};
+ return {drum,click,bass,hiHat,seconds:frames/rate};
 }
 function launchLoop(startAtPhrase=false){
  if(!ctx||!samples||!running)return;
@@ -671,6 +775,7 @@ function launchLoop(startAtPhrase=false){
  };
  launch(buffers.drum,typeof drumBus!=='undefined'&&drumBus?drumBus:ctx.destination);
  launch(buffers.bass,kickBus);
+ launch(buffers.hiHat,hatBus);
  if(typeof pulseOn!=='undefined')launch(buffers.click,pulseBus);
  for(const part of old){
   try{
@@ -1018,6 +1123,7 @@ function render(){
     core.setAttribute('fill',color);
     core.setAttribute('r',String((strong?11:4)+(strong?12:4)*t));
   }
+  updateHatGrid();
   if(running)raf=requestAnimationFrame(render);
 }
 async function start(){
@@ -1072,7 +1178,11 @@ E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
 function setKickGain(){
  if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
-E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();});
+E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
+ E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
+ E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();renderHatSliders();updateHatGrid();if(running)launchLoop();});
+ renderHatSliders();updateHatGrid();
+ E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();});
 E('kickTimbre').addEventListener('change',event=>{
  kickTone=event.target.value;
  if(running)launchLoop();
