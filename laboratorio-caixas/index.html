@@ -422,7 +422,7 @@ function updateHatGrid(){
      }).join('')+'</div>').join('');
   hatHighlighted=-1;
  }
- const next=running?Math.floor(phase(true))%16:-1;
+ const next=running&&hatOn?Math.floor(phase(true))%16:-1;
  if(next!==hatHighlighted){
   if(hatHighlighted>=0)E('hatStep'+hatHighlighted)?.classList.remove('playing');
   if(next>=0)E('hatStep'+next)?.classList.add('playing');
@@ -902,6 +902,7 @@ function setMicroMode(next){
  document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro===next)));
  if(running)launchLoop();
  updateArrivalTimeline();
+ updateHatGrid();
  microStatus();
 }
 function microStatus(){
@@ -1179,7 +1180,7 @@ E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
 function setKickGain(){
  if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
-E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
+E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);updateHatGrid();});
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
  E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();renderHatSliders();updateHatGrid();if(running)launchLoop();});
  renderHatSliders();updateHatGrid();
