@@ -264,7 +264,7 @@
  <p class="hat-pattern"><b>Deslocado:</b> 0 · +12 · −17 · −17 ms</p>
  <div id="hatGrid" class="hat-grid" aria-label="Dezesseis ataques do hi-hat, dinâmica e microtiming"></div>
  <details class="hat-details"><summary>Editar a intensidade de cada nota</summary><div id="hatSliders" class="hat-vol-sliders"></div><button type="button" class="hat-reset" id="hatRestore">Restaurar as 16 intensidades</button></details>
- <p class="hat-note">Intensidades da matriz documentada, relativas a esta voz. Timbre e curva de volume são próprios do laboratório, não uma reprodução exata do aplicativo de referência. Reto, Deslocado e A/B aplicam-se também ao hi-hat; a caixa mantém seus próprios ajustes.</p>
+ <p class="hat-note">As 16 intensidades documentadas são exclusivas do hi-hat. Alterá-las não interfere nos acentos da caixa; somente o microtiming é compartilhado. Timbre e curva de volume são próprios do laboratório.</p>
  <p class="hat-note"><a style="color:#a1ecd4" href="../research/microtempo-hi-hat/">Consultar matriz e caderno de microtempo</a></p>
 </section>
 
@@ -291,11 +291,15 @@
  </div>
  <div class="micro-ruler"><span>Caixa + Hi-hat: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo (8 ataques): <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div>
 
-<p class="microhint">Caixa e hi-hat compartilham os <b>mesmos deslocamentos e percentuais nas 16 posições</b>. O clique segue os oito ataques do surdo/bumbo documentado. Reto zera os deslocamentos; A/B compara uma volta reta e outra deslocada.</p>
+<div class="microlevel">
+    <label for="ghostLevel">Golpes leves da caixa: <output id="ghostLevelVal" for="ghostLevel">62%</output></label>
+    <input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes não acentuados da caixa">
+  </div>
+<p class="microhint">Caixa e hi-hat compartilham <b>somente os deslocamentos em milissegundos</b>. A caixa mantém sua dinâmica própria: TA mais forte que CA e golpes leves independentes. O clique segue os oito ataques do surdo/bumbo documentado. Reto zera os deslocamentos; A/B compara uma volta reta e outra deslocada.</p>
   <details class="microdetails">
-    <summary>Conferir os 16 golpes da caixa · microtempo e intensidade</summary>
+    <summary>Conferir os 16 golpes da caixa · microtiming e acentos</summary>
     <div class="microgrid" id="microSliders"></div>
-    <p class="microhint">Os valores da caixa acompanham automaticamente os 16 controles do hi-hat. Na União da Ilha, a 15ª posição continua a rufada da 14ª, sem criar novo golpe.</p>
+    <p class="microhint">Os deslocamentos da caixa acompanham o hi-hat. As intensidades da caixa preservam os acentos de cada levada; editar o hi-hat não muda a força da caixa. Na União da Ilha, a 15ª posição sustenta a rufada sem criar novo ataque.</p>
   </details>
 </section>
 
@@ -385,8 +389,16 @@ let ACCENT=STROKE.map(s=>s==='TA'||s==='CA');
 let DYNAMIC=STROKE.map((s,i)=>ACCENT[i]?'accent':'ghost');
 let VELOCITY=STROKE.map(()=>1);
 function accentGain(index){
- const k=index%16;
- return STROKE[k]?hatLevels[k]/100*.80:0;
+ const syllable=STROKE[index%16];
+ if(rhythmKind==='ilha'){
+  const k=index%16,v=ISLAND_VELOCITY[k],kind=DYNAMIC[k];
+  if(!syllable)return 0;
+  if(syllable==='CRRRR')return .62*v;
+  if(kind==='accent')return .80*(.87+.13*v);
+  if(kind==='secondary')return .70*(.86+.14*v);
+  return ghostLevel*(.90+.10*v);
+ }
+ return syllable==='TA'?.80:syllable==='CA'?.74:ghostLevel;
 }
 const E=id=>document.getElementById(id);
 const play=E('play'), reset=E('reset'), status=E('status');
@@ -396,7 +408,7 @@ let bpm=70,ctx=null,samples=null,running=false,loading=false,raf=0,timer=0;
 let pulseOn=false,drumLevel=1,pulseLevel=1,drumBus=null,pulseBus=null;
 let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
-let microMode='shifted',microOffsets=Array.from({length:4},()=>[0,12,-17,-17]).flat(),loopParts=[];
+let microMode='shifted',loopParts=[];
 let ghostLevel=.62; // QUI/TI equilibrados; CO da Ilha preserva dinamica relativa
 let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 let rollLevel=1.30,rollSample=null;
@@ -414,11 +426,6 @@ const SURDO_BY_STEP=Object.fromEntries(SURDO_STEPS.map((step,j)=>[step,{level:SU
 function surdoTiming(step){
  if(microMode==='straight'||(microMode==='ab'&&step<16))return 0;
  return (SURDO_BY_STEP[step%16]?.offset||0)/1000;
-}
-function syncCaixaDynamics(){
- ACCENT=STROKE.map((note,i)=>!!note&&hatLevels[i]>=85);
- DYNAMIC=STROKE.map((note,i)=>!note?'ghost':hatLevels[i]>=85?'accent':hatLevels[i]>=65?'secondary':'ghost');
- VELOCITY=hatLevels.map(v=>v/100);
 }
 
 function hatTiming(i){
@@ -457,7 +464,7 @@ function renderHatSliders(){
   slider.addEventListener('input',()=>{
    hatLevels[i]=Number(slider.value);
    E('hatLV'+i).textContent=slider.value+'%';
-   syncCaixaDynamics();renderPatternMeter();renderMicroControls();updateHatGrid();updateArrivalTimeline();
+   updateHatGrid();
   });
   slider.addEventListener('change',()=>{if(running)launchLoop();});
  }
@@ -465,7 +472,6 @@ function renderHatSliders(){
 
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const tick=()=>60/bpm/4;
-syncCaixaDynamics();
 function renderPatternMeter(){
  E('meter').innerHTML=[0,1].map(bar=>
   '<div class="measure" role="group" aria-label="Compasso '+(bar+1)+'">'+
@@ -626,7 +632,7 @@ function renderLoopBuffers(){
  }
 
 
- function addRecordedRoll(start,duration,velocity){
+ function addRecordedRoll(start,duration){
   if(!rollSample)return false;
   const input=rollSample.data;
   const count=Math.max(2,Math.round(duration*rate));
@@ -638,7 +644,7 @@ function renderLoopBuffers(){
    const value=input[ix]*(1-fraction)+input[Math.min(ix+1,input.length-1)]*fraction;
    const attack=Math.sin(Math.PI/2*Math.min(1,t/.007));
    const release=Math.sin(Math.PI/2*Math.min(1,(duration-t)/.023));
-   const amplitude=rollLevel*velocity*attack*Math.max(0,release);
+   const amplitude=rollLevel*attack*Math.max(0,release);
    data[((begin+p)%frames+frames)%frames]+=value*amplitude;
   }
   return true;
@@ -657,7 +663,7 @@ function renderLoopBuffers(){
   const count=Math.ceil(duration*rate),smooth=1-Math.exp(-2*Math.PI*5350/rate);
   const offsets=[.004,.009,.015,.021,.013,.019,.011,.025,.017];
   const rates=[1,.986,1.018,1.004,.976,1.012,.996,1.025,.992];
-  const gain=.57*velocity*rollLevel*2.65;
+  const gain=.57*(.80+.20*velocity)*rollLevel*2.65;
   let filtered=0;
   for(let p=0;p<count;p++){
    const t=p/rate,u=t/duration;
@@ -712,8 +718,7 @@ function renderLoopBuffers(){
    // Microtiming pode adiantar o CO: a rufada deve terminar ANTES dele.
    const coTime=(i+2)*unit+activeOffset(i+2);
    const len=Math.max(.065,coTime-start-.014);
-   const rollVelocity=hatLevels[k]/100;
-   if(rollVelocity>0&&!addRecordedRoll(start,len,rollVelocity))addBuzzRoll(start,len,rollVelocity);
+   if(!addRecordedRoll(start,len))addBuzzRoll(start,len,ISLAND_VELOCITY[13]);
    continue;
   }
   const kind=DYNAMIC[k],sample=(kind==='accent'||kind==='secondary')?samples.accent:samples.ghost;
@@ -895,7 +900,6 @@ function setRhythm(kind){
  ACCENT=kind==='ilha'?ISLAND_ACCENT.slice():STROKE.map(s=>s==='TA'||s==='CA');
  DYNAMIC=STROKE.map((s,i)=>kind==='ilha'?(ACCENT[i]?'accent':s==='PA'?'secondary':'ghost'):(ACCENT[i]?'accent':'ghost'));
  VELOCITY=kind==='ilha'?ISLAND_VELOCITY.slice():STROKE.map(()=>1);
- syncCaixaDynamics();
  renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
  E('rhythmCaption').textContent=kind==='ilha'
@@ -926,10 +930,11 @@ function microStatus(){
 function renderMicroControls(){
  const groups=E('microSliders');if(!groups)return;
  groups.innerHTML=[0,1,2,3].map(b=>'<section class="microgroup"><h3>Tempo '+(b+1)+'</h3><div class="microslots">'+
-  [0,1,2,3].map(n=>{
-   const i=b*4+n,v=hatLevels[i],offset=HAT_SHIFTS[n],label=STROKE[i]||'~';
-   return '<div class="microslot"><strong>'+label+' · '+(n+1)+'ª</strong><output>'+(offset>0?'+':'')+offset+' ms</output><output>'+v+'%</output></div>';
-  }).join('')+'</div></section>').join('');
+ [0,1,2,3].map(n=>{
+  const i=b*4+n,offset=HAT_SHIFTS[n],label=STROKE[i]||'~',dyn=DYNAMIC[i];
+  const name=!STROKE[i]?'Sustentação':dyn==='accent'?'Acento':dyn==='secondary'?'Acento secundário':'Golpe leve';
+  return '<div class="microslot"><strong>'+label+' · '+(n+1)+'ª</strong><output>'+(offset>0?'+':'')+offset+' ms</output><output>'+name+'</output></div>';
+ }).join('')+'</div></section>').join('');
 }
 function renderSurdoPattern(){
  const root=E('surdoPattern');if(!root)return;
@@ -1180,12 +1185,17 @@ E('rollLevel').addEventListener('input',event=>{
  E('rollLevelValue').textContent=Math.round(rollLevel*100)+'%';
 });
 E('rollLevel').addEventListener('change',()=>{if(running&&rhythmKind==='ilha')launchLoop();});
+E('ghostLevel').addEventListener('input',event=>{
+ ghostLevel=Number(event.target.value)/100;
+ E('ghostLevelVal').textContent=Math.round(ghostLevel*100)+'%';
+});
+E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
 function setKickGain(){
  if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
 E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);updateHatGrid();});
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
- E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();syncCaixaDynamics();renderPatternMeter();renderMicroControls();renderHatSliders();updateHatGrid();updateArrivalTimeline();if(running)launchLoop();});
+ E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();renderHatSliders();updateHatGrid();if(running)launchLoop();});
  renderHatSliders();updateHatGrid();
  E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();renderSurdoPattern();});
 E('kickTimbre').addEventListener('change',event=>{
