@@ -581,7 +581,7 @@ function phaseAt(clock){
  let local=((absolute%total)+total)%total;
  const shifted=microMode==='shifted'||(microMode==='ab'&&((phrase%2+2)%2)===1);
  if(!shifted)return local/step;
- const off=(i)=>microOffsets[i%16]/1000;
+ const off=(i)=>HAT_SHIFTS[i%4]/1000;
  if(local<off(0))local+=total;
  for(let i=0;i<16;i++){
    const start=i*step+off(i),end=(i+1)*step+off(i+1);
