@@ -14,4 +14,26 @@ $('open').onclick=()=>{try{openApp(read())}catch(e){$('status').textContent=e.me
 $('form').onsubmit=async e=>{e.preventDefault();$('submit').disabled=true;try{const f=$('file').files[0];if(!f)throw Error('Selecione o arquivo HTML.');if(f.size>1500000)throw Error('Arquivo grande demais para armazenamento local.');const html=await f.text();if(!valid(html))throw Error('Selecione um HTML válido.');localStorage.setItem(storage,html);openApp(html);render()}catch(e){$('status').textContent=e.message||'Não foi possível importar.'}finally{$('submit').disabled=false}};
 $('remove').onclick=()=>{if(confirm('Remover a cópia local? Guarde o HTML original.')){localStorage.removeItem(storage);render()}};
 render();if(new URLSearchParams(location.search).get('abrir')==='1'){try{if(valid(read()))openApp(read())}catch(e){$('status').textContent=e.message}}
+
+async function ativarPandeiro(){
+ const token=new URLSearchParams(location.hash.slice(1)).get('ativar');
+ if(!token)return;
+ $('status').textContent='Ativando o laboratório pessoal…';$('submit').disabled=true;
+ try{
+  if(!globalThis.crypto?.subtle||typeof DecompressionStream==='undefined')throw Error('Use um navegador atualizado, como Safari ou Chrome.');
+  const decode=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/').padEnd(Math.ceil(s.length/4)*4,'=')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',decode(token),{name:'AES-GCM'},false,['decrypt']);
+  const response=await fetch('./pandeiro-v02.enc.txt',{cache:'no-store',referrerPolicy:'no-referrer'});
+  if(!response.ok)throw Error('O pacote ainda não está disponível no Hub.');
+  const bytes=decode((await response.text()).trim());
+  const compressed=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+  const html=await new Response(new Blob([compressed]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+  if(!valid(html))throw Error('Pacote inválido.');
+  localStorage.setItem(storage,html);
+  history.replaceState(null,'',location.pathname+'?abrir=1');
+  render();openApp(html);
+ }catch(e){$('status').textContent='Não foi possível ativar: '+(e.message||'link inválido')+'.';}
+ finally{$('submit').disabled=false;}
+}
+ativarPandeiro();
 </script></body></html>
