@@ -33,7 +33,7 @@
 .answer-dock #confirm2{grid-column:auto}
 }
 .note-name-toggle{display:flex;align-items:center;gap:8px;width:fit-content;min-height:36px;font-size:14px;color:#222;cursor:pointer}.note-name-toggle input{width:18px;height:18px;margin:0;accent-color:#222}.hide-note-names .note-name{display:none}
-</style></head><body><main><header><a href="../">← Hub</a><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
+</style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Braço</button><button id="tabEx">2. Pentagrama</button></nav>
 <section id="map"><div class="line spread"><h2>Fundamental</h2><label>Referência<select id="root"></select></label></div><div class="audio-row"><button id="playRoots">▶ Ouvir fundamentais</button><span class="muted" id="mapNote">Toque nas notas do braço.</span></div><div id="board" class="scroll"></div><div class="muted"><span class="dot"></span>Fundamentais de referência · 5ª e 6ª cordas</div><div class="line spread"><h2>Intervalos</h2><button id="all">Todos</button></div><div class="pills" id="filter"></div></section>
 <section id="exercise" hidden><div class="line spread"><h2 id="stage"></h2><div class="line"><button id="new">Trocar sequência</button></div></div><progress id="progress" max="14" value="0"></progress><div class="line spread muted"><span id="score"></span><span id="phase"></span></div><div class="audio-row"><button id="playSource">▶ Ouvir sequência</button><button id="playPair">▶ Ouvir intervalo</button><button id="stopAudio">■ Parar</button></div><label class="note-name-toggle"><input type="checkbox" id="showNoteNames" checked> Mostrar nomes das notas</label><div id="source" class="scroll"></div>
