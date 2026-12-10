@@ -167,7 +167,7 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 </head>
 <body><div class="wrap">
 <div class="kicker">ARRANJA PRA MIM · LABORATÓRIO DO BAIXO · V18</div>
-<div class="head"><div><h1>O surdo de terceira no baixo</h1><p class="sub">A frase do terceira com o grave da bateria. Fundamentos, quintas, oitavas, ghost notes e duração de cada ataque.</p></div><a class="toplink" href="../laboratorio-surdo-terceira/?v=18" aria-label="Voltar ao laboratório de surdo">↗ Voltar ao surdo</a></div>
+<div class="head"><div><h1>O surdo de terceira no baixo</h1><p class="sub">A frase do terceira com o grave da bateria. Fundamentos, quintas, oitavas, ghost notes e duração de cada ataque.</p></div></div>
 <div class="panel">
  <div class="toolbar"><select id="pattern" class="select" aria-label="Padrão de surdo"></select><button type="button" id="play" class="primary">▶ Tocar</button><label class="metroToggle" for="click" title="Ligar ou desligar metrônomo-bumbo agudo"><input type="checkbox" id="click" checked><span>Metrônomo-bumbo</span></label><button type="button" id="reset" class="secondary" aria-label="Reiniciar">↺</button></div>
  <div class="headcontrols"><div class="tempo"><span class="smalllabel">BPM</span><button class="miniBtn" id="minus" type="button">−</button><input id="bpm" type="range" min="55" max="160" step="1" value="104"><strong id="bpmValue">104</strong><button class="miniBtn" id="plus" type="button">+</button></div><div class="chooser"><button class="pill active" id="allBars" type="button">4 compassos</button><button class="pill" id="oneBar" type="button">Por compasso</button></div></div>
@@ -214,7 +214,7 @@ body{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
 
 <section class="surdoReference" id="surdoReference">
  <div class="referenceHead"><div><span class="smalllabel">ORIGEM DA FRASE</span><h2>Surdo de terceira · <span id="surdoPatternName">Padrão 4</span></h2><p class="caption" id="surdoSourceLabel">Levada que originou esta condução de baixo.</p></div>
- <a id="surdoLink" href="../laboratorio-surdo-terceira/?v=16&p=4" target="_blank" rel="noopener">Abrir original ↗</a></div>
+ </div>
  <div class="referenceKey"><span><i class="referenceDot q"></i> QUI · abafamento</span><span><i class="referenceDot t"></i> TOM · golpe</span></div>
  <div class="surdoGrid" id="surdoGrid" aria-label="Mapa de quatro compassos do surdo de terceira"></div>
  <button type="button" id="studySlow" class="referenceOpen" hidden>Estudar devagar · 65 BPM · 1 compasso</button><button type="button" id="showSurdo" class="referenceOpen" aria-expanded="false">▶ Ver movimentos e ouvir o surdo original</button>
@@ -755,7 +755,7 @@ function updateSurdoReference(){
  $('surdoPatternName').textContent=current.id===13?'Surdo de 3a Igor Whatsapp':'Padrão '+current.id+' · '+current.name;$('studySlow').hidden=current.id!==13;
  $('surdoSourceLabel').textContent=current.id===13?'Trecho vocal 6–12 s: 1 · 1& · 2 / 1 · 1& · 2 / 1 · 1a · 2 / 1 · 1a · 2 · 2a. QUI/TOM ainda aproximados.':'Ataques QUI/TOM usados como referência didática para a condução do baixo.';
  const base='../laboratorio-surdo-terceira/?v=18&p='+current.id;
- $('surdoLink').href=base;
+ 
  const grid=$('surdoGrid');grid.innerHTML='';
  for(let b=0;b<4;b++){
   const row=document.createElement('div');row.className='surdoBar';
