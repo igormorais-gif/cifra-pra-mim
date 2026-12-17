@@ -202,7 +202,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .nested-details>summary{cursor:pointer;padding:9px 0;color:#d3d4dc;font-weight:650;font-size:12px;margin:0}
 .hat-grid{margin-top:2px}.hat-step.off{opacity:.4}.hat-step.off i{background:none;border:1px solid #72958b}
 .hat-vol-sliders{margin-top:8px}.hat-group label.inactive{opacity:.45}
-.arrival-panel{padding:10px 12px;border:0}.arrival-heading strong{font-size:14px}.arrival-syllable{color:var(--note-color,#f4f4f6)}
+.arrival-panel{padding:10px 12px;border:0;border-bottom:1px solid #35363c}.arrival-panel .microtop{margin-top:8px}.arrival-heading strong{font-size:14px}.arrival-syllable{color:var(--note-color,#f4f4f6)}
 .foot{font-size:10px;margin:9px 3px 0}
 @media(max-width:450px){.shell{padding:9px 7px 18px}.stage{height:clamp(215px,35vh,290px)}.practice-player{gap:8px;padding:8px 8px 3px}.transport .btn{min-width:85px;padding:9px 8px;font-size:13px}.transport .btn.alt{min-width:35px}.bpm-box{gap:5px}.bpm-box button{width:31px}.tempo-board{padding:8px 8px 10px}.step{min-height:48px}.practice-options{padding:8px 9px}.rhythm-picker,.microtop{grid-template-columns:70px 1fr}.rhythm-buttons button,.micromodes button{font-size:11px}.grade-heading>span{font-size:9px}.quick-sound label{flex-basis:132px;padding:6px 8px}.advanced-content{padding:0 10px 10px}}
 </style></head><body><main class="shell"><h1>Laboratório de caixas</h1>
@@ -265,6 +265,15 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
  <div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div>
  <div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div>
 </div>
+<section class="arrival-panel" aria-label="Visualização do microtiming em quatro tempos">
+  <div class="arrival-heading"><strong>Microtiming</strong><div class="arrival-scale" role="group" aria-label="Escala da visualização"><button type="button" data-arrival-scale="real" aria-pressed="true">Real</button><button type="button" data-arrival-scale="zoom" aria-pressed="false">Ampliado ×3</button></div></div>
+   <div class="microtop" role="group" aria-label="Microtiming"><strong class="option-heading">Modo</strong>
+  <div class="micromodes"><button type="button" data-micro="straight" aria-pressed="false">Reto</button><button type="button" data-micro="shifted" aria-pressed="true">Deslocado</button><button type="button" data-micro="ab" aria-pressed="false">A/B</button></div>
+ </div>
+  <div class="arrival-legend"><span><i class="arrival-key-ring"></i> Reto</span><span><i class="arrival-key-dot"></i> Ataque real</span></div>
+  <div id="arrivalRows" class="arrival-rows"></div><div id="arrivalLive" class="arrival-live" aria-live="off">Toque para acompanhar.</div><p id="arrivalCaption" class="arrival-caption"></p>
+  <details class="nested-details microdetails"><summary>Tempos e dinâmica dos 16 golpes</summary><div class="microgrid" id="microSliders"></div><div class="micro-ruler"><span>Caixa: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo: <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div></details>
+ </section>
 <div class="practice-options">
  <section class="rhythm-picker" aria-label="Escolher a levada de caixa">
   <div class="option-heading">Levada</div>
@@ -274,9 +283,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
    <button type="button" data-rhythm="ilha" aria-pressed="false">Ilha antiga</button>
   </div>
  </section>
- <div class="microtop" role="group" aria-label="Microtiming"><strong class="option-heading">Microtiming</strong>
-  <div class="micromodes"><button type="button" data-micro="straight" aria-pressed="false">Reto</button><button type="button" data-micro="shifted" aria-pressed="true">Deslocado</button><button type="button" data-micro="ab" aria-pressed="false">A/B</button></div>
- </div>
+
  <div class="quick-sound" role="group" aria-label="Acompanhamento">
   <label for="hatToggle"><input id="hatToggle" type="checkbox"> Hi-hat</label>
   <label for="kickToggle"><input id="kickToggle" type="checkbox" checked> Clique / surdo</label>
@@ -295,15 +302,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
   <details class="nested-details"><summary>Programação do surdo</summary><div id="surdoPattern" class="surdo-pattern" aria-label="Oito ataques do surdo-bumbo em 16 posições"></div></details>
  </div>
 </details>
-<details class="advanced timing-settings">
- <summary>Visualizar microtiming</summary>
- <section class="arrival-panel" aria-label="Visualização do microtiming em quatro tempos">
-  <div class="arrival-heading"><strong>Posição do ataque</strong><div class="arrival-scale" role="group" aria-label="Escala da visualização"><button type="button" data-arrival-scale="real" aria-pressed="true">Real</button><button type="button" data-arrival-scale="zoom" aria-pressed="false">Ampliado ×3</button></div></div>
-  <div class="arrival-legend"><span><i class="arrival-key-ring"></i> Reto</span><span><i class="arrival-key-dot"></i> Ataque real</span></div>
-  <div id="arrivalRows" class="arrival-rows"></div><div id="arrivalLive" class="arrival-live" aria-live="off">Toque para acompanhar.</div><p id="arrivalCaption" class="arrival-caption"></p>
-  <details class="nested-details microdetails"><summary>Tempos e dinâmica dos 16 golpes</summary><div class="microgrid" id="microSliders"></div><div class="micro-ruler"><span>Caixa: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo: <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div></details>
- </section>
-</details>
+
 </section><p class="foot">Amostras de caixa: Virtuosity Drums (CC0).</p></main>
 <script src="../src/essencia-audio-boot.js?v=20261113-b"></script>
 <script>
