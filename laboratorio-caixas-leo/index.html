@@ -278,7 +278,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
   <div class="micromodes"><button type="button" data-micro="straight" aria-pressed="false">Reto</button><button type="button" data-micro="shifted" aria-pressed="true">Deslocado</button><button type="button" data-micro="ab" aria-pressed="false">A/B</button></div>
  </div>
  <div class="quick-sound" role="group" aria-label="Acompanhamento">
-  <label for="hatToggle"><input id="hatToggle" type="checkbox" checked> <span>Hi-hat <small id="hatQuickLabel">TI / QUI</small></span></label>
+  <label for="hatToggle"><input id="hatToggle" type="checkbox"> Hi-hat</label>
   <label for="kickToggle"><input id="kickToggle" type="checkbox" checked> Clique / surdo</label>
  </div>
 </div>
@@ -287,7 +287,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
  <div class="advanced-content">
   <div class="mix-row"><label for="ghostLevel">Golpes leves da caixa</label><input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes leves da caixa"><output id="ghostLevelVal" for="ghostLevel">62%</output></div>
   <div class="mix-row"><label for="hatVolume">Hi-hat</label><input id="hatVolume" type="range" min="0" max="100" value="55" aria-label="Volume do hi-hat"><output id="hatVolumeValue">55%</output></div>
-  <div class="mix-select"><label for="hatMode">Hi-hat dobra</label><select id="hatMode"><option value="ghost" selected>Somente golpes leves</option><option value="all">Todos os golpes</option></select></div>
   <div class="mix-row"><label for="kickVolume">Clique / surdo</label><input type="range" min="0" max="100" value="45" step="1" id="kickVolume" aria-label="Volume do clique bumbo"><output id="kickVolumeValue" for="kickVolume">45%</output></div>
   <div class="mix-select"><label for="kickTimbre">Timbre do clique</label><select id="kickTimbre" aria-label="Timbre do clique de tempo"><option value="both" selected>Grave + madeira</option><option value="wood">Madeira (agudo)</option><option value="low">Bumbo grave</option></select></div>
   <div class="roll-level" id="rollControls" hidden><label for="rollLevel">Rufada (Ilha) <output id="rollLevelValue">130%</output></label><input id="rollLevel" aria-label="Volume da rufada CRRRR" type="range" min="40" max="220" value="130" step="5"><p class="source" id="rollSourceStatus">Aguardando amostra de rufada.</p><p class="source">Iwan Sounds and DIY / Wikimedia Commons, CC0; fallback local.</p></div>
@@ -355,7 +354,7 @@ let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 let rollLevel=1.30,rollSample=null;
 
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
-let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatMode="ghost",hatLevel=.55,hatBus=null,hatHighlighted=-1;
+let hatLevels=HAT_SOURCE.slice(),hatOn=false,hatLevel=.55,hatBus=null,hatHighlighted=-1;
 const HAT_SHIFTS=[0,12,-17,-17];
 
 // Bumbo/surdo da matriz de referencia: apenas oito ataques em 16 passos.
@@ -369,15 +368,6 @@ function surdoTiming(step){
  return (SURDO_BY_STEP[step%16]?.offset||0)/1000;
 }
 
-function hatEligible(i){
- const syllable=STROKE[i%16];
- if(!syllable)return false;
- if(hatMode==='all')return true;
- return syllable==='TI'||syllable==='QUI'||(rhythmKind==='ilha'&&syllable==='CO');
-}
-function updateHatQuickLabel(){
- E('hatQuickLabel').textContent=hatMode==='all'?'Todos':rhythmKind==='ilha'?'CO':'TI / QUI';
-}
 function hatTiming(i){
  return microMode==='straight'||(microMode==='ab'&&i<16)?0:HAT_SHIFTS[i%4]/1000;
 }
@@ -385,18 +375,17 @@ function updateHatGrid(){
  const grid=E('hatGrid');if(!grid)return;
  const steps=running&&ctx?Math.max(0,(outputClock()-origin)/tick()):phaseOnPause;
  const shifted=microMode==='shifted'||microMode==='ab'&&Math.floor(steps/16)%2===1;
- const signature=[rhythmKind,hatMode,hatLevels.join(','),shifted].join('|');
+ const signature=hatLevels.join(',')+'|'+shifted;
  if(grid.dataset.signature!==signature){
   grid.dataset.signature=signature;
   grid.innerHTML=[0,1,2,3].map(b=>'<div class="hat-beat" role="group" aria-label="Tempo '+(b+1)+'">'+
     [0,1,2,3].map(n=>{
-      const i=b*4+n,on=hatEligible(i),v=on?hatLevels[i]:0,ms=shifted?HAT_SHIFTS[n]:0,diameter=8+Math.round(v*.12);
-      return '<div class="hat-step '+(on?'':'off')+'" id="hatStep'+i+'" title="'+(on?'Nota '+(i+1)+' · '+v+'% · '+ms+' ms':'Sem hi-hat')+'"><small>'+(STROKE[i]||'—')+'</small><i style="width:'+diameter+'px;height:'+diameter+'px;opacity:'+(0.4+.6*v/100).toFixed(2)+'"></i><small>'+(on?v+'%':'—')+'</small><em>'+(on?(ms>0?'+':'')+ms+' ms':'·')+'</em></div>';
+      const i=b*4+n,v=hatLevels[i],ms=shifted?HAT_SHIFTS[n]:0,diameter=8+Math.round(v*.12);
+      return '<div class="hat-step" id="hatStep'+i+'" title="Nota '+(i+1)+' · '+v+'% · '+ms+' ms"><small>'+(i+1)+'</small><i style="width:'+diameter+'px;height:'+diameter+'px;opacity:'+(0.4+.6*v/100).toFixed(2)+'"></i><small>'+v+'%</small><em>'+(ms>0?'+':'')+ms+' ms</em></div>';
      }).join('')+'</div>').join('');
   hatHighlighted=-1;
  }
- const step=Math.floor(phase(true))%16;
- const next=running&&hatOn&&hatEligible(step)?step:-1;
+ const next=running&&hatOn?Math.floor(phase(true))%16:-1;
  if(next!==hatHighlighted){
   if(hatHighlighted>=0)E('hatStep'+hatHighlighted)?.classList.remove('playing');
   if(next>=0)E('hatStep'+next)?.classList.add('playing');
@@ -408,7 +397,7 @@ function renderHatSliders(){
  root.innerHTML=[0,1,2,3].map(b=>'<div class="hat-group"><b>Tempo '+(b+1)+'</b>'+
  [0,1,2,3].map(n=>{
   const i=b*4+n;
-  return '<label class="'+(hatEligible(i)?'':'inactive')+'" for="hatL'+i+'">'+(STROKE[i]||'—')+' <output id="hatLV'+i+'">'+hatLevels[i]+'%</output><input id="hatL'+i+'" type="range" min="0" max="100" value="'+hatLevels[i]+'" aria-label="Nota '+(i+1)+' do hi-hat" '+(hatEligible(i)?'':'disabled')+'></label>';
+  return '<label for="hatL'+i+'">'+(n+1)+'ª <output id="hatLV'+i+'">'+hatLevels[i]+'%</output><input id="hatL'+i+'" type="range" min="0" max="100" value="'+hatLevels[i]+'" aria-label="Nota '+(i+1)+' do hi-hat"></label>';
  }).join('')+'</div>').join('');
  for(let i=0;i<16;i++){
   const slider=E('hatL'+i);
@@ -566,11 +555,10 @@ function renderLoopBuffers(){
  const hiHat=ctx.createBuffer(1,frames,rate),hatData=hiHat.getChannelData(0);
  const hp=1-Math.exp(-2*Math.PI*2500/rate),lp=1-Math.exp(-2*Math.PI*11500/rate);
  for(let i=0;i<steps;i++){
-  if(!hatEligible(i))continue;
   const v=hatLevels[i%16]/100;if(v===0)continue;
   const kind=DYNAMIC[i%16],sample=kind==='accent'||kind==='secondary'?samples.accent:samples.ghost;
   // Ancora o ataque à primeira transiente detectada do sample, após o preroll.
-  const sampleLead=STROKE[i%16]==='CRRRR'?0:Math.max(0,(sample.onset??sample.offset)-sample.offset);
+  const sampleLead=!STROKE[i%16]||STROKE[i%16]==='CRRRR'?0:Math.max(0,(sample.onset??sample.offset)-sample.offset);
   const base=hitFrames[i]+Math.round(sampleLead*rate);
   const dur=Math.min(unit*.80,i%4===0?.069:.046);
   let seed=(0x152491+i*1037)|0,low=0,high=0;
@@ -860,7 +848,6 @@ function setRhythm(kind){
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
  E('drumMark').textContent=kind==='ilha'?'CAIXA · UNIÃO DA ILHA':kind==='reta'?'CAIXA · RETA':'CAIXA · MOCIDADE';
  E('rollControls').hidden=kind!=='ilha';
- updateHatQuickLabel();renderHatSliders();
  if(kind!=='mocidade'){
   microMode='straight';
   document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro==='straight')));
@@ -1083,11 +1070,10 @@ E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
 function setKickGain(){
  if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
-E('hatMode').addEventListener('change',e=>{hatMode=e.target.value;updateHatQuickLabel();renderHatSliders();updateHatGrid();if(running)launchLoop();});
 E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);updateHatGrid();});
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
  E('hatRestore').addEventListener('click',()=>{hatLevels=HAT_SOURCE.slice();renderHatSliders();updateHatGrid();if(running)launchLoop();});
- updateHatQuickLabel();renderHatSliders();updateHatGrid();
+ renderHatSliders();updateHatGrid();
  E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();renderSurdoPattern();});
 E('kickTimbre').addEventListener('change',event=>{
  kickTone=event.target.value;
