@@ -33,18 +33,48 @@
 .answer-dock #confirm2{grid-column:auto}
 }
 .note-name-toggle{display:flex;align-items:center;gap:8px;width:fit-content;min-height:36px;font-size:14px;color:#222;cursor:pointer}.note-name-toggle input{width:18px;height:18px;margin:0;accent-color:#222}.hide-note-names .note-name{display:none}
-#game{max-width:540px;margin:auto}
-#game .line{gap:6px}
-#game select{font-size:16px;padding:8px}
-#matrix{display:grid;gap:6px;align-items:center;text-align:center}
-#matrix button,#tones button,#signs button{padding:6px 1px;font-size:17px;flex:1}
-#matrix button{height:clamp(46px,8vh,70px)}
-#matrix .locked{border-radius:100%;width:46px;height:46px;justify-self:center;color:#a52b32;border:2px solid;font-weight:700;background:transparent}
-#matrix .chord{height:44px;font-size:14px}
-#matrix small{font-size:14px}
-#message{min-height:22px;text-align:center}
-#signs button{font-size:20px}
-@media(max-width:560px){nav{gap:4px}nav button{font-size:13px;padding:6px 1px;white-space:nowrap}nav button:last-child{flex:1.25}#game>.line:first-child{margin:0}#game select,#shuffle{font-size:14px;padding:6px 4px}}
+#game{max-width:480px;margin:0 auto;--mint:#95e4bd;--gold:#ffda76;--ink:#143a34}
+#game button{touch-action:manipulation}
+#felt{background:linear-gradient(145deg,#19493f,#0e302d);border-radius:20px;color:white;padding:16px;box-shadow:0 5px 13px #0e302d16}
+.roundhead,.gameTools,#coach,#shuffle,#track{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.roundhead small{color:var(--mint);text-transform:uppercase;letter-spacing:.13em;font-weight:650;font-size:11px}
+#quality{font-size:clamp(20px,5.5vw,25px);letter-spacing:-.03em}
+#shuffle{background:var(--mint);border:none;color:var(--ink);font-weight:650;border-radius:12px;padding:10px}
+#shuffle svg{width:20px;min-width:0;transform:rotate(-12deg)}
+#track{margin:12px 0;gap:4px}
+#track i{height:4px;flex:1;border-radius:4px;background:#ffffff2b;transition:background .2s}
+#track i.filled{background:var(--mint)}
+#matrix{display:grid;align-items:center;text-align:center;position:relative}
+#matrix button{border:0;background:transparent;color:white;padding:0;border-radius:0;font-size:20px;display:grid;place-items:center;height:clamp(49px,7.6svh,74px)}
+#matrix small{font-weight:600;color:#c3ded7;text-align:left}
+#matrix button.vertical{box-shadow:inset 1px 0 #ffffff52}
+#matrix button.horizontal{border-top:1px solid #ffffff52}
+#matrix button.current{background:#ffffff0d}
+#matrix span{display:grid;place-items:center;width:clamp(40px,6svh,52px);aspect-ratio:1;border-radius:50%;font-weight:650}
+#matrix .locked span{border:2px solid var(--mint);color:var(--mint)}
+#matrix .locked.current span{background:var(--mint);color:var(--ink)}
+#matrix .active span{background:var(--gold);color:var(--ink);box-shadow:0 0 0 4px #ffda761a}
+#matrix .fresh span,#shuffle.rolling svg{animation:popIn .28s ease-out}
+@keyframes popIn{from{transform:scale(.65) rotate(-35deg)}}
+#matrix button.chord{height:40px;font-size:14px;color:var(--mint);font-weight:650}
+#matrix .pending{color:#ffffff60;height:42px;line-height:42px}
+#coach{background:#fff1ca;color:#493411;padding:9px 10px;border-radius:12px;gap:10px;min-height:62px}
+#coach div{flex:1}
+#coach small,#coach strong{display:block}
+#coach strong{font-size:16px;letter-spacing:-.025em}
+#arrow{font-size:26px}
+#clue,.gameTools button{font-size:13px;border:0;background:transparent;text-decoration:underline;text-underline-offset:3px;padding:3px}
+#keys .line{margin:9px 0;gap:5px}
+#keys button,#again{padding:5px 0;font-size:19px;flex:1;font-weight:600;border-radius:10px;min-height:45px}
+#signs button{font-weight:400}
+#keys .active,#again{background:var(--ink);color:white;border-color:var(--ink)}
+#again{width:100%;margin-top:12px}
+#message{text-align:center;color:#9d352b;font-size:14px}
+.gameTools{justify-content:space-around;color:#445c55}
+#settings{justify-content:center}
+#settings select{font-size:16px}
+@media(max-width:560px){nav{gap:4px}nav button{font-size:13px;padding:6px 1px;white-space:nowrap}nav button:last-child{flex:1.25}#felt{padding:12px}#coach{gap:6px;padding:6px 8px}#coach small{font-size:11px}#coach strong{font-size:15px}#game #clue{font-size:12px}main:has(#game:not([hidden])) h1{margin:5px 0 10px}main:has(#game:not([hidden])) nav{margin-bottom:12px;padding-bottom:10px}}
+@media(prefers-reduced-motion:reduce){#matrix .fresh span,#shuffle.rolling svg{animation:none}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Braço</button><button id="tabEx">2. Pentagrama</button><button id="tabGame">3. Jogo da Velha</button></nav>
 <section id="map"><div class="line spread"><h2>Fundamental</h2><label>Referência<select id="root"></select></label></div><div class="audio-row"><button id="playRoots">▶ Ouvir fundamentais</button><span class="muted" id="mapNote">Toque nas notas do braço.</span></div><div id="board" class="scroll"></div><div class="muted"><span class="dot"></span>Fundamentais de referência · 5ª e 6ª cordas</div><div class="line spread"><h2>Intervalos</h2><button id="all">Todos</button></div><div class="pills" id="filter"></div></section>
@@ -53,13 +83,18 @@
 <div id="answerDock" class="answer-dock"><div id="identify"><div class="line"><select id="interval" aria-label="Intervalo"></select><button id="up" class="active" aria-label="Ascendente">↑</button><button id="down" aria-label="Descendente">↓</button><button id="confirm1" class="primary">Confirmar</button><button id="hint">Inversão</button></div></div><div id="hintText"></div>
 <div id="nextInterval" class="line" role="status" aria-live="polite"></div><div id="targetControls" class="line"><label>Nota<select id="letter"></select></label><label>Acidente<select id="acc"><option value="-2">♭♭</option><option value="-1">♭</option><option value="0">♮</option><option value="1">♯</option><option value="2">𝄪</option></select></label><label>Oitava<select id="oct"></select></label><button id="confirm2" class="primary">Confirmar</button></div><p id="feedback" role="status" aria-live="polite"></p></div><section id="history" hidden><h2>Exercícios concluídos</h2><div id="historyList"></div></section></section>
 <section id="game" hidden>
-<div class="line spread"><div class="line"><label>Nota fixa<select id="fixed"></select></label><label>Acorde<select id="kind"></select></label></div><button id="shuffle">Sortear</button></div>
+<div id="felt">
+<div class="roundhead"><div><small id="family"></small><h2 id="quality"></h2></div>
+<button id="shuffle"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Sortear</button></div>
+<div id="track"></div>
 <div id="matrix"></div>
-<p id="message" role="status"></p>
-<div id="keys">
-<div id="signs" class="line"></div><div id="tones" class="line"></div>
+<div id="coach" aria-live="polite"><b id="arrow"></b><div><small id="context"></small><strong id="direction"></strong></div><button id="clue" aria-pressed="true">Ocultar</button></div>
 </div>
-<div class="line spread"><button id="restart">Recomeçar</button><button id="reveal">Ver solução</button><button id="again" class="primary" hidden>Novo jogo</button></div>
+<div id="keys"><div id="signs" class="line"></div><div id="tones" class="line"></div></div>
+<button id="again" hidden>Novo sorteio</button>
+<div id="message" role="status"></div>
+<div class="gameTools"><button id="restart">Recomeçar</button><button id="custom" aria-expanded="false">Escolher</button><button id="reveal">Ver solução</button></div>
+<div id="settings" hidden class="line"><label>Nota fixa<select id="fixed"></select></label><label>Acorde<select id="kind"></select></label></div>
 </section>
 <footer>Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span><details><summary>Som do violão</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
@@ -286,49 +321,78 @@ $('tabGame').onclick=()=>tab(2);
    return intervals.map((dist,c)=>intervals.map((offset,r)=>{
      const d=base+2*(r-c),letter=mod(d,7),midi=anchor-dist+offset;
      const alter=midi-60-natural[letter]-12*Math.floor(d/7);
-     return {letter,alter,midi,text:letters[letter]+acc(alter),done:r===c};
+     return {r,c,letter,alter,midi,text:letters[letter]+acc(alter),done:r===c};
    }));
  }
  function valid(id,type){return build(id,type).flat().every(n=>Math.abs(n.alter)<=2)}
+ const titles=['Maior','Menor','Aumentada','Diminuta','Maior com 7M','Maior com 7','Menor com 7','Meio-diminuta','Diminuta (dim7)'];
+ const roles=['fundamental','terça','quinta','sétima'];
+ let hints=true,revealed=false,fresh;
  function reset(){
-   stop();
+   stop();revealed=false;fresh=null;
    for(const opt of fixed.options)opt.disabled=!valid(+opt.value,+kind.value);
    if(!valid(+fixed.value,+kind.value))fixed.value=roots.findIndex(r=>r.name==='C');
    columns=build(+fixed.value,+kind.value);
-   formula=types[kind.value][2].map((v,i)=>['1','3','5','7'][i]).map((x,i)=>acc(types[kind.value][2][i]-[0,4,7,11][i])+x);
+   formula=types[kind.value][2].map((v,i)=>acc(v-[0,4,7,11][i])+[1,3,5,7][i]);
+   $('family').textContent=(columns.length===3?'Tríade':'Tétrade')+' · '+roots[fixed.value].name+' fixo';
+   $('quality').textContent=titles[kind.value];
    next();
  }
  function next(){
    active=columns.flat().find(n=>!n.done);
-   msg.textContent=active?'Complete cada acorde de baixo para cima.':'Muito bem! Toque nas cifras para ouvir.';
-   sign=0;draw();
+   msg.textContent='';sign=0;draw();
  }
+ function coach(){
+   $('clue').hidden=!active;
+   if(!active){
+     $('context').textContent=revealed?'Solução':'Rodada completa!';
+     $('arrow').textContent=revealed?'♫':'✓';
+     $('direction').textContent='Toque nas cifras para ouvir.';
+     return;
+   }
+   const {r,c,midi}=active,anchor=columns[c][c],number=2*Math.abs(r-c)+1;
+   const delta=Math.abs(midi-anchor.midi)-natural[number-1];
+   const distance=intervalWords(acc(delta)+number)[0];
+   $('context').textContent=!hints?'Dica intervalar':anchor.text+' é a '+roles[c]+'. Busque a '+roles[r]+'.';
+   $('arrow').textContent=hints?(r>c?'↑':'↓'):'';
+   $('direction').textContent=hints?distance[0].toUpperCase()+distance.slice(1)+(r>c?' acima':' abaixo'):'';
+   $('clue').textContent=hints?'Ocultar':'Ver dica';
+   $('clue').setAttribute('aria-pressed',hints);
+ }
+ $('clue').onclick=()=>{hints=!hints;coach()};
  function draw(){
    const k=columns.length;
-   board.style.gridTemplateColumns='36px repeat('+k+',minmax(0,1fr))';
+   board.style.gridTemplateColumns='32px repeat('+k+',minmax(0,1fr))';
    board.replaceChildren();
+   $('track').innerHTML=Array.from({length:k*(k-1)},(_,i)=>'<i class="'+(i<columns.flat().filter(n=>n.done&&n.c!==n.r).length?'filled':'')+'"></i>').join('');
    function add(tag,label,cls=''){
      const el=document.createElement(tag);el.textContent=label;el.className=cls;board.append(el);return el;
    }
    for(let r=k-1;r>=0;r--){
      add('small',formula[r]);
      columns.forEach((col,c)=>{
-       const n=col[r],btn=add('button',n.done?n.text:n===active?'?':'',r===c?'locked':n===active?'active':'');
+       const n=col[r],btn=add('button','',[
+        r===c?'locked':n===active?'active':'',n===fresh?'fresh':'',c?'vertical':'',r<k-1?'horizontal':'',active?.c===c?'current':''
+       ].join(' '));
+       const disk=document.createElement('span');disk.textContent=n.done?n.text:n===active?'?':'';btn.append(disk);
        btn.setAttribute('aria-label','Coluna '+(c+1)+', grau '+formula[r]+(n.done?', '+n.text:''));
-       btn.onclick=()=>{if(n.done)guitar([n]);else{active=n;sign=0;msg.textContent='Escolha o acidente e a nota.';draw()}};
+       btn.onclick=()=>{if(n.done)guitar([n]);else{active=n;sign=0;msg.textContent='';draw()}};
      });
    }
    add('span','');
    columns.forEach(col=>{
      if(col.every(n=>n.done))add('button','▶ '+col[0].text+types[kind.value][1],'chord').onclick=()=>guitar(col,.035);
-     else add('span','·','muted');
+     else add('div','·','pending');
    });
    $('keys').hidden=$('reveal').hidden=!active;$('again').hidden=!!active;
+   fresh=null;coach();showSigns();
+ }
+ function showSigns(){
    [...$('signs').children].forEach((b,i)=>{b.classList.toggle('active',i===sign+2);b.setAttribute('aria-pressed',i===sign+2)});
  }
  for(let i=-2;i<=2;i++){
    const b=document.createElement('button');b.textContent=acc(i)||'♮';
-   b.onclick=()=>{sign=i;draw()};$('signs').append(b);
+   b.onclick=()=>{sign=i;showSigns()};$('signs').append(b);
  }
  letters.forEach((l,i)=>{
    const b=document.createElement('button');b.textContent=l;
@@ -336,18 +400,29 @@ $('tabGame').onclick=()=>tab(2);
      if(!active)return;
      if(active.letter!==i||active.alter!==sign){msg.textContent=active.letter===i?'Confira o acidente.':'Confira a letra da nota.';return}
      const col=columns.find(col=>col.includes(active));
-     active.done=true;
+     active.done=true;fresh=active;
      if(col.every(n=>n.done))guitar(col,.035);else guitar([active]);
      next();
    };$('tones').append(b);
  });
  fixed.onchange=kind.onchange=$('restart').onclick=reset;
- $('shuffle').onclick=$('again').onclick=()=>{
-   const options=roots.map((_,i)=>i).filter(i=>i!==+fixed.value&&valid(i,+kind.value));
-   fixed.value=options[rand(options.length)];reset();
+ $('custom').onclick=()=>{
+   $('settings').hidden=!$('settings').hidden;
+   $('custom').setAttribute('aria-expanded',!$('settings').hidden);
+   if(!$('settings').hidden)$('settings').scrollIntoView({block:'nearest'});
  };
- $('reveal').onclick=()=>{columns.flat().forEach(n=>n.done=true);next();msg.textContent='Solução · Toque nas cifras para ouvir.'};
- reset();
+ function shuffle(){
+   const kinds=types.map((_,i)=>i).filter(i=>!columns||i!==+kind.value);
+   kind.value=kinds[rand(kinds.length)];
+   const options=roots.map((_,i)=>i).filter(i=>(!columns||i!==+fixed.value)&&valid(i,+kind.value));
+   fixed.value=options[rand(options.length)];
+   $('shuffle').classList.remove('rolling');void $('shuffle').offsetWidth;$('shuffle').classList.add('rolling');
+   reset();
+ }
+ $('shuffle').onclick=$('again').onclick=shuffle;
+ $('reveal').onclick=()=>{revealed=true;columns.flat().forEach(n=>n.done=true);next()};
+ shuffle();
+ if(location.hash==='#jogo')tab(2);
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
