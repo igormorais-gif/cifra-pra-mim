@@ -213,10 +213,18 @@ function spell(s,st){
  const a=natural[i]+id%3-1+orientation*st-natural[mod(j,7)]-12*Math.floor(j/7);
  return letters[mod(j,7)]+(a<0?'♭':'♯').repeat(Math.abs(a));
 }
+function solfege(note){return pt[letters.indexOf(note[0])]+note.slice(1)}
 function info(st){
  const {root,pick}=mapState();
  const tags=byStep[st].includes(pick)?[pick]:byStep[st];
- $('mapNote').textContent=st?tags.map(s=>root.name+(orientation>0?' ↑ ':' ↓ ')+spell(s,st)+' · '+intervalWords(s)[0]).join('  /  '):root.name+' · fundamental';
+ const from=solfege(root.name),arrow=orientation>0?' ↑ ':' ↓ ';
+ const lines=st?tags.map(s=>from+arrow+solfege(spell(s,st))+' · '+intervalWords(s)[0]):[from+' · fundamental'];
+ $('mapNote').replaceChildren(...lines.map((line,i)=>{
+   const row=document.createElement('div');row.textContent=line;
+   if(!i){const count=document.createElement('span');count.style.whiteSpace='nowrap';count.textContent=' ('+st+' ST)';row.append(count)}
+   else row.style.cssText='font-weight:400;font-size:.93em;margin-top:2px';
+   return row;
+ }));
 }
 function isolate(on){
  $('map').classList.toggle('solo',on);
@@ -470,10 +478,10 @@ async function guitar(notes,step=1.3,piano=false){
  sources.forEach(({buffer,rate,el},i)=>{
    const src=audio.createBufferSource(),gain=audio.createGain(),event=notes[i],t=now+(event.at??i*step),end=t+buffer.duration/rate;
    src.buffer=buffer;src.playbackRate.value=rate;
-   gain.gain.setValueAtTime(step<.1?.32:.88,t);
+   gain.gain.setValueAtTime(event.level??(step<.1?.32:.88),t);
    if(event.length){
-     const release=Math.min(end-.15,t+event.length*.91);
-     gain.gain.setTargetAtTime(0,release,.045);
+     const release=Math.min(end-.15,t+event.length*(event.gate??.91));
+     gain.gain.setTargetAtTime(0,release,event.gate ? .029 : .045);
      src.stopAt=release+.23;
    }else gain.gain.setTargetAtTime(0,end-.46,.11);
    src.connect(gain).connect(audio.destination);
@@ -606,16 +614,19 @@ $('tabGame').onclick=()=>tab(2);
 // Deslocamentos em semitons e durações relativas. Primeiros dois ataques = intervalo do cartão.
 const cards=[
 ['1','Garota de Ipanema','Tom Jobim e Vinicius de Moraes','O|lha| que| coi|sa| mais| lin|da',[0,0,-3,-3,-3,-5,0,0],[2,1,1,2,1,1,2,1],.155],
-['♭2','Coração Vagabundo','Caetano Veloso','Meu| co|ra|ção| não| se| can|sa',[0,1,0,1,0,1,0,1],[1,1,1,1,1,1,1,2],.32],
+['♭2','Coração Vagabundo','Caetano Veloso','Meu| co|ra|ção| não| se| can|sa',[0,1,0,1,0,1,0,1],[1,1,1,1,1,1,1,1.6],.387,false,
+ {levels:[.88,.71,.73,1,.81,.64,.98,.62],gates:[.84,.81,.8,.98,.87,.71,.98,.8]}],
 ['2','Aquarela do Brasil','Ary Barroso','Bra|sil|, meu| Bra|sil| bra|si|lei|ro',[0,2,0,2,4,2,0,2,2],[2,10,2,2,3,2,2,2,5],.132],
 ['♭3','Alguém Cantando','Caetano Veloso','Al|guém| can|tan|do| lon|ge| da|qui',[0,3,5,7,5,3,0,7,5],[2,2,2,2,1,3,2,4,6],.13],
 ['3','Eu Sei Que Vou Te Amar','Tom Jobim e Vinicius de Moraes','Eu| sei| que| vou| te_a|mar',[0,4,4,4,4,4],[1,1,1,1,1,4],.33],
 ['4','Hino Nacional Brasileiro','Francisco Manuel da Silva e Joaquim Osório Duque-Estrada','Ou|vi|ram| do_I|pi|ran|ga_as| mar|gens',[0,5,4,5,7,9,7,9,10],[4,3,1,3,1,3,1,3,3],.152],
 ['♯4/♭5','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · trecho interno','que| só| teu| a|mor| pro|cu|rou',[0,6,5,3,3,1,0,5],[3,8,2,2,8,2,2,7],.116],
-['5','As Várias Pontas de uma Estrela','Milton Nascimento e Caetano Veloso','Es|tre|la| de| cin|co| pon|tas',[0,7,7,3,2,2,0,2],[2,2,1,1,1,1,2,3],.25,true],
+['5','As Várias Pontas de uma Estrela','Milton Nascimento e Caetano Veloso','Es|tre|la| de| cin|co| pon|tas',[0,7,7,7,6,4,4,2],[1,2,1,1,1.5,.5,1.5,1.5],.52,true,
+ {levels:[.74,1,.7,.68,.92,.64,.91,.72],gates:[.93,.98,.8,.8,.96,.82,.98,.89]}],
 ['♭6','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · início','Ma|nhã|, tão| bo|ni|ta| ma|nhã',[0,8,7,5,5,4,7,0],[3,8,2,2,8,2,2,7],.116],
 ['6','O Que É, O Que É?','Gonzaguinha','Vi|ver| e| não| ter| a| ver|go|nha| de',[0,9,4,5,7,5,4,2,0,-3],[1,6,0.5,0.5,0.5,1,0.5,1,2,1],.25],
-['♭7','Lambada de Serpente','Djavan e Cacaso','Cui|dar| do| pé| de| mi|lho',[0,10,10,10,10,12,9],[2,1,2,1,1,3,2],.179],
+['♭7','Lambada de Serpente','Djavan e Cacaso','Cui|dar| do| pé| de| mi|lho',[0,10,10,10,10,12,9],[2,1,2,1,1,3,2],.31,false,
+ {levels:[.76,1,.66,.92,.64,.98,.71],gates:[.85,.8,.78,.77,.75,.96,.84]}],
 ['7','Pelos Olhos','Caetano Veloso','O| Deus| que| mo|ra',[0,11,7,5,3],[3,5,1,2,2],.32,true],
 ['8','Over the Rainbow','Harold Arlen e Yip Harburg','Some|where| o|ver| the| rain|bow',[0,12,11,7,9,11,12],[4,4,2,1,1,2,2],.244]
 ];
@@ -652,7 +663,8 @@ function hear(pair){
  let at=0;
  const notes=card[4].slice(0,pair?2:undefined).map((delta,k)=>{
    const length=(pair?(k ? .96 : .7):card[5][k]*card[6])*(slow?1.4:1);
-   const event={midi:base+delta,el:elements[k],at,length};at+=length;return event;
+   const expression=pair?null:card[8];
+   const event={midi:base+delta,el:elements[k],at,length,level:expression?.levels[k],gate:expression?.gates[k]};at+=length;return event;
  });
  guitar(notes,1,true);
 }
