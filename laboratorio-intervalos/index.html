@@ -112,7 +112,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #ear{margin:16px auto;max-width:600px}
 .earLine,#earActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .earLine label:first-child{flex:1;min-width:0}
-.earLine select{width:100%;min-width:0;padding:10px 6px;font-size:15px}
+#ear .earLine select{appearance:none;-webkit-appearance:none;display:block;line-height:42px;width:100%;min-width:0;height:44px;padding:0 20px 0 6px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23333' stroke-width='1.6' fill='none'/%3E%3C/svg%3E") no-repeat right 6px center;font-size:clamp(13px,3.85vw,16px);color:#222}
 .earPanel{background:#133b35;color:white;border-radius:18px;padding:clamp(14px,4vw,24px);margin:14px 0}
 #earCount{color:#abe5cd;letter-spacing:.09em;font-weight:650;font-size:12px}
 #earPair{font-weight:650;font-size:18px}
@@ -147,6 +147,13 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  #mapDir{grid-area:1/2;min-width:95px}
 }
 @media(max-width:375px){#earType{font-size:13px;padding-inline:2px}}
+ .earDirections{display:flex;gap:5px;margin-bottom:12px}
+.earDirections button{flex:1;font-size:clamp(13px,3.6vw,16px);padding:8px 2px}
+.earDirections [aria-pressed=true]{background:#133b35;border-color:#133b35;color:white}
+#words .descending .lastPitch small{transform:translateY(7px)}
+#words .descending{padding-bottom:50px}
+#words .descending .pairArc{bottom:21px}
+#earSource{color:inherit}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button></nav>
 <section id="map">
@@ -176,7 +183,10 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <div id="settings" hidden class="line"><label>Nota fixa<select id="fixed"></select></label><label>Acorde<select id="kind"></select></label></div>
 </section>
 <section id="ear" hidden>
-<div class="earLine"><label>Intervalo ascendente<select id="earType"></select></label><label>Partir de<select id="earRoot"></select></label></div>
+<div class="earDirections" role="group" aria-label="Direção do intervalo">
+<button id="earUp" aria-pressed="true">↑ Ascendentes</button><button id="earDown" aria-pressed="false">↓ Descendentes</button>
+</div>
+<div class="earLine"><label>Intervalo<select id="earType"></select></label><label>Partir de<select id="earRoot"></select></label></div>
 <div class="earPanel">
 <div class="earLine"><span id="earCount"></span><span id="earPair"></span></div>
 <h2 id="earTitle"></h2><p id="earInfo"></p>
@@ -186,7 +196,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <div class="earLine controls"><button id="earPrev" aria-label="Anterior">←</button><button id="earSlow" aria-pressed="false">Devagar</button><button id="earStop">■ Parar</button><button id="earNext" aria-label="Próxima">→</button></div>
 <a id="referenceTake" hidden target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=QHDFZaMNED0&amp;t=12s">Conferir na gravação ↗</a><p id="earStatus" class="muted" role="status"></p>
 </section>
-<footer><span id="earCredit" hidden>Internalização de intervalos ascendentes · Igor Morais · Versões didáticas para piano</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+<footer><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
@@ -637,8 +647,8 @@ $('tabGame').onclick=()=>tab(2);
  if(location.hash==='#jogo')tab(2);
 })();
 (()=>{
-// Deslocamentos em semitons e durações relativas. Primeiros dois ataques = intervalo do cartão.
-const cards=[
+// Deslocamentos em semitons e durações relativas. O índice 9 indica o primeiro ataque do intervalo, se houver anacruse.
+const upCards=[
 ['1','Garota de Ipanema','Tom Jobim e Vinicius de Moraes','O|lha| que| coi|sa| mais| lin|da',[0,0,-3,-3,-3,-5,0,0],[2,1,1,2,1,1,2,1],.155],
 ['♭2','Coração Vagabundo','Caetano Veloso','Meu| co|ra|ção| não| se| can|sa',[0,1,0,1,0,1,0,1],[.46,.17,.26,1.29,.34,.31,.59,.40],1,false,
  {levels:[.88,.75,.65,1,.81,.64,.98,.62],gates:[.88,.91,.79,.83,.87,.71,.75,.8]}],
@@ -657,8 +667,37 @@ const cards=[
 ['7','Pelos Olhos','Caetano Veloso','O| Deus| que| mo|ra',[0,11,7,5,3],[3,5,1,2,2],.32,true],
 ['8','Over the Rainbow','Harold Arlen e Yip Harburg','Some|where| o|ver| the| rain|bow',[0,12,11,7,9,11,12],[4,4,2,1,1,2,2],.244]
 ];
+// Referências: JazzBossa, songbooks de Tom Jobim e Gilberto Gil (Almir Chediak),
+// Piano na Mangueira (arr. Paulo Jobim), Bom Conselho e Deixa (partituras).
+const downCards=[
+['1','Samba de Uma Nota Só','Tom Jobim e Newton Mendonça','Eis| a|qui| es|te| sam|bi|nha',[0,0,0,0,0,0,0,0],[2,1,2,1,2,2,1,3],.15,false,{levels:[.9,.72,1,.78,.7,.92,.74,1],gates:[.86,.88,.9,.84,.43,.91,.83,.9]}],
+['♭2','Anos Dourados','Tom Jobim e Chico Buarque','Pa|re|ce| que| di|zes|, te| a|mo',[0,-1,0,-1,-3,-8,-7,-5,-8],[2,2,1,2,1,2,2,1,5],.195],
+['2','Lamento Sertanejo','Dominguinhos e Gilberto Gil','Por| ser| de| lá|, do| ser|tão',[0,-2,-4,-7,-10,-7,-4],[2,4,2,7,1,1,3],.158],
+['♭3','Eu Vim da Bahia','Gilberto Gil','Eu| vim|, eu| vim| da| Ba|hi|a| can|tar',[0,-3,-3,2,2,0,-3,-3,-5,-10],[2,4,1,1,2,1,2,2,2,4],.131],
+['3','Águas de Março','Tom Jobim','É| pau|, é| pe|dra',[0,-4,0,-4,0],[2,2,2,2,1],.155],
+['4','Chovendo na Roseira','Tom Jobim','O|lha|, es|tá| cho|ven|do| na| ro|sei|ra',[0,-5,-3,-2,0,-2,-3,-5,-7,-5,-10],[6,9,1,1,1,1,2,2,1,6,6],.125],
+['♭5','Piano na Mangueira','Tom Jobim e Chico Buarque','Man|guei|ra',[0,0,-6],[2,9,6],.19,false,null,1],
+['5','É Doce Morrer no Mar','Dorival Caymmi e Jorge Amado','É| do|ce| mor|rer| no| mar',[0,-7,-7,-5,-4,-5,-2],[2,2,1,1,3,1,5],.25],
+['♭6','Chega de Saudade','Tom Jobim e Vinicius de Moraes','Vai| mi|nha| tris|te|za',[0,-8,-3,0,-1,-6],[4,4,5,2,5,4],.127],
+['6','Bom Conselho','Chico Buarque','Ou|ça_um| bom| con|se|lho',[0,-9,-4,0,-2,-4],[1,1,1,1,1,3],.25],
+['♭7','Se Todos Fossem Iguais a Você','Tom Jobim e Vinicius de Moraes · trecho interno','U|ma| can|ção| pe|lo| ar',[0,-10,0,0,-10,0,0],[2,1,1,2,1,1,6],.245],
+['7','Luíza','Tom Jobim · trecho interno','Vem| cá|, Lu|íza|, me| dá| tua| mão',[0,-11,-1,-2,-4,-12,-9,-2],[2,1,1,3,1,1,1,3],.225],
+['8','Deixa','Baden Powell e Vinicius de Moraes','Dei|xa|, fa|le| quem| qui|ser| fa|lar',[0,-12,-3,0,-1,-3,-5,-7,-8],[4,6,1,1,1,.5,1,1,1.5],.247,false,{levels:[1,.86,.76,.89,.94,.74,.88,.75,.92],gates:[.93,.64,.9,.88,.9,.85,.93,.9,.9]}]
+];
+let cards=upCards;
 const type=$('earType'),start=$('earRoot');
-type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+intervalOption(s)+'</option>').join('');
+function direction(down){
+ const current=type.value||'0';
+ cards=down?downCards:upCards;
+ $('earUp').setAttribute('aria-pressed',String(!down));
+ $('earDown').setAttribute('aria-pressed',String(down));
+ $('earSourceWrap').hidden=!down;
+ type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+intervalOption(s)+'</option>').join('');
+ type.value=current;
+ updateEar();
+}
+$('earDown').onclick=()=>direction(true);
+$('earUp').onclick=()=>direction(false);
 start.innerHTML=roots.map((r,j)=>'<option value="'+j+'">'+solfege(r.name)+'</option>').join('');start.value=roots.findIndex(r=>r.name==='C');
 function drawArc(){
  const block=$('words').querySelector('.pairBlock');
@@ -667,6 +706,10 @@ function drawArc(){
  const svg=block.querySelector('svg'),w=b-a;
  block.querySelector('.intervalCode').style.left=((a+b)/2)+'px';
  svg.style.left=a+'px';svg.style.width=w+'px';
+ if(block.classList.contains('descending')){
+   svg.innerHTML='<path d="M0 -3 Q '+(w*.55)+' -3 '+w+' 12 M'+(w-7)+' 11 L'+w+' 12 l-1 -7" fill="none" stroke="#ffdc84" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
+   return;
+ }
  svg.innerHTML='<path d="M0 1 C 2 22 '+(w-6)+' 22 '+w+' 2 M'+(w-6)+' 6 L'+w+' 2 l1.9 7" fill="none" stroke="#ffdc84" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
 }
 const arcObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(drawArc);
@@ -675,37 +718,38 @@ $('tabEar').addEventListener('click',()=>requestAnimationFrame(drawArc));
 function updateEar(){
  stop();
  const i=+type.value,[symbol,title,artist,words,offsets,lengths,unit,approx]=cards[i];
+ const first=cards[i][9]??0,sign=cards===downCards?-1:1;
  const j=+start.value,base=Math.floor(j/3);
  function sungName(delta,steps){
    const degree=base+steps;
    const change=natural[base]+j%3-1+delta-natural[mod(degree,7)]-12*Math.floor(degree/7);
    return pt[mod(degree,7)]+acc(change);
  }
- const targets=symbol.split('/').map(s=>sungName(i,+s.slice(-1)-1));
+ const targets=symbol.split('/').map(s=>sungName(sign*i,sign*(+s.slice(-1)-1)));
  const pairNotes=[solfege(roots[j].name),targets.join(' / ')];
  $('earCount').textContent=(i+1)+' / 13 · '+i+' ST';
  $('earPair').textContent=symbol+' · '+(i?intervalWords(symbol)[0]:'uníssono');
  $('earTitle').textContent=title;$('earInfo').textContent=artist;
- $('referenceTake').hidden=i!==1;
+ $('referenceTake').hidden=sign<0||i!==1;
  $('earStatus').textContent=approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
  const line=$('words');line.replaceChildren();let word;
- const block=document.createElement('div');block.className='pairBlock';line.append(block);
+ const block=document.createElement('div');block.className='pairBlock'+(sign<0&&i?' descending':'');line.append(block);
  if(arcObserver)arcObserver.disconnect();
  words.split('|').forEach((part,k)=>{
    if(!word||part.includes(' ')){
      if(part.startsWith(','))word.lastElementChild.firstElementChild.append(',');
-     word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';(k<2?block:line).append(word);
+     word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';(k<first+2?block:line).append(word);
    }
    const syllable=document.createElement('span');
    const lyric=document.createElement('b');
    lyric.textContent=part.replace(',','').trim().replace('_',' ');
    syllable.append(lyric);
-   if(k<2){
+   if(k>=first&&k<first+2){
      const note=document.createElement('small');
-     note.textContent=pairNotes[k];
+     note.textContent=pairNotes[k-first];
      syllable.append(note);
    }
-   if(k<2)syllable.className='firstPair';word.append(syllable);
+   if(k>=first&&k<first+2)syllable.className=k===first?'firstPair':'firstPair lastPitch';word.append(syllable);
  });
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('class','pairArc');svg.setAttribute('aria-hidden','true');block.append(svg);
@@ -718,10 +762,11 @@ function hear(pair){
  const i=+type.value,card=cards[i],base=60+roots[+start.value].pc,slow=$('earSlow').getAttribute('aria-pressed')==='true';
  const elements=$('words').querySelectorAll('span');
  let at=0;
- const notes=card[4].slice(0,pair?2:undefined).map((delta,k)=>{
+ const begin=pair?(card[9]??0):0;
+ const notes=card[4].slice(begin,pair?begin+2:undefined).map((delta,k)=>{
    const length=(pair?(k ? .96 : .7):card[5][k]*card[6])*(slow?1.4:1);
    const expression=pair?null:card[8];
-   const event={midi:base+delta,el:elements[k],at,length,level:expression?.levels[k],gate:expression?.gates[k]};at+=length;return event;
+   const event={midi:base+delta,el:elements[begin+k],at,length,level:expression?.levels[k],gate:expression?.gates[k]};at+=length;return event;
  });
  guitar(notes,1,true);
 }
@@ -730,9 +775,9 @@ $('earNext').onclick=()=>{type.value=mod(+type.value+1,13);updateEar()};
 $('earPrev').onclick=()=>{type.value=mod(+type.value-1,13);updateEar()};
 $('earSlow').onclick=e=>{stop();e.currentTarget.setAttribute('aria-pressed',e.currentTarget.classList.toggle('active'))};
 $('earStop').onclick=stop;$('hearTwo').onclick=()=>hear(true);$('hearAll').onclick=()=>hear(false);
-$('tabEar').onclick=()=>tab(3);updateEar();
+$('tabEar').onclick=()=>tab(3);direction(location.hash==='#descendentes');
 if(location.hash==='#quinta-justa'){type.value='7';updateEar();tab(3);drawArc()}
-else if(location.hash==='#internalizando'){tab(3);drawArc()}
+else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);drawArc()}
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
