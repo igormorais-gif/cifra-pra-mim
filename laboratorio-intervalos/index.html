@@ -120,10 +120,11 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #earInfo{font-size:13px;margin:0;color:#d4e6df}
 #words{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:124px;gap:5px 0;padding:20px 0;font-size:clamp(18px,4vw,24px);font-weight:520}
 #words{gap:10px 3px;align-items:baseline;align-content:center}
-#words .pairBlock{display:flex;position:relative;gap:3px;padding-bottom:24px}
+#words .pairBlock{display:flex;position:relative;gap:3px;padding-bottom:44px}
 #words .firstPair{min-width:1.72em}
 #words .firstPair small{font-size:clamp(14px,3.8vw,17px)}
-#words .pairArc{position:absolute;bottom:0;height:22px;min-width:0;overflow:visible;pointer-events:none}
+#words .intervalCode{position:absolute;bottom:0;transform:translateX(-50%);white-space:nowrap;color:#ffdc84;font-size:15px;font-weight:700;line-height:20px}
+#words .pairArc{position:absolute;bottom:20px;height:22px;min-width:0;overflow:visible;pointer-events:none}
 #earPair{font-size:14px;color:#ffdc84}
 #words span{display:inline-grid;vertical-align:top;justify-items:center;row-gap:4px;padding:0 1px}
 #words b{font-weight:inherit;padding:2px 0;border-radius:5px}
@@ -651,6 +652,7 @@ function drawArc(){
  if(!block||!block.offsetWidth)return;
  const [a,b]=[...block.querySelectorAll('small')].map(el=>{const r=el.getBoundingClientRect();return r.left+r.width/2-block.getBoundingClientRect().left});
  const svg=block.querySelector('svg'),w=b-a;
+ block.querySelector('.intervalCode').style.left=((a+b)/2)+'px';
  svg.style.left=a+'px';svg.style.width=w+'px';
  svg.innerHTML='<path d="M0 1 C 2 22 '+(w-6)+' 22 '+w+' 2 M'+(w-6)+' 6 L'+w+' 2 l1.9 7" fill="none" stroke="#ffdc84" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
 }
@@ -694,6 +696,8 @@ function updateEar(){
  });
  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
  svg.setAttribute('class','pairArc');svg.setAttribute('aria-hidden','true');block.append(svg);
+ const code=document.createElement('strong');
+ code.className='intervalCode';code.textContent=intervalWords(symbol)[1];block.append(code);
  arcObserver?.observe(block);drawArc();
 }
 $('hearOriginal').onclick=$('referenceTake').onclick=stop;
