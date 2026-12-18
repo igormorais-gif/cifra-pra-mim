@@ -108,8 +108,26 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #map:not(:has(.linked)) #keyboard [data-midi]:has(rect[width="40"][fill="#ffda76"]) text{fill:#16483e}
 #map.solo #keyboard [data-midi]:not(.linked) rect[width="59"]{fill:white}
 #map.solo .mapHeading button{visibility:hidden}
+@media(max-width:760px){main nav{display:grid;grid-template-columns:1fr 1fr;gap:5px}main nav button{font-size:clamp(12px,3.5vw,15px);padding:5px;white-space:normal}}
+#ear{margin:16px auto;max-width:600px}
+.earLine,#earActions{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.earLine label:first-child{flex:1;min-width:0}
+.earLine select{width:100%;min-width:0;padding:10px 6px;font-size:15px}
+.earPanel{background:#133b35;color:white;border-radius:18px;padding:clamp(14px,4vw,24px);margin:14px 0}
+#earCount{color:#abe5cd;letter-spacing:.09em;font-weight:650;font-size:12px}
+#earPair{font-weight:650;font-size:18px}
+#earTitle{margin:24px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:-.025em;line-height:1.12}
+#earInfo{font-size:13px;margin:0;color:#d4e6df}
+#words{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:124px;gap:5px 0;padding:20px 0;font-size:clamp(18px,4vw,24px);font-weight:520}
+#words span{border-radius:6px;padding:4px 1px;display:inline-block}
+#words .firstPair{color:#ffdc84;font-weight:750}
+#words .playing{background:#ffdc84;color:#133b35;filter:none}
+#earActions button{flex:1;padding:10px 2px;font-size:clamp(13px,3.5vw,16px);color:#133b35;font-weight:650;border:0}
+#hearAll{background:#9be7c0}
+#ear .controls button{padding:8px 10px;font-size:14px;min-width:44px}
+#earStatus{text-align:center}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
-<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button></nav>
+<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button></nav>
 <section id="map">
 <div class="mapControls"><label>Referência<select id="root"></select></label><label>Intervalo<select id="mapChoice"></select></label><button id="mapDir" aria-label="Alternar direção do intervalo">↑ Acima</button></div>
 <div class="selectionRow"><div id="mapNote" role="status"></div><button id="solo" aria-pressed="false" disabled>Isolar nota</button></div>
@@ -136,7 +154,18 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <div class="gameTools"><button id="restart">Recomeçar</button><button id="custom" aria-expanded="false">Escolher</button><button id="reveal">Ver solução</button></div>
 <div id="settings" hidden class="line"><label>Nota fixa<select id="fixed"></select></label><label>Acorde<select id="kind"></select></label></div>
 </section>
-<footer>Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+<section id="ear" hidden>
+<div class="earLine"><label>Intervalo ascendente<select id="earType"></select></label><label>Partir de<select id="earRoot"></select></label></div>
+<div class="earPanel">
+<div class="earLine"><span id="earCount"></span><span id="earPair"></span></div>
+<h2 id="earTitle"></h2><p id="earInfo"></p>
+<div id="words"></div>
+<div id="earActions"><button id="hearTwo">▶︎ Ouvir intervalo</button><button id="hearAll">▶︎ Ouvir frase</button></div>
+</div>
+<div class="earLine controls"><button id="earPrev" aria-label="Anterior">←</button><button id="earSlow" aria-pressed="false">Devagar</button><button id="earStop">■ Parar</button><button id="earNext" aria-label="Próxima">→</button></div>
+<p id="earStatus" class="muted" role="status"></p>
+</section>
+<footer><span id="earCredit" hidden>Internalização de intervalos ascendentes · Igor Morais · Versões didáticas para piano</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
@@ -157,7 +186,7 @@ function play(items){stop();let token=run;const AC=window.AudioContext||window.w
 const tuningMidi=[64,59,55,50,45,40];
 const roots=[];letters.forEach((l,i)=>[-1,0,1].forEach(a=>roots.push({name:l+(a<0?'♭':a>0?'♯':''),pc:mod(natural[i]+a,12)})));
 $('root').innerHTML=roots.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('');$('root').value=roots.findIndex(r=>r.name==='C');
-function tab(n){stop();$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
+function tab(n){stop();$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
 $('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);
 const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>12*(Math.floor(n.d/7)+1)+natural[mod(n.d,7)]+n.a;
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
@@ -439,13 +468,20 @@ async function guitar(notes,step=1.3,piano=false){
  if(token!==run)return;
  const now=audio.currentTime+.01;
  sources.forEach(({buffer,rate,el},i)=>{
-   const src=audio.createBufferSource(),gain=audio.createGain(),t=now+i*step,end=t+buffer.duration/rate;
+   const src=audio.createBufferSource(),gain=audio.createGain(),event=notes[i],t=now+(event.at??i*step),end=t+buffer.duration/rate;
    src.buffer=buffer;src.playbackRate.value=rate;
    gain.gain.setValueAtTime(step<.1?.32:.88,t);
-   gain.gain.setTargetAtTime(0,end-.46,.11);
+   if(event.length){
+     const release=Math.min(end-.15,t+event.length*.91);
+     gain.gain.setTargetAtTime(0,release,.045);
+     src.stopAt=release+.23;
+   }else gain.gain.setTargetAtTime(0,end-.46,.11);
    src.connect(gain).connect(audio.destination);
-   src.start(t);voices.push({buffer,stop(){const at=audio.currentTime;gain.gain.cancelScheduledValues(at);gain.gain.setTargetAtTime(0,at,.006);src.stop(at+.035)}});
-   if(el){el.classList.add('playing');src.onended=()=>{if(token===run)el.classList.remove('playing')}}
+   src.start(t);if(event.length)src.stop(src.stopAt);voices.push({buffer,stop(){const at=audio.currentTime;gain.gain.cancelScheduledValues(at);gain.gain.setTargetAtTime(0,at,.006);src.stop(at+.035)}});
+   if(el&&event.length){
+     setTimeout(()=>{if(token===run)el.classList.add('playing')},1000*(t-audio.currentTime));
+     setTimeout(()=>{if(token===run)el.classList.remove('playing')},1000*(t+event.length-audio.currentTime));
+   }else if(el){el.classList.add('playing');src.onended=()=>{if(token===run)el.classList.remove('playing')}}
  });
  }catch(error){if(token===run)play(notes)}
 }
@@ -565,6 +601,68 @@ $('tabGame').onclick=()=>tab(2);
  $('reveal').onclick=()=>{revealed=true;columns.flat().forEach(n=>n.done=true);next()};
  shuffle();
  if(location.hash==='#jogo')tab(2);
+})();
+(()=>{
+// Deslocamentos em semitons e durações relativas. Primeiros dois ataques = intervalo do cartão.
+const cards=[
+['1','Garota de Ipanema','Tom Jobim e Vinicius de Moraes','O|lha| que| coi|sa| mais| lin|da',[0,0,-3,-3,-3,-5,0,0],[2,1,1,2,1,1,2,1],.155],
+['♭2','Coração Vagabundo','Caetano Veloso','Meu| co|ra|ção| não| se| can|sa',[0,1,0,1,0,1,0,1],[1,1,1,1,1,1,1,2],.32],
+['2','Aquarela do Brasil','Ary Barroso','Bra|sil|, meu| Bra|sil| bra|si|lei|ro',[0,2,0,2,4,2,0,2,2],[2,10,2,2,3,2,2,2,5],.132],
+['♭3','Alguém Cantando','Caetano Veloso','Al|guém| can|tan|do| lon|ge| da|qui',[0,3,5,7,5,3,0,7,5],[2,2,2,2,1,3,2,4,6],.13],
+['3','Eu Sei Que Vou Te Amar','Tom Jobim e Vinicius de Moraes','Eu| sei| que| vou| te_a|mar',[0,4,4,4,4,4],[1,1,1,1,1,4],.33],
+['4','Hino Nacional Brasileiro','Francisco Manuel da Silva e Joaquim Osório Duque-Estrada','Ou|vi|ram| do_I|pi|ran|ga_as| mar|gens',[0,5,4,5,7,9,7,9,10],[4,3,1,3,1,3,1,3,3],.152],
+['♯4/♭5','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · trecho interno','que| só| teu| a|mor| pro|cu|rou',[0,6,5,3,3,1,0,5],[3,8,2,2,8,2,2,7],.116],
+['5','As Várias Pontas de uma Estrela','Milton Nascimento e Caetano Veloso','Es|tre|la| de| cin|co| pon|tas',[0,7,7,3,2,2,0,2],[2,2,1,1,1,1,2,3],.25,true],
+['♭6','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · início','Ma|nhã|, tão| bo|ni|ta| ma|nhã',[0,8,7,5,5,4,7,0],[3,8,2,2,8,2,2,7],.116],
+['6','O Que É, O Que É?','Gonzaguinha','Vi|ver| e| não| ter| a| ver|go|nha| de',[0,9,4,5,7,5,4,2,0,-3],[1,6,0.5,0.5,0.5,1,0.5,1,2,1],.25],
+['♭7','Lambada de Serpente','Djavan e Cacaso','Cui|dar| do| pé| de| mi|lho',[0,10,10,10,10,12,9],[2,1,2,1,1,3,2],.179],
+['7','Pelos Olhos','Caetano Veloso','O| Deus| que| mo|ra',[0,11,7,5,3],[3,5,1,2,2],.32,true],
+['8','Over the Rainbow','Harold Arlen e Yip Harburg','Some|where| o|ver| the| rain|bow',[0,12,11,7,9,11,12],[4,4,2,1,1,2,2],.244]
+];
+const type=$('earType'),start=$('earRoot');
+type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+s+' · '+(i===0?'uníssono':intervalWords(s)[0])+'</option>').join('');
+start.innerHTML=$('root').innerHTML;start.value=roots.findIndex(r=>r.name==='C');
+function updateEar(){
+ stop();
+ const i=+type.value,[symbol,title,artist,words,offsets,lengths,unit,approx]=cards[i];
+ const j=+start.value,base=Math.floor(j/3);
+ function target(s){
+  const d=base+Number(s.slice(-1))-1;
+  const change=natural[base]+j%3-1+i-natural[d%7]-12*Math.floor(d/7);
+  return letters[d%7]+acc(change);
+ }
+ $('earCount').textContent=(i+1)+' / 13 · '+i+' ST';
+ $('earPair').textContent=roots[j].name+' → '+symbol.split('/').map(target).join(' / ');
+ $('earTitle').textContent=title;$('earInfo').textContent=artist;
+ $('earStatus').textContent=approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
+ const line=$('words');line.replaceChildren();let word;
+ words.split('|').forEach((part,k)=>{
+   if(!word||part.includes(' ')){
+     if(part.startsWith(','))word.append(',');
+     word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';line.append(word);
+   }
+   const syllable=document.createElement('span');
+   syllable.textContent=part.replace(',','').trim().replace('_',' ');
+   if(k<2)syllable.className='firstPair';word.append(syllable);
+ });
+}
+function hear(pair){
+ const i=+type.value,card=cards[i],base=60+roots[+start.value].pc,slow=$('earSlow').getAttribute('aria-pressed')==='true';
+ const elements=$('words').querySelectorAll('span');
+ let at=0;
+ const notes=card[4].slice(0,pair?2:undefined).map((delta,k)=>{
+   const length=(pair?(k ? .96 : .7):card[5][k]*card[6])*(slow?1.4:1);
+   const event={midi:base+delta,el:elements[k],at,length};at+=length;return event;
+ });
+ guitar(notes,1,true);
+}
+start.onchange=type.onchange=updateEar;
+$('earNext').onclick=()=>{type.value=mod(+type.value+1,13);updateEar()};
+$('earPrev').onclick=()=>{type.value=mod(+type.value-1,13);updateEar()};
+$('earSlow').onclick=e=>{stop();e.currentTarget.setAttribute('aria-pressed',e.currentTarget.classList.toggle('active'))};
+$('earStop').onclick=stop;$('hearTwo').onclick=()=>hear(true);$('hearAll').onclick=()=>hear(false);
+$('tabEar').onclick=()=>tab(3);updateEar();
+if(location.hash==='#internalizando')tab(3);
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
