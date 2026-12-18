@@ -119,9 +119,16 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #earTitle{margin:24px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:-.025em;line-height:1.12}
 #earInfo{font-size:13px;margin:0;color:#d4e6df}
 #words{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:124px;gap:5px 0;padding:20px 0;font-size:clamp(18px,4vw,24px);font-weight:520}
-#words span{border-radius:6px;padding:4px 1px;display:inline-block}
+#words{gap:10px 3px}
+#words span{display:inline-grid;vertical-align:top;justify-items:center;row-gap:4px;padding:0 1px}
+#words b{font-weight:inherit;padding:2px 0;border-radius:5px}
+#words small{font-size:clamp(12px,3.25vw,15px);font-weight:650;color:#ffdc84;line-height:1.3}
+#earPair{text-align:right;text-wrap:balance}
+#earCount{white-space:nowrap}
+#earRoot{min-width:72px}
+#words .playing small{text-decoration:underline;text-underline-offset:3px}
 #words .firstPair{color:#ffdc84;font-weight:750}
-#words .playing{background:#ffdc84;color:#133b35;filter:none}
+#words .playing{filter:none}#words .playing b{background:#ffdc84;color:#133b35;box-shadow:0 0 0 1px #ffdc84}
 #earActions button{flex:1;padding:10px 2px;font-size:clamp(13px,3.5vw,16px);color:#133b35;font-weight:650;border:0}
 #hearAll,#hearOriginal{background:#9be7c0}
 #hearOriginal{flex:1;text-align:center;text-decoration:none;line-height:22px;font-size:clamp(13px,3.5vw,16px);color:#133b35;font-weight:650;padding:10px 2px;border-radius:7px}
@@ -633,29 +640,43 @@ const cards=[
 ];
 const type=$('earType'),start=$('earRoot');
 type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+s+' · '+(i===0?'uníssono':intervalWords(s)[0])+'</option>').join('');
-start.innerHTML=$('root').innerHTML;start.value=roots.findIndex(r=>r.name==='C');
+start.innerHTML=roots.map((r,j)=>'<option value="'+j+'">'+solfege(r.name)+'</option>').join('');start.value=roots.findIndex(r=>r.name==='C');
 function updateEar(){
  stop();
  const i=+type.value,[symbol,title,artist,words,offsets,lengths,unit,approx]=cards[i];
  const j=+start.value,base=Math.floor(j/3);
- function target(s){
-  const d=base+Number(s.slice(-1))-1;
-  const change=natural[base]+j%3-1+i-natural[d%7]-12*Math.floor(d/7);
-  return letters[d%7]+acc(change);
+ function sungName(delta,steps){
+   const degree=base+steps;
+   const change=natural[base]+j%3-1+delta-natural[mod(degree,7)]-12*Math.floor(degree/7);
+   return pt[mod(degree,7)]+acc(change);
+ }
+ const targets=symbol.split('/').map(s=>sungName(i,+s.slice(-1)-1));
+ function noteAt(k){
+   if(k===1)return targets.join(' / ');
+   const delta=offsets[k];
+   const steps=delta<0?(delta===-3?-2:-3):[0,1,1,2,2,3,4,4,5,5,6,6,7][delta];
+   return sungName(delta,steps);
  }
  $('earCount').textContent=(i+1)+' / 13 · '+i+' ST';
- $('earPair').textContent=roots[j].name+' → '+symbol.split('/').map(target).join(' / ');
+ $('earPair').textContent=solfege(roots[j].name)+' → '+targets.join(' / ');
  $('earTitle').textContent=title;$('earInfo').textContent=artist;
  $('hearAll').hidden=i===7;$('hearOriginal').hidden=i!==7;$('referenceTake').hidden=i!==1;
  $('earStatus').textContent=i===7?'A gravação abre no YouTube, no tom original.':approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
  const line=$('words');line.replaceChildren();let word;
  words.split('|').forEach((part,k)=>{
    if(!word||part.includes(' ')){
-     if(part.startsWith(','))word.append(',');
+     if(part.startsWith(','))word.lastElementChild.firstElementChild.append(',');
      word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';line.append(word);
    }
    const syllable=document.createElement('span');
-   syllable.textContent=part.replace(',','').trim().replace('_',' ');
+   const lyric=document.createElement('b');
+   lyric.textContent=part.replace(',','').trim().replace('_',' ');
+   syllable.append(lyric);
+   if(k<offsets.length){
+     const note=document.createElement('small');
+     note.textContent=noteAt(k);
+     syllable.append(note);
+   }
    if(k<2)syllable.className='firstPair';word.append(syllable);
  });
 }
