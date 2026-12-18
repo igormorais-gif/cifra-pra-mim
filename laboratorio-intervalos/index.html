@@ -234,9 +234,9 @@ const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
 function interval(a,b){let n=Math.abs(b.d-a.d)+1,st=Math.abs(pitch(b)-pitch(a)),base=natural[(n-1)%7]+12*Math.floor((n-1)/7),diff=st-base;return {n,st,dir:Math.sign(pitch(b)-pitch(a)),label:(diff<0?'♭'.repeat(-diff):'♯'.repeat(diff))+n}}
 let opts=[];for(let n=2;n<=7;n++)for(let a=(n===4||n===5||n===2)?-1:-2;a<=1;a++)opts.push((a<0?'♭'.repeat(-a):'♯'.repeat(a))+n);
-opts.push('♭8','8','♯8');
+opts.push('8');
 let orientation=1;
-const byStep=Array.from({length:14},()=>[]);
+const byStep=Array.from({length:13},()=>[]);
 for(const symbol of opts){
  const n=Number(symbol.slice(-1)),shift=symbol.startsWith('♯')?1:1-symbol.length;
  byStep[(n===8?12:natural[n-1])+shift].push(symbol);
@@ -306,10 +306,8 @@ function map(){
  for(let r=0;r<6;r++)for(let f=0;f<=12;f++){
    const m=tuningMidi[r]+f,anchor=(r===4&&f===f5)||(r===5&&f===f6);
    const pc=mod(orientation*(m-root.pc),12);
-   const extended=pc===1&&step!==1&&bass.some(b=>m===b+13*orientation);
-   const octaveTarget=orientation===1?bass[0]:bass[0]+24;
-   const exactOctave=pick.endsWith('8')&&m===octaveTarget+orientation*step;
-   const st=anchor?0:exactOctave?step:extended?13:pc||((bass.some(b=>m===b+12*orientation)||pick==="♯7")?12:0);
+   const exactOctave=m===bass[0]+12;
+   const st=anchor?0:pc||((exactOctave||bass.some(b=>m===b+12*orientation)||pick==='♯7')?12:0);
    const near=[[4,f5],[5,f6]].some(([rs,fs])=>shape.some(([dr,df])=>r===rs+orientation*dr&&f===fs+orientation*df));
    const hit=pick.endsWith('8')?exactOctave:st===step;
    s+=group(m,st,anchor)+'<circle cx="'+x(f)+'" cy="'+y(r)+'" r="16" fill="'+(anchor?green:hit?'#ffda76':'white')+'" stroke="'+(anchor?green:near||hit?'#7b867f':'#ada99e')+'" stroke-width="'+(near||hit?1.6:.8)+'"/>'+label(st,x(f),y(r),14,anchor?'white':'#202624')+'</g>';
@@ -321,7 +319,7 @@ function map(){
    viewport.scrollLeft=(x(f5)+x(f6))*svg.getBoundingClientRect().width/1018+parseFloat(getComputedStyle(viewport).paddingLeft)-viewport.clientWidth/2;
  };
  viewport.recenter=centerNeck;centerNeck();
- let lo=Math.min(base,base+orientation*13),hi=lo+13;
+ let lo=Math.min(base,base+orientation*12),hi=lo+12;
  const white=m=>natural.includes(mod(m,12));
  if(!white(lo))lo--;
  if(!white(hi))hi++;
@@ -329,9 +327,9 @@ function map(){
  for(let m=lo;m<=hi;m++){
    const st=(m-base)*orientation,w=white(m),center=count*60+(w?30:0),width=w?59:40,h=w?205:121;
    const hit=step===st,fill=!st?green:hit?'#ffda76':w?'white':'#232828';
-   const key=group(m,st<0?11:st>13?2:st,!st).replace(/opacity="[^"]+"/,'opacity="1"')+
+   const key=group(m,st<0?11:st>12?1:st,!st).replace(/opacity="[^"]+"/,'opacity="1"')+
     '<rect x="'+(center-width/2)+'" y="1" rx="5" width="'+width+'" height="'+h+'" fill="'+fill+'" stroke="'+(w?'#938f87':'#232828')+'"/>'+
-    label(st<0?11:st>13?2:st,center,h-29,18,!st?'white':hit?green:w?'#202624':'white').replaceAll('<text ',st>=0&&st<=13&&(!pick||hit||!st)?'<text ':'<text class="optional" ')+'</g>';
+    label(st<0?11:st>12?1:st,center,h-29,18,!st?'white':hit?green:w?'#202624':'white').replaceAll('<text ',st>=0&&st<=12&&(!pick||hit||!st)?'<text ':'<text class="optional" ')+'</g>';
    if(w){whites+=key;count++}else blacks+=key;
  }
  $('keyboard').innerHTML='<svg viewBox="0 0 '+count*60+' 208" aria-label="Piano">'+whites+blacks+'</svg>';
@@ -483,8 +481,7 @@ $('identify').hidden=stage!==1;$('reproduce').hidden=stage!==2;$('targetControls
 }
 $('up').onclick=()=>{dir=1;$('up').classList.add('active');$('down').classList.remove('active')};$('down').onclick=()=>{dir=-1;$('down').classList.add('active');$('up').classList.remove('active')};
 $('hint').onclick=()=>{const a=seq[idx],b=seq[idx+1],it=interval(a,b);if(it.n===8){
- $('hintText').textContent=it.st===12?'A inversão da oitava justa é o uníssono justo (1J).':
- 'Em relação à oitava justa, '+(it.st===11?'encurte':'amplie')+' a distância em um semitom. Mantenha a mesma letra.';
+ $('hintText').textContent='A inversão da oitava justa é o uníssono justo (1J).';
  return
 }if(it.n<5){$('hintText').textContent='A distância direta já é a mais curta pelo numeral.';return}ghost={d:b.d-it.dir*7,a:b.a};render();let v=interval(a,ghost);$('hintText').textContent=name(a)+' → '+name(ghost)+' · '+v.label+(v.dir>0?'↑':'↓')+' — '+full(v.label)};
 function prefill(){let n=made[made.length-1];$('letter').value=mod(n.d,7);$('oct').value=Math.floor(n.d/7);$('acc').value=n.a}
