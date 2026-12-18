@@ -119,7 +119,12 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #earTitle{margin:24px 0 4px;font-size:clamp(22px,5vw,30px);letter-spacing:-.025em;line-height:1.12}
 #earInfo{font-size:13px;margin:0;color:#d4e6df}
 #words{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;min-height:124px;gap:5px 0;padding:20px 0;font-size:clamp(18px,4vw,24px);font-weight:520}
-#words{gap:10px 3px}
+#words{gap:10px 3px;align-items:baseline;align-content:center}
+#words .pairBlock{display:flex;position:relative;gap:3px;padding-bottom:24px}
+#words .firstPair{min-width:1.72em}
+#words .firstPair small{font-size:clamp(14px,3.8vw,17px)}
+#words .pairArc{position:absolute;bottom:0;height:22px;min-width:0;overflow:visible;pointer-events:none}
+#earPair{font-size:14px;color:#ffdc84}
 #words span{display:inline-grid;vertical-align:top;justify-items:center;row-gap:4px;padding:0 1px}
 #words b{font-weight:inherit;padding:2px 0;border-radius:5px}
 #words small{font-size:clamp(12px,3.25vw,15px);font-weight:650;color:#ffdc84;line-height:1.3}
@@ -641,6 +646,17 @@ const cards=[
 const type=$('earType'),start=$('earRoot');
 type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+s+' · '+(i===0?'uníssono':intervalWords(s)[0])+'</option>').join('');
 start.innerHTML=roots.map((r,j)=>'<option value="'+j+'">'+solfege(r.name)+'</option>').join('');start.value=roots.findIndex(r=>r.name==='C');
+function drawArc(){
+ const block=$('words').querySelector('.pairBlock');
+ if(!block||!block.offsetWidth)return;
+ const [a,b]=[...block.querySelectorAll('small')].map(el=>{const r=el.getBoundingClientRect();return r.left+r.width/2-block.getBoundingClientRect().left});
+ const svg=block.querySelector('svg'),w=b-a;
+ svg.style.left=a+'px';svg.style.width=w+'px';
+ svg.innerHTML='<path d="M0 1 C 2 22 '+(w-6)+' 22 '+w+' 2 M'+(w-6)+' 6 L'+w+' 2 l1.9 7" fill="none" stroke="#ffdc84" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"/>';
+}
+const arcObserver=typeof ResizeObserver==='undefined'?null:new ResizeObserver(drawArc);
+window.addEventListener('resize',drawArc);
+$('tabEar').addEventListener('click',()=>requestAnimationFrame(drawArc));
 function updateEar(){
  stop();
  const i=+type.value,[symbol,title,artist,words,offsets,lengths,unit,approx]=cards[i];
@@ -651,34 +667,34 @@ function updateEar(){
    return pt[mod(degree,7)]+acc(change);
  }
  const targets=symbol.split('/').map(s=>sungName(i,+s.slice(-1)-1));
- function noteAt(k){
-   if(k===1)return targets.join(' / ');
-   const delta=offsets[k];
-   const steps=delta<0?(delta===-3?-2:-3):[0,1,1,2,2,3,4,4,5,5,6,6,7][delta];
-   return sungName(delta,steps);
- }
+ const pairNotes=[solfege(roots[j].name),targets.join(' / ')];
  $('earCount').textContent=(i+1)+' / 13 · '+i+' ST';
- $('earPair').textContent=solfege(roots[j].name)+' → '+targets.join(' / ');
+ $('earPair').textContent=symbol+' · '+(i?intervalWords(symbol)[0]:'uníssono');
  $('earTitle').textContent=title;$('earInfo').textContent=artist;
  $('hearAll').hidden=i===7;$('hearOriginal').hidden=i!==7;$('referenceTake').hidden=i!==1;
  $('earStatus').textContent=i===7?'A gravação abre no YouTube, no tom original.':approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
  const line=$('words');line.replaceChildren();let word;
+ const block=document.createElement('div');block.className='pairBlock';line.append(block);
+ if(arcObserver)arcObserver.disconnect();
  words.split('|').forEach((part,k)=>{
    if(!word||part.includes(' ')){
      if(part.startsWith(','))word.lastElementChild.firstElementChild.append(',');
-     word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';line.append(word);
+     word=document.createElement('div');word.style.whiteSpace='nowrap';word.style.margin='0 .13em';(k<2?block:line).append(word);
    }
    const syllable=document.createElement('span');
    const lyric=document.createElement('b');
    lyric.textContent=part.replace(',','').trim().replace('_',' ');
    syllable.append(lyric);
-   if(k<offsets.length){
+   if(k<2){
      const note=document.createElement('small');
-     note.textContent=noteAt(k);
+     note.textContent=pairNotes[k];
      syllable.append(note);
    }
    if(k<2)syllable.className='firstPair';word.append(syllable);
  });
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+ svg.setAttribute('class','pairArc');svg.setAttribute('aria-hidden','true');block.append(svg);
+ arcObserver?.observe(block);drawArc();
 }
 $('hearOriginal').onclick=$('referenceTake').onclick=stop;
 function hear(pair){
@@ -699,7 +715,7 @@ $('earPrev').onclick=()=>{type.value=mod(+type.value-1,13);updateEar()};
 $('earSlow').onclick=e=>{stop();e.currentTarget.setAttribute('aria-pressed',e.currentTarget.classList.toggle('active'))};
 $('earStop').onclick=stop;$('hearTwo').onclick=()=>hear(true);$('hearAll').onclick=()=>hear(false);
 $('tabEar').onclick=()=>tab(3);updateEar();
-if(location.hash==='#internalizando')tab(3);
+if(location.hash==='#internalizando'){tab(3);drawArc()}
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
