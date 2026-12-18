@@ -222,7 +222,7 @@ let audio, voices=[], run=0;
 function stop(){run++;for(const o of voices){try{o.stop()}catch(e){}}voices=[];document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
 function play(items){
  const step=.48;
- return guitar(items.map((note,i)=>i===items.length-1?{...note,at:i*step}:{...note,length:step}),step);
+ return guitar(items.map((note,i)=>({...note,length:i===items.length-1 ? .74 : step})),step);
 }
 function playFallback(items){stop();let token=run;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();audio.resume().then(()=>{if(token!==run)return;let t=audio.currentTime+.045;items.forEach((item,i)=>{let start=t+i*.48,duration=.43;let g=audio.createGain();g.connect(audio.destination);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.16,start+.012);g.gain.exponentialRampToValueAtTime(.045,start+.12);g.gain.exponentialRampToValueAtTime(.0001,start+duration);[1,2,3].forEach((h,j)=>{let o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(item.midi-69)/12)*h;v.gain.value=[1,.24,.08][j];o.connect(v);v.connect(g);o.start(start);o.stop(start+duration+.02);voices.push(o)});if(item.el){setTimeout(()=>{if(token===run)item.el.classList.add('playing')},Math.max(0,Math.round((start-audio.currentTime)*1000)));setTimeout(()=>{if(token===run)item.el.classList.remove('playing')},Math.max(0,Math.round((start+duration-audio.currentTime)*1000)))}})}).catch(()=>{})}
 const tuningMidi=[64,59,55,50,45,40];
