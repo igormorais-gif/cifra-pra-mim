@@ -136,8 +136,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #words .firstPair{color:#ffdc84;font-weight:750}
 #words .playing{filter:none}#words .playing b{background:#ffdc84;color:#133b35;box-shadow:0 0 0 1px #ffdc84}
 #earActions button{flex:1;padding:10px 2px;font-size:clamp(13px,3.5vw,16px);color:#133b35;font-weight:650;border:0}
-#hearAll,#hearOriginal{background:#9be7c0}
-#hearOriginal{flex:1;text-align:center;text-decoration:none;line-height:22px;font-size:clamp(13px,3.5vw,16px);color:#133b35;font-weight:650;padding:10px 2px;border-radius:7px}
+#hearAll{background:#9be7c0}
 #referenceTake{display:block;text-align:center;font-size:13px;color:#16483e;padding:8px}
 #ear .controls button{padding:8px 10px;font-size:14px;min-width:44px}
 #earStatus{text-align:center}
@@ -182,7 +181,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <div class="earLine"><span id="earCount"></span><span id="earPair"></span></div>
 <h2 id="earTitle"></h2><p id="earInfo"></p>
 <div id="words"></div>
-<div id="earActions"><button id="hearTwo">▶︎ Ouvir intervalo</button><button id="hearAll">▶︎ Ouvir frase</button><a hidden id="hearOriginal" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=nfggsye13Dk&amp;t=13s">Ouvir original ↗</a></div>
+<div id="earActions"><button id="hearTwo">▶︎ Ouvir intervalo</button><button id="hearAll">▶︎ Ouvir frase</button></div>
 </div>
 <div class="earLine controls"><button id="earPrev" aria-label="Anterior">←</button><button id="earSlow" aria-pressed="false">Devagar</button><button id="earStop">■ Parar</button><button id="earNext" aria-label="Próxima">→</button></div>
 <a id="referenceTake" hidden target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=QHDFZaMNED0&amp;t=12s">Conferir na gravação ↗</a><p id="earStatus" class="muted" role="status"></p>
@@ -648,7 +647,9 @@ const cards=[
 ['3','Eu Sei Que Vou Te Amar','Tom Jobim e Vinicius de Moraes','Eu| sei| que| vou| te_a|mar',[0,4,4,4,4,4],[1,1,1,1,1,4],.33],
 ['4','Hino Nacional Brasileiro','Francisco Manuel da Silva e Joaquim Osório Duque-Estrada','Ou|vi|ram| do_I|pi|ran|ga_as| mar|gens',[0,5,4,5,7,9,7,9,10],[4,3,1,3,1,3,1,3,3],.152],
 ['♯4/♭5','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · trecho interno','que| só| teu| a|mor| pro|cu|rou',[0,6,5,3,3,1,0,5],[3,8,2,2,8,2,2,7],.116],
-['5','As Várias Pontas de uma Estrela','Milton Nascimento e Caetano Veloso','Es|tre|la| de| cin|co| pon|tas',[0,7],[1,1],.5],
+// Songbook Djavan, p. 32, c. 13. Semínima = 6 unidades. Sol ligado à primeira colcheia da tercina.
+['5','Açaí','Djavan · trecho interno','O| sol| bri|lha| por| si',[0,7,0,3,5,3],[3,8,2,2,2,4],.11,false,
+ {levels:[.78,1,.89,.73,.8,.94],gates:[.92,.98,.91,.91,.91,.98]}],
 ['♭6','Manhã de Carnaval','Luiz Bonfá e Antônio Maria · início','Ma|nhã|, tão| bo|ni|ta| ma|nhã',[0,8,7,5,5,4,7,0],[3,8,2,2,8,2,2,7],.116],
 ['6','O Que É, O Que É?','Gonzaguinha','Vi|ver| e| não| ter| a| ver|go|nha| de',[0,9,4,5,7,5,4,2,0,-3],[1,6,0.5,0.5,0.5,1,0.5,1,2,1],.25],
 ['♭7','Lambada de Serpente','Djavan e Cacaso','Cui|dar| do| pé| de| mi|lho',[0,10,10,10,10,12,9],[2,1,2,1,1,3,2],.31,false,
@@ -685,8 +686,8 @@ function updateEar(){
  $('earCount').textContent=(i+1)+' / 13 · '+i+' ST';
  $('earPair').textContent=symbol+' · '+(i?intervalWords(symbol)[0]:'uníssono');
  $('earTitle').textContent=title;$('earInfo').textContent=artist;
- $('hearAll').hidden=i===7;$('hearOriginal').hidden=i!==7;$('referenceTake').hidden=i!==1;
- $('earStatus').textContent=i===7?'A gravação abre no YouTube, no tom original.':approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
+ $('referenceTake').hidden=i!==1;
+ $('earStatus').textContent=approx?'Frase aproximada · intervalo conforme o seu quadro.':'';
  const line=$('words');line.replaceChildren();let word;
  const block=document.createElement('div');block.className='pairBlock';line.append(block);
  if(arcObserver)arcObserver.disconnect();
@@ -712,10 +713,9 @@ function updateEar(){
  code.className='intervalCode';code.textContent=intervalWords(symbol)[1];block.append(code);
  arcObserver?.observe(block);drawArc();
 }
-$('hearOriginal').onclick=$('referenceTake').onclick=stop;
+$('referenceTake').onclick=stop;
 function hear(pair){
  const i=+type.value,card=cards[i],base=60+roots[+start.value].pc,slow=$('earSlow').getAttribute('aria-pressed')==='true';
- if(!pair&&i===7)return;
  const elements=$('words').querySelectorAll('span');
  let at=0;
  const notes=card[4].slice(0,pair?2:undefined).map((delta,k)=>{
@@ -731,7 +731,8 @@ $('earPrev').onclick=()=>{type.value=mod(+type.value-1,13);updateEar()};
 $('earSlow').onclick=e=>{stop();e.currentTarget.setAttribute('aria-pressed',e.currentTarget.classList.toggle('active'))};
 $('earStop').onclick=stop;$('hearTwo').onclick=()=>hear(true);$('hearAll').onclick=()=>hear(false);
 $('tabEar').onclick=()=>tab(3);updateEar();
-if(location.hash==='#internalizando'){tab(3);drawArc()}
+if(location.hash==='#quinta-justa'){type.value='7';updateEar();tab(3);drawArc()}
+else if(location.hash==='#internalizando'){tab(3);drawArc()}
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
