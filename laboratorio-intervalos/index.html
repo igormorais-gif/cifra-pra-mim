@@ -141,6 +141,13 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #referenceTake{display:block;text-align:center;font-size:13px;color:#16483e;padding:8px}
 #ear .controls button{padding:8px 10px;font-size:14px;min-width:44px}
 #earStatus{text-align:center}
+@media(max-width:560px){
+ #earType,#mapChoice{font-size:14px}
+ .mapControls{display:grid;grid-template-columns:1fr auto}
+ .mapControls label:nth-child(2){grid-area:2/1/3/3}
+ #mapDir{grid-area:1/2;min-width:95px}
+}
+@media(max-width:375px){#earType{font-size:13px;padding-inline:2px}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button></nav>
 <section id="map">
@@ -194,6 +201,11 @@ let diminished=delta<0?Math.max(0,-delta-(perfect?0:1)):0;
 let quality=delta>1?'duplamente aumentada':delta===1?'aumentada':delta===0?(perfect?'justa':'maior'):delta===-1&&!perfect?'menor':diminished>1?'duplamente diminuta':'diminuta';
 let suffix=delta>0?(delta>1?'aum'.repeat(delta):'aum'):delta===0?(perfect?'J':'M'):delta===-1&&!perfect?'m':'dim'.repeat(diminished);
 return [ord[n]+' '+quality,n+suffix]}
+function intervalOption(s){
+ if(s==='1')return '1 · uníssono (1J)';
+ if(s==='♯4/♭5')return '♯4/♭5 · trítono (4aum / 5dim)';
+ return s+' · '+full(s);
+}
 function full(label){let [words,notation]=intervalWords(label);return words+' ('+notation+')'}
 let audio, voices=[], run=0;
 function stop(){run++;for(const o of voices){try{o.stop()}catch(e){}}voices=[];document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
@@ -217,7 +229,7 @@ for(const symbol of opts){
 // Prioridade visual no mapa geral. As duas leituras do trítono têm o mesmo peso.
 const mainReadings=new Set(['♭2','2','♭3','3','4','♯4','♭5','5','♭6','6','♭7','7','8']);
 for(const pair of byStep)pair.sort((a,b)=>Number(mainReadings.has(b))-Number(mainReadings.has(a)));
-$('mapChoice').innerHTML='<option value="">Todos</option>'+opts.map(s=>'<option value="'+s+'">'+s+' · '+intervalWords(s)[0]+'</option>').join('');
+$('mapChoice').innerHTML='<option value="">Todos</option>'+opts.map(s=>'<option value="'+s+'">'+intervalOption(s)+'</option>').join('');
 function mapState(){
  const id=+$('root').value,root=roots[id],pick=$('mapChoice').value;
  const base=60+root.pc;
@@ -333,7 +345,7 @@ for(const id of ['keyboard','board']){
 map();
 window.addEventListener('resize',()=>$('board').recenter());
 
-$('interval').innerHTML='<option value="">Intervalo</option>'+opts.map(x=>'<option value="'+x+'">'+x+' — '+full(x)+'</option>').join('');
+$('interval').innerHTML='<option value="">Intervalo</option>'+opts.map(x=>'<option value="'+x+'">'+intervalOption(x)+'</option>').join('');
 $('letter').innerHTML=pt.map((l,i)=>'<option value="'+i+'">'+l+'</option>').join('');function setOctaves(clef){const range=clef==='bass'?[2,3,4]:[3,4,5,6];$('oct').innerHTML=range.map(x=>'<option value="'+x+'">'+(x-1)+'</option>').join('')}
 let seq=[],trans=[],made=[],answers=[],stage=1,idx=0,dir=1,ghost=null,finished=false,completedRounds=[],clef='treble';
 const clefName=c=>c==='bass'?'Clave de Fá':'Clave de Sol';
@@ -645,7 +657,7 @@ const cards=[
 ['8','Over the Rainbow','Harold Arlen e Yip Harburg','Some|where| o|ver| the| rain|bow',[0,12,11,7,9,11,12],[4,4,2,1,1,2,2],.244]
 ];
 const type=$('earType'),start=$('earRoot');
-type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+s+' · '+(i===0?'uníssono':intervalWords(s)[0])+'</option>').join('');
+type.innerHTML=cards.map(([s],i)=>'<option value="'+i+'">'+intervalOption(s)+'</option>').join('');
 start.innerHTML=roots.map((r,j)=>'<option value="'+j+'">'+solfege(r.name)+'</option>').join('');start.value=roots.findIndex(r=>r.name==='C');
 function drawArc(){
  const block=$('words').querySelector('.pairBlock');
