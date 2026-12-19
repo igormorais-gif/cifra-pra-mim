@@ -192,6 +192,45 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 @keyframes ciCelebrate{0%{transform:scale(.96)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-answers button{transition:none}#cadeI .ci-celebrate{animation:none}}
 @media(max-width:360px){#cadeI .ci-answers button{flex-basis:calc((100% - 24px) / 4)}#cadeI .ci-score{padding:6px 8px;min-width:54px}}
+
+/* Cadê o I? — da carta ao mapa afetivo das funções harmônicas. */
+#cadeI .ci-question{display:flex;flex-direction:column;align-items:center;gap:5px;width:100%}
+#cadeI .ci-card.ci-solved{background:#fffdf8!important;color:#252d40!important;padding:15px 10px 9px;border:1px solid #dddcd5;gap:0;justify-content:flex-start}
+#cadeI .ci-journey{width:100%;animation:ciReveal .42s ease-out}
+#cadeI .ci-tonality{font-size:clamp(15px,4.1vw,20px);font-weight:750;letter-spacing:-.035em;margin:0 0 11px}
+#cadeI .ci-field{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin:0 auto 8px}
+#cadeI .ci-field-cell{flex:1 1 0;min-width:0;min-height:45px;background:var(--cell);color:var(--cell-ink);border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:5px 1px;line-height:1.12;position:relative}
+#cadeI .ci-field-cell small{font-size:clamp(9px,2vw,11px);font-weight:680}
+#cadeI .ci-field-cell strong{font-size:clamp(10px,2.5vw,14px);font-weight:800;overflow-wrap:anywhere}
+#cadeI .ci-field-cell.ci-source,#cadeI .ci-field-cell.ci-tonic{outline:1px solid #252d40;outline-offset:1px}
+#cadeI .ci-journey[data-phase="depart"] .ci-field-cell.ci-source,#cadeI .ci-journey[data-phase="arrive"] .ci-field-cell.ci-tonic{animation:ciFieldLight .7s ease-out both}
+#cadeI .ci-scene{display:block;width:100%;min-width:0;height:auto;overflow:visible;max-height:282px}
+#cadeI .ci-place{--spot:#303E92;--glow:#9CAAE6}
+#cadeI .ci-place .ci-light{fill:#e6e8e5;stroke:#4b5362;stroke-width:1.6;transition:fill .2s ease,stroke .2s ease}
+#cadeI .ci-place.ci-origin .ci-light,#cadeI .ci-place.ci-door .ci-light{fill:var(--spot);stroke:#f6e9bc}
+#cadeI .ci-place .ci-halo{fill:var(--glow);opacity:0;transition:opacity .15s}
+#cadeI .ci-place.playing{filter:none}
+#cadeI .ci-place.playing .ci-light{fill:#fff2b9;stroke:#fff7da;filter:drop-shadow(0 0 5px var(--glow))}
+#cadeI .ci-place.playing .ci-halo{opacity:.38}
+#cadeI .ci-place .ci-scene-degree{font-size:14px;font-weight:800;fill:#444b5c}
+#cadeI .ci-place .ci-scene-chord{font-size:17px;font-weight:850;fill:var(--spot);paint-order:stroke;stroke:#fffdf8;stroke-width:3.2;stroke-linejoin:round}
+#cadeI .ci-place.ci-house-window .ci-scene-degree,#cadeI .ci-place.ci-door .ci-scene-degree{fill:#f8f6ee}
+#cadeI .ci-place.ci-house-window .ci-scene-chord,#cadeI .ci-place.ci-door .ci-scene-chord{fill:#fffdf8;stroke:#27334a;stroke-width:3}
+#cadeI .ci-place.ci-door.playing .ci-scene-chord{fill:#29334a;stroke:#fff1bd}
+#cadeI .ci-place.ci-origin .ci-scene-degree{font-weight:900}
+#cadeI .ci-scene .ci-area{font-size:14px;font-weight:740;letter-spacing:.015em}
+#cadeI #ciReturn{stroke-dasharray:100;stroke-dashoffset:100;opacity:0;fill:none;stroke:#303E92;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#cadeI .ci-journey[data-phase="depart"] #ciReturn{opacity:.86;animation:ciReturn 1.12s ease-in-out both}
+#cadeI .ci-journey[data-phase="arrive"] #ciReturn{opacity:.9;stroke-dashoffset:0}
+#cadeI .ci-journey[data-phase="arrive"] .ci-door .ci-light{fill:#fff2b9;stroke:#d5a74d}
+#cadeI .ci-journey[data-phase="arrive"] .ci-door .ci-scene-chord{fill:#29334a;stroke:#fff1bd}
+#cadeI .ci-journey[data-phase="arrive"] .ci-door .ci-halo{opacity:.19}
+@keyframes ciReveal{from{opacity:0;transform:translateY(5px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes ciReturn{0%,24%{stroke-dashoffset:100}100%{stroke-dashoffset:0}}
+@keyframes ciFieldLight{0%,100%{filter:none}30%{filter:brightness(1.22);box-shadow:0 0 0 2px #d8ac52,0 0 11px #ffe2a6}}
+@media(max-width:480px){#cadeI .ci-field{gap:5px}#cadeI .ci-field-cell{flex:0 0 calc((100% - 15px)/4);min-height:39px}#cadeI .ci-field-cell small{font-size:11px}#cadeI .ci-field-cell strong{font-size:14px}#cadeI .ci-card.ci-solved{padding:13px 6px 7px}#cadeI .ci-scene{max-height:none}}
+@media(prefers-reduced-motion:reduce){#cadeI .ci-journey,#cadeI .ci-field-cell,#cadeI #ciReturn{animation:none!important}#cadeI .ci-journey[data-phase="depart"] #ciReturn{stroke-dashoffset:0}#cadeI .ci-place .ci-light,#cadeI .ci-place .ci-halo{transition:none}}
+
 /* Pista Intervalar: the game is embedded in its own tab without duplicating or changing the other exercises. */
 #pistaSonora{margin:0}#pistaSonora .pista-tools{display:flex;justify-content:flex-end;margin:-6px 0 6px}#pistaSonora .pista-tools a{font-size:12px;font-weight:650;color:#57635c;text-decoration:none;padding:7px 0;text-align:right}
 #pistaFrame{display:block;width:100%;height:clamp(535px,85svh,760px);min-height:535px;border:0;border-radius:12px;background:#f7f4ed}
@@ -249,11 +288,95 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     </div>
   </div>
   <div id="ciCard" class="ci-card">
-    <div id="ciChord" class="ci-chord"></div>
-    <div id="ciDegree" class="ci-degree"></div>
-    <div class="ci-clue" aria-label="Pista intervalar">
-      <strong>↓ <span id="ciDown"></span></strong>
-      <small>ou ↑ <span id="ciUp"></span></small>
+    <div id="ciQuestion" class="ci-question">
+      <div id="ciDegree" class="ci-degree"></div>
+      <div id="ciChord" class="ci-chord"></div>
+      <div class="ci-clue" aria-label="Pista intervalar">
+        <strong>↓ <span id="ciDown"></span></strong>
+        <small>ou ↑ <span id="ciUp"></span></small>
+      </div>
+    </div>
+    <div id="ciJourney" class="ci-journey" data-phase="ready" hidden>
+      <h3 id="ciTonality" class="ci-tonality"></h3>
+      <div id="ciField" class="ci-field" aria-label="Campo harmônico maior"></div>
+      <svg class="ci-scene" viewBox="0 0 540 229" role="img" id="ciScene" aria-label="Casa da tônica, jardim da subdominante e caminho da dominante">
+    <defs>
+      <linearGradient id="ciSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7f6f0"/><stop offset="1" stop-color="#fffdf8"/></linearGradient>
+    </defs>
+    <rect x="0" y="0" width="540" height="229" rx="12" fill="url(#ciSky)"/>
+    <path d="M0 181 Q65 164 120 181 T252 180 T387 180 T540 170" fill="none" stroke="#e4e0d6" stroke-width="1.4"/>
+    <path d="M8 192H532" stroke="#c6c9bb" stroke-width="2" stroke-linecap="round"/>
+    <path d="M4 193h182v17H4z" fill="#e6e9f5"/>
+    <path d="M190 193h196v17H190z" fill="#f9ead7"/>
+    <path d="M390 193h146v17H390z" fill="#f4e1e5"/>
+    <!-- A casa: porta I, janelas III e VI. -->
+    <path d="M18 79 98 39 178 79V192H18Z" fill="#303E62"/>
+    <path d="M10 79 98 29 186 79 177 90 98 47 19 90Z" fill="#24324c" stroke="#fbf9f2" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M142 46V28H157V55" fill="#303E62"/>
+    <path id="ciReturn" pathLength="100" d="M0 0"/>
+    <g id="ciPlace2" class="ci-place ci-house-window" style="--spot:#7089D3;--glow:#bbc9fc">
+      <circle class="ci-halo" cx="49" cy="114" r="28"/>
+      <text class="ci-scene-degree" x="49" y="91" text-anchor="middle">IIIm7</text>
+      <rect class="ci-light" x="32" y="99" width="34" height="30" rx="9"/>
+      <path d="M49 99v30m-17-15h34" stroke="#303E62" stroke-width="2.2"/>
+      <text class="ci-scene-chord" id="ciSceneChord2" x="49" y="146" text-anchor="middle"></text>
+    </g>
+    <g id="ciPlace5" class="ci-place ci-house-window" style="--spot:#555A85;--glow:#c4c7f5">
+      <circle class="ci-halo" cx="146" cy="114" r="28"/>
+      <text class="ci-scene-degree" x="146" y="91" text-anchor="middle">VIm7</text>
+      <rect class="ci-light" x="129" y="99" width="34" height="30" rx="9"/>
+      <path d="M146 99v30m-17-15h34" stroke="#303E62" stroke-width="2.2"/>
+      <text class="ci-scene-chord" id="ciSceneChord5" x="146" y="146" text-anchor="middle"></text>
+    </g>
+    <!-- Jardim: árvore, flores e dois lugares ilumináveis. -->
+    <path d="M278 190q9-36 3-74l11-2q-1 46 8 76z" fill="#826b55"/>
+    <path d="M286 145l-21-24m27 11 20-22" fill="none" stroke="#826b55" stroke-width="6" stroke-linecap="round"/>
+    <path d="M250 129C227 119 224 97 239 85c-1-20 17-33 35-29 11-21 41-17 46 3 23 0 35 26 23 41 13 22-8 41-29 37-16 13-42 9-49-2z" fill="#bac7a4" stroke="#81916f" stroke-width="1.5"/>
+    <path d="M257 91q16-22 39-18m11 39q17-9 20-20" stroke="#a1b193" fill="none" stroke-width="2" stroke-linecap="round"/>
+    <path d="M197 192q4-17 9-4m10 4q6-12 10-1m21 1q4-12 10 0m66 0q9-14 14-1m30 1q7-16 13 0" fill="none" stroke="#7f956e" stroke-width="2" stroke-linecap="round"/>
+    <g id="ciPlace1" class="ci-place" style="--spot:#A15E1F;--glow:#F3BE83">
+      <circle class="ci-halo" cx="225" cy="174" r="25"/>
+      <text class="ci-scene-degree" x="221" y="126" text-anchor="middle">IIm7</text>
+      <text class="ci-scene-chord" id="ciSceneChord1" x="221" y="146" text-anchor="middle"></text>
+      <path d="M225 192v-17m0 8q-11-13-16-5 7 9 16 5m0-1q10-11 15-4-6 8-15 4" stroke="#78885e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g fill="#f4d9a7" stroke="#b18d59" stroke-width="1"><circle cx="225" cy="162" r="6"/><circle cx="235" cy="170" r="6"/><circle cx="231" cy="180" r="6"/><circle cx="219" cy="180" r="6"/><circle cx="215" cy="170" r="6"/></g>
+      <circle class="ci-light" cx="225" cy="172" r="7"/>
+    </g>
+    <g id="ciPlace3" class="ci-place" style="--spot:#A65A08;--glow:#FFAA45">
+      <circle class="ci-halo" cx="354" cy="174" r="25"/>
+      <text class="ci-scene-degree" x="358" y="126" text-anchor="middle">IV7M</text>
+      <text class="ci-scene-chord" id="ciSceneChord3" x="358" y="146" text-anchor="middle"></text>
+      <path d="M354 192v-17m0 8q-11-13-16-5 7 9 16 5m0-1q10-11 15-4-6 8-15 4" stroke="#78885e" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <g fill="#efbb6d" stroke="#b98844" stroke-width="1"><circle cx="354" cy="162" r="6"/><circle cx="364" cy="170" r="6"/><circle cx="360" cy="180" r="6"/><circle cx="348" cy="180" r="6"/><circle cx="344" cy="170" r="6"/></g>
+      <circle class="ci-light" cx="354" cy="172" r="7"/>
+    </g>
+    <!-- Longe de casa: duas luzes de caminho, V e VII. -->
+    <path d="M401 192q24-33 45-24t36-7q22-22 58-25" stroke="#c9b3a9" stroke-width="2" stroke-dasharray="4 5" fill="none" stroke-linecap="round"/>
+    <g id="ciPlace4" class="ci-place" style="--spot:#C82C3C;--glow:#F5A0A7">
+      <circle class="ci-halo" cx="425" cy="161" r="24"/>
+      <text class="ci-scene-degree" x="425" y="113" text-anchor="middle">V7</text>
+      <text class="ci-scene-chord" id="ciSceneChord4" x="425" y="134" text-anchor="middle"></text>
+      <path d="M425 191v-39m-11 39h22" stroke="#64606a" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <path class="ci-light" d="M417 151h16l-2 16h-12z" stroke-linejoin="round"/><path d="M415 151l10-7 10 7" stroke="#64606a" stroke-width="2" fill="none" stroke-linejoin="round"/>
+    </g>
+    <g id="ciPlace6" class="ci-place" style="--spot:#792E48;--glow:#C88CA7">
+      <circle class="ci-halo" cx="488" cy="123" r="24"/>
+      <text class="ci-scene-degree" x="488" y="72" text-anchor="middle">VIIm7(b5)</text>
+      <text class="ci-scene-chord" id="ciSceneChord6" x="482" y="94" text-anchor="middle"></text>
+      <path d="M488 161v-47m-10 47h20" stroke="#64606a" fill="none" stroke-width="3" stroke-linecap="round"/>
+      <path class="ci-light" d="M480 113h16l-2 16h-12z" stroke-linejoin="round"/><path d="M478 113l10-7 10 7" stroke="#64606a" stroke-width="2" fill="none" stroke-linejoin="round"/>
+    </g>
+    <g id="ciPlace0" class="ci-place ci-door" style="--spot:#303E92;--glow:#a6b4ed">
+      <ellipse class="ci-halo" cx="98" cy="171" rx="37" ry="32"/>
+      <text class="ci-scene-degree" x="98" y="139" text-anchor="middle">I7M</text>
+      <path class="ci-light" d="M76 192v-27a22 22 0 0 1 44 0v27z"/>
+      <circle cx="113" cy="184" r="2.3" fill="#c3a75c"/>
+      <text class="ci-scene-chord" id="ciSceneChord0" x="98" y="174" text-anchor="middle"></text>
+    </g>
+    <text class="ci-area" x="98" y="223" fill="#303E92" text-anchor="middle">Casa</text>
+    <text class="ci-area" x="289" y="223" fill="#9A581F" text-anchor="middle">Jardim</text>
+    <text class="ci-area" x="463" y="223" fill="#A02E47" text-anchor="middle">Longe de casa</text>
+  </svg>
     </div>
   </div>
   <div class="ci-audio"><button id="ciListen">▶ Ouvir acorde</button><button id="ciResolve" hidden>▶ Ouvir acorde → I7M</button></div>
@@ -288,7 +411,7 @@ function play(items){
  const step=.48;
  return guitar(items.map((note,i)=>({...note,length:i===items.length-1 ? .74 : step})),step);
 }
-function playFallback(items){stop();let token=run;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();audio.resume().then(()=>{if(token!==run)return;let t=audio.currentTime+.045;items.forEach((item,i)=>{let start=t+i*.48,duration=.43;let g=audio.createGain();g.connect(audio.destination);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.16,start+.012);g.gain.exponentialRampToValueAtTime(.045,start+.12);g.gain.exponentialRampToValueAtTime(.0001,start+duration);[1,2,3].forEach((h,j)=>{let o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(item.midi-69)/12)*h;v.gain.value=[1,.24,.08][j];o.connect(v);v.connect(g);o.start(start);o.stop(start+duration+.02);voices.push(o)});if(item.el){setTimeout(()=>{if(token===run)item.el.classList.add('playing')},Math.max(0,Math.round((start-audio.currentTime)*1000)));setTimeout(()=>{if(token===run)item.el.classList.remove('playing')},Math.max(0,Math.round((start+duration-audio.currentTime)*1000)))}})}).catch(()=>{})}
+function playFallback(items){stop();let token=run;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audio)audio=new AC();audio.resume().then(()=>{if(token!==run)return;let t=audio.currentTime+.045;const timed=items.some(item=>typeof item.onStart==='function');items.forEach((item,i)=>{let start=t+(timed?(item.at??i*.48):i*.48),duration=timed?(item.length??.43):.43;if(typeof item.onStart==='function')setTimeout(()=>{if(token===run)item.onStart()},Math.max(0,1000*(start-audio.currentTime)));let g=audio.createGain();g.connect(audio.destination);g.gain.setValueAtTime(.0001,start);g.gain.exponentialRampToValueAtTime(.16,start+.012);g.gain.exponentialRampToValueAtTime(.045,start+.12);g.gain.exponentialRampToValueAtTime(.0001,start+duration);[1,2,3].forEach((h,j)=>{let o=audio.createOscillator(),v=audio.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(item.midi-69)/12)*h;v.gain.value=[1,.24,.08][j];o.connect(v);v.connect(g);o.start(start);o.stop(start+duration+.02);voices.push(o)});if(item.el){setTimeout(()=>{if(token===run)item.el.classList.add('playing')},Math.max(0,Math.round((start-audio.currentTime)*1000)));setTimeout(()=>{if(token===run)item.el.classList.remove('playing')},Math.max(0,Math.round((start+duration-audio.currentTime)*1000)))}})}).catch(()=>{})}
 const tuningMidi=[64,59,55,50,45,40];
 const roots=[];letters.forEach((l,i)=>[-1,0,1].forEach(a=>roots.push({name:l+(a<0?'♭':a>0?'♯':''),pc:mod(natural[i]+a,12)})));
 $('root').innerHTML=roots.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('');$('root').value=roots.findIndex(r=>r.name==='C');
@@ -302,7 +425,7 @@ function showPista(active){
  sendPistaState();
 }
 $('pistaFrame').addEventListener('load',sendPistaState);
-function tab(n){stop();showPista(n===5);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
+function tab(n){stop();if(n!==4&&$('ciJourney').dataset.phase==='depart')$('ciJourney').dataset.phase='ready';showPista(n===5);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
 $('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);$('tabPista').onclick=()=>tab(5);
 const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>12*(Math.floor(n.d/7)+1)+natural[mod(n.d,7)]+n.a;
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
@@ -664,6 +787,7 @@ async function guitar(notes,step=1.3,piano=false){
    }else gain.gain.setTargetAtTime(0,end-.46,.11);
    gain.connect(audio.destination);
    src.start(t);if(event.length)src.stop(src.stopAt);voices.push({buffer,stop(){const at=audio.currentTime;gain.gain.cancelScheduledValues(at);gain.gain.setTargetAtTime(0,at,.006);src.stop(at+.035)}});
+   if(typeof event.onStart==='function')setTimeout(()=>{if(token===run)event.onStart()},Math.max(0,1000*(t-audio.currentTime)));
    if(el&&(event.length||event.at>0)){
      setTimeout(()=>{if(token===run)el.classList.add('playing')},1000*(t-audio.currentTime));
      setTimeout(()=>{if(token===run)el.classList.remove('playing')},1000*((event.length?t+event.length:end)-audio.currentTime));
@@ -968,7 +1092,43 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
  const pc=note=>mod(semis[note[0]]+(note[1]==='#'?1:note[1]==='b'?-1:0),12);
  const noteName=note=>notesPt[note[0]]+(note[1]==='#'?'♯':note[1]==='b'?'♭':'');
- const cards=harmony.flatMap(row=>row.slice(1).map((root,i)=>({tonic:row[0],root,degree:degrees[i+1],key:row[0]+':'+i})));
+ const tonicDegree={label:'I7M',suffix:'7M',color:'#303E92',ink:'#FFFFFF'};
+ const cards=harmony.flatMap(row=>row.slice(1).map((root,i)=>({tonic:row[0],root,degree:degrees[i+1],degreeIndex:i+1,row,key:row[0]+':'+i})));
+ const returnPaths={
+   1:'M225 172 Q225 190 206 190 H133 Q98 190 98 173',
+   2:'M49 114 Q72 115 82 138 Q98 152 98 173',
+   3:'M354 172 Q354 190 336 190 H133 Q98 190 98 173',
+   4:'M425 161 Q423 190 396 190 H133 Q98 190 98 173',
+   5:'M146 114 Q123 115 114 138 Q98 152 98 173',
+   6:'M488 123 Q482 167 461 182 Q444 190 415 190 H133 Q98 190 98 173'
+ };
+ function resetJourney(){
+   $('ciCard').classList.remove('ci-solved');
+   $('ciQuestion').hidden=false;$('ciJourney').hidden=true;$('ciJourney').dataset.phase='ready';
+   $('ciAnswers').hidden=false;
+   for(let i=0;i<7;i++){$('ciPlace'+i).classList.remove('ci-origin','playing');$('ciSceneChord'+i).textContent=''}
+ }
+ function showJourney(){
+   const d=current.degreeIndex;
+   $('ciField').replaceChildren();
+   $('ciTonality').textContent='Campo harmônico de '+noteName(current.tonic)+' maior';
+   current.row.forEach((n,i)=>{
+     const degree=i?degrees[i]:tonicDegree;
+     const cell=document.createElement('div');cell.className='ci-field-cell'+(i===d?' ci-source':i===0?' ci-tonic':'');
+     cell.style.setProperty('--cell',degree.color);cell.style.setProperty('--cell-ink',degree.ink);
+     const label=document.createElement('small');label.textContent=degree.label;
+     const chord=document.createElement('strong');chord.textContent=n+degree.suffix;
+     cell.append(label,chord);$('ciField').append(cell);
+   });
+   $('ciPlace'+d).classList.add('ci-origin');
+   $('ciSceneChord'+d).textContent=current.root+current.degree.suffix;
+   $('ciSceneChord0').textContent=current.tonic+'7M';
+   $('ciReturn').setAttribute('d',returnPaths[d]);
+   const where=d===2||d===5?'uma janela da casa':d===1||d===3?'o jardim':'longe de casa';
+   $('ciScene').setAttribute('aria-label',current.root+current.degree.suffix+' em '+where+' retorna à porta da casa: '+current.tonic+'7M');
+   $('ciQuestion').hidden=true;$('ciJourney').hidden=false;$('ciCard').classList.add('ci-solved');
+   $('ciJourney').dataset.phase='ready';$('ciAnswers').hidden=true;
+ }
  let deck=[], current, solved=false, missed=false, hits=0, streak=0;
  function updateScore(){ $('ciHits').textContent=hits; $('ciStreak').textContent=streak; }
  function shuffle(){
@@ -980,7 +1140,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    stop();
    if(current&&!solved)streak=0;
    if(!deck.length)shuffle();
-   current=deck.pop();solved=false;missed=false;updateScore();
+   current=deck.pop();solved=false;missed=false;updateScore();resetJourney();
    const d=current.degree,card=$('ciCard');
    card.style.background=d.color;card.style.color=d.ink;
    $('ciChord').textContent=current.root+d.suffix;
@@ -996,7 +1156,16 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const root=54+mod(pc(current.root)-6,12);
    const nearest=root+mod(pc(current.tonic)-pc(current.root)+6,12)-6;
    const events=current.degree.tones.map((s,i)=>({midi:root+s,at:0,length:.96,level:i===0?.32:.25,gate:.95}));
-   if(resolution)events.push(...[0,4,7,11].map((s,i)=>({midi:nearest+s,at:1.12,length:1.38,level:i===0?.32:.25,gate:.95})));
+   if(resolution){
+     const card=current, journey=$('ciJourney');
+     journey.dataset.phase='ready';
+     events[0].el=$('ciPlace'+card.degreeIndex);
+     events[0].onStart=()=>{if(current===card&&solved&&!$('cadeI').hidden)journey.dataset.phase='depart'};
+     const home=[0,4,7,11].map((s,i)=>({midi:nearest+s,at:1.12,length:1.38,level:i===0?.32:.25,gate:.95}));
+     home[0].el=$('ciPlace0');
+     home[0].onStart=()=>{if(current===card&&solved&&!$('cadeI').hidden)journey.dataset.phase='arrive'};
+     events.push(...home);
+   }
    guitar(events,.06,true);
  }
  function answer(tonic,button){
@@ -1013,7 +1182,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    button.classList.remove('ci-wrong');button.classList.add('ci-right','ci-celebrate');button.querySelector('.ci-mark').textContent='✓';button.setAttribute('aria-pressed','true');
    $('ciAnswers').querySelectorAll('button').forEach(b=>{if(b!==button)b.disabled=true});
    feedback.className='ci-feedback good';feedback.textContent='✓ '+current.root+current.degree.suffix+' → '+current.tonic+'7M';
-   $('ciResolve').hidden=false;$('ciListen').hidden=true;$('ciNew').textContent='Próximo card →';$('ciNew').classList.add('ci-ready');playChord(true);
+   $('ciResolve').hidden=false;$('ciListen').hidden=true;$('ciNew').textContent='Próximo card →';$('ciNew').classList.add('ci-ready');showJourney();$('ciNew').focus({preventScroll:true});playChord(true);
  }
  for(const n of options){
    const b=document.createElement('button');b.dataset.tonic=n;
