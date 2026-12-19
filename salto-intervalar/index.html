@@ -121,8 +121,8 @@ function chooseHarmony(s,previous=[],recent=[],rng=Math.random){
  const min=all[0].cost,candidates=all.filter((c,i)=>i<12||c.cost<=min+6),weights=candidates.map(c=>Math.exp(-(c.cost-min)*.47)),total=weights.reduce((a,b)=>a+b,0);
  let t=rng()*total;for(let i=0;i<candidates.length;i++){t-=weights[i];if(t<0)return candidates[i]}return candidates.at(-1);
 }
-const DIST=405,RAMP=205,SECONDS=9,HEIGHT=1,CRUISE=DIST/SECONDS,BOOST=270,DECAY=.65;
-let lo=58,hi=84,segments=[],current=0,x=0,score=0,best=0,streak=0,lives=3,state='ready',numeral=false,sound=true,fall=0,last=0,now=0,camY=null,run=0,vx=CRUISE,questionX=0,questionT=0,initialV=CRUISE,targetV=CRUISE,angle=0,burst=0,wheelSpin=0,particles=[],hairEnergy=0,hairSize=1,hairTarget=1,landBurst=0,activeRamp=null,bedNotes=[],recentChords=[],visualPings=[],lastHarmony=null;
+const DIST=550,RAMP=205,SECONDS=9,HEIGHT=1,CRUISE=DIST/SECONDS,BOOST=310,DECAY=.65,RAMP_SECONDS=.40,RAMP_EXIT_V=105;
+let lo=58,hi=84,segments=[],current=0,x=0,score=0,best=0,streak=0,lives=3,state='ready',numeral=false,sound=true,fall=0,last=0,now=0,camY=null,run=0,vx=CRUISE,questionX=0,questionT=0,approachStartT=0,initialV=CRUISE,targetV=CRUISE,rampElapsed=0,rampEntryV=CRUISE,angle=0,burst=0,wheelSpin=0,particles=[],hairEnergy=0,hairSize=1,hairTarget=1,landBurst=0,activeRamp=null,bedNotes=[],recentChords=[],visualPings=[],lastHarmony=null;
 try{best=Number(localStorage.getItem('salto-intervalar-2d-recorde')||0)||0}catch(e){}
 function makeSegment(from,i){const z=generate(from,lo,hi),gate=(i+1)*DIST;return {...z,start:i*DIST+(i?RAMP:0),gate,end:gate+RAMP,y0:from.d-34,y1:z.to.d-34,solved:false,missed:false}}
 function prepare(){while(segments.length<=current+4){const p=segments.at(-1),from=p?p.to:note(30+Math.floor(Math.random()*7));segments.push(makeSegment(from,segments.length))}}
@@ -131,15 +131,17 @@ function answerName(s){return s.n+'ª '+QNAME[s.q]+(s.st===0?' (mesma altura son
 function updateStats(){$('score').textContent=score;$('best').textContent=best;$('hearts').innerHTML=Array.from({length:3},(_,i)=>'<span class="heart'+(i>=lives?' empty':'')+'">♥</span>').join('');$('hearts').setAttribute('aria-label',lives+' vidas');$('combo').hidden=streak<2;$('combo').textContent='×'+streak}
 function feedback(t,k=''){$('feedback').textContent=t;$('feedback').className='feedback '+k}
 function overlay(title,desc,action,fn){$('overlayTitle').textContent=title;$('overlayText').textContent=desc;$('overlayAction').textContent=action;$('overlayAction').onclick=fn;$('overlay').hidden=false}
-function reset(advance=false){silenceAll();activeRamp=null;bedNotes=[];recentChords=[];visualPings=[];lastHarmony=null;showHarmony('');if(advance)run++;lo=58;hi=84;segments=[];current=0;x=0;vx=CRUISE;angle=0;wheelSpin=0;particles=[];burst=0;landBurst=0;hairEnergy=0;hairSize=1;hairTarget=1;score=0;streak=0;lives=3;state='ready';fall=0;camY=null;numeral=false;prepare();updateStats();question();timer();$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');overlay('Bora de skate?','Acerte o intervalo e escute a harmonia ao atravessar a rampa.','Jogar',resume)}
-function resume(){ensureAudio();state='running';if(!bedNotes.length)bedNotes=[pedalNote(currentSeg().from)];syncPad(bedNotes);$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');last=0}
+function reset(advance=false){silenceAll();activeRamp=null;rampElapsed=0;rampEntryV=CRUISE;bedNotes=[];recentChords=[];visualPings=[];lastHarmony=null;showHarmony('');if(advance)run++;lo=58;hi=84;segments=[];current=0;x=0;vx=CRUISE;angle=0;wheelSpin=0;particles=[];burst=0;landBurst=0;hairEnergy=0;hairSize=1;hairTarget=1;score=0;streak=0;lives=3;state='ready';fall=0;camY=null;numeral=false;prepare();updateStats();question();timer();$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');overlay('Bora de skate?','Acerte o intervalo e escute a harmonia ao atravessar a rampa.','Jogar',resume)}
+function resume(){ensureAudio();state='running';if(!bedNotes.length)bedNotes=[pedalNote(currentSeg().from)];syncPad(bedNotes);primeKeys(currentSeg());$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');last=0}
 function pause(){if(state==='running'){state='paused';silenceAll();$('pause').textContent='▶';$('pause').setAttribute('aria-label','Continuar');overlay('Pausa','A pista espera por você.','Continuar',resume)}else if(state==='paused')resume()}
+// Rebase the remaining approach on the *same* 9-second deadline after a quick, musical ramp traversal.
+function rebaseApproach(){questionX=x;approachStartT=questionT;initialV=vx;const remain=Math.max(.01,SECONDS-questionT),decayDist=DECAY*(1-Math.exp(-remain/DECAY));targetV=(currentSeg().gate-x-initialV*decayDist)/Math.max(.001,remain-decayDist)}
 function question(){
- const s=currentSeg();numeral=false;questionX=x;questionT=0;initialV=vx;const decayDist=DECAY*(1-Math.exp(-SECONDS/DECAY));targetV=(s.gate-x-initialV*decayDist)/(SECONDS-decayDist);
+ const s=currentSeg();numeral=false;questionT=0;rebaseApproach();
  $('exercise').classList.remove('success','failure');$('numbers').hidden=false;$('qualities').hidden=true;$('stepLabel').textContent='Numeral';$('stepIndicator').textContent='1/2';$('notes').textContent=name(s.from)+' '+(s.dir===1?'ascendente até':'descendente até')+' '+name(s.to);
  $('numbers').replaceChildren();$('qualities').replaceChildren();for(const n of NUMS){const b=document.createElement('button');b.className='answer';b.textContent=n+'ª';b.dataset.n=n;b.onclick=()=>selectNum(n,b);$('numbers').append(b)}
  const options=validQualities(s.n);for(const q of QUALS){if(!options.includes(q))continue;const b=document.createElement('button');b.className='answer';b.textContent={M:'M',m:'m',J:'J',aum:'aum',dim:'dim'}[q];b.title=QNAME[q];b.setAttribute('aria-label',QNAME[q]);b.dataset.q=q;b.disabled=true;b.onclick=()=>selectQual(q,b);$('qualities').append(b)}
- $('qualities').style.gridTemplateColumns='repeat('+options.length+',minmax(0,1fr))';feedback('')
+ $('qualities').style.gridTemplateColumns='repeat('+options.length+',minmax(0,1fr))';feedback('');if(ac&&sound)setTimeout(()=>primeKeys(s),0)
 }
 function mark(b,yes){b.classList.remove('wrong','chosen');b.classList.add(yes?'chosen':'wrong');if(!yes)setTimeout(()=>b.classList.remove('wrong'),420)}
 function selectNum(n,b){if(state!=='running'||currentSeg().solved)return;if(n!==currentSeg().n){mark(b,false);feedback('Confira os nomes das notas.','bad');return}numeral=true;mark(b,true);$('numbers').hidden=true;$('qualities').hidden=false;$('stepLabel').textContent=n+'ª · Qualidade';$('stepIndicator').textContent='2/2';for(const a of $('qualities').children)a.disabled=false;feedback('')}
@@ -152,17 +154,28 @@ function advance(){current++;prepare();question()}
 function finishFall(){silenceAll();state=lives?'missed':'over';const s=currentSeg();if(lives)overlay('Ops!','Era '+answerName(s)+'.','Continuar',()=>{s.solved=true;fall=0;x=s.gate;vx=CRUISE;beginRamp(s);advance();resume()});else overlay('Fim da partida',score+' '+(score===1?'acerto':'acertos')+' · Recorde: '+best,'Jogar de novo',()=>{reset(true);resume()})}
 function timer(){const s=currentSeg();if(!s)return;const t=clamp(SECONDS-questionT,0,SECONDS),frac=t/SECONDS;$('clock').textContent=s.solved?'✓':t.toFixed(1)+'s';$('time').classList.toggle('urgent',t<2&&!s.solved);$('time').classList.toggle('good',s.solved);$('bar').style.width=(s.solved?100:frac*100)+'%';$('bar').style.background=t<2&&!s.solved?'#d16c4e':'#257a61';$('timeTrack').setAttribute('aria-valuenow',Math.round((s.solved?1:frac)*100))}
 function tick(dt){
- if(state==='running'){let s=currentSeg(),old=x;
-  if(s.solved){vx+=(BOOST-vx)*(1-Math.exp(-dt*6.2));x+=vx*dt;if(x>=s.gate){x=s.gate;beginRamp(s);advance()}}
-  else{questionT=Math.min(SECONDS,questionT+dt);const ex=Math.exp(-questionT/DECAY);vx=targetV+(initialV-targetV)*ex;x=questionX+targetV*questionT+(initialV-targetV)*DECAY*(1-ex);if(questionT>=SECONDS){x=s.gate;fail()}}
-  if(activeRamp&&x>=activeRamp.end){endRamp(activeRamp);activeRamp=null;}
+ if(state==='running'){
+  let s=currentSeg(),old=x;
+  if(activeRamp){
+   // Hermite interpolation keeps the board continuous at both corners. Travel between noteheads takes 400 ms.
+   const r=activeRamp,D=RAMP_SECONDS;rampElapsed=Math.min(D,rampElapsed+dt);questionT=Math.min(SECONDS,questionT+dt);
+   const u=rampElapsed/D,u2=u*u,u3=u2*u;
+   x=r.gate+RAMP*(3*u2-2*u3)+D*rampEntryV*(u3-2*u2+u)+D*RAMP_EXIT_V*(u3-u2);
+   vx=(RAMP*(6*u-6*u2)+D*rampEntryV*(3*u2-4*u+1)+D*RAMP_EXIT_V*(3*u2-2*u))/D;
+   if(u>=1){x=r.end;vx=RAMP_EXIT_V;endRamp(r);activeRamp=null;rebaseApproach()}
+  }else if(s.solved){
+   vx+=(BOOST-vx)*(1-Math.exp(-dt*6.2));x+=vx*dt;if(x>=s.gate){x=s.gate;beginRamp(s);advance()}
+  }else{
+   questionT=Math.min(SECONDS,questionT+dt);const t=questionT-approachStartT,ex=Math.exp(-t/DECAY);vx=targetV+(initialV-targetV)*ex;x=questionX+targetV*t+(initialV-targetV)*DECAY*(1-ex);
+   if(questionT>=SECONDS){x=s.gate;fail()}
+  }
   wheelSpin+=(x-old)*.19;
   if(burst>0)burst=Math.max(0,burst-dt);if(landBurst>0)landBurst=Math.max(0,landBurst-dt);
  }else if(state==='falling'){fall+=dt;if(fall>=.85)finishFall()}
  if(state==='running'||state==='falling'){for(const p of visualPings)p.t+=dt;visualPings=visualPings.filter(p=>p.t<.85)}if(state==='running'||state==='falling')hairSize+=(hairTarget-hairSize)*(1-Math.exp(-dt*7));timer()
 }
 // Original, synthesized soundscape. No prerecorded track or external samples.
-let ac,master,padBus,noteBus,reverb,wet,padFilter,voiceMap=new Map(),noteNodes=new Set();
+let ac,master,padBus,noteBus,reverb,wet,padFilter,voiceMap=new Map(),noteNodes=new Set(),keysSamples=new Map();
 function ensureAudio(){
  if(!sound)return false;
  try{
@@ -185,7 +198,7 @@ function releaseVoice(v,release=.36){
  if(!ac||!v)return;const t=ac.currentTime;try{v.gain.gain.cancelScheduledValues(t);v.gain.gain.setTargetAtTime(.0001,t,release*.30);for(const o of v.osc)o.stop(t+release+.35);v.osc[0].onended=()=>{try{v.gain.disconnect()}catch(e){}}}catch(e){}
 }
 function padVoice(m,level){
- const t=ac.currentTime,g=ac.createGain();g.gain.value=.0001;g.connect(padBus);g.gain.setTargetAtTime(level,t,.25);const osc=[];
+ const t=ac.currentTime,g=ac.createGain();g.gain.value=.0001;g.connect(padBus);g.gain.setTargetAtTime(level,t,.14);const osc=[];
  for(const [type,ratio,amt,det] of [['sine',1,.72,-3.5],['sine',1,.72,3.5],['triangle',1,.12,0],['sine',2,.08,0]]){
   const o=ac.createOscillator(),a=ac.createGain();o.type=type;o.frequency.value=hz(m)*ratio;o.detune.value=det;a.gain.value=amt;o.connect(a);a.connect(g);o.start(t);osc.push(o)
  }
@@ -193,7 +206,7 @@ function padVoice(m,level){
 }
 function syncPad(notes){
  if(!ensureAudio())return;const chosen=new Set(notes),level=notes.length===1?.070:.039,t=ac.currentTime;
- for(const [m,v] of voiceMap)if(!chosen.has(m)){releaseVoice(v,.62);voiceMap.delete(m)}
+ for(const [m,v] of voiceMap)if(!chosen.has(m)){releaseVoice(v,.45);voiceMap.delete(m)}
  for(const m of chosen){const v=voiceMap.get(m);if(v)v.gain.gain.setTargetAtTime(level,t,.24);else voiceMap.set(m,padVoice(m,level))}
 }
 function silenceAll(){
@@ -201,19 +214,38 @@ function silenceAll(){
  for(const v of voiceMap.values())releaseVoice(v,.20);voiceMap.clear();
  for(const item of noteNodes){try{item.gain.gain.cancelScheduledValues(t);item.gain.gain.setTargetAtTime(.0001,t,.025);for(const o of item.osc)o.stop(t+.12)}catch(e){}}noteNodes.clear()
 }
-function tone(m,at=0,dur=.52,vol=.135){
- if(!ensureAudio())return;const t=ac.currentTime+at+.008,g=ac.createGain();g.connect(noteBus);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.022);g.gain.exponentialRampToValueAtTime(vol*.55,t+.16);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
- const osc=[];for(const [mul,amp] of [[1,1],[2,.24],[3,.07]]){const o=ac.createOscillator(),a=ac.createGain();o.type='sine';o.frequency.value=hz(m)*mul;a.gain.value=amp;o.connect(a);a.connect(g);o.start(t);o.stop(t+dur+.03);osc.push(o)}
- const item={gain:g,osc};noteNodes.add(item);osc[0].onended=()=>{noteNodes.delete(item);try{g.disconnect()}catch(e){}}
+// A small original sampled electric-key instrument. Each MIDI pitch is rendered once into a stereo PCM buffer,
+// then triggered as a sample. Warm FM body, a short tine transient, soft stereo motion and natural decay.
+function electricKeySample(m){
+ if(keysSamples.has(m))return keysSamples.get(m);
+ const sr=ac.sampleRate,length=Math.ceil(sr*1.35),buf=ac.createBuffer(2,length,sr),f=hz(m),tau=.51+clamp((70-m)*.008,-.09,.16);
+ for(let ch=0;ch<2;ch++){
+  const data=buf.getChannelData(ch),side=ch===0?-1:1;
+  for(let i=0;i<length;i++){
+   const t=i/sr,phase=2*Math.PI*f*t,env=(1-Math.exp(-t/.0065))*Math.exp(-t/tau)*Math.min(1,(1.35-t)/.10);
+   const index=.92*Math.exp(-t/.095)+.17,modulator=Math.sin(phase*2+.04*side),fm=Math.sin(phase+index*modulator);
+   const tine=.105*Math.sin(phase*3.004+.13*side)*Math.exp(-t/.085)+.045*Math.sin(phase*4.007)*Math.exp(-t/.048);
+   const trem=1+.033*Math.sin(2*Math.PI*3.4*t+side*.75);
+   data[i]=clamp((.49*Math.sin(phase)+.43*fm+.062*Math.sin(phase*2)+tine)*Math.max(0,env)*trem*.88,-.96,.96);
+  }
+ }
+ keysSamples.set(m,buf);return buf
 }
-function hear(s){if(!sound)return;tone(s.from.midi,0,.34,.12);tone(s.to.midi,.31,.47,.13)}
+function primeKeys(s){if(!ac||!sound||!s)return;try{electricKeySample(s.from.midi);electricKeySample(s.to.midi)}catch(e){}}
+function tone(m,at=0,dur=.43,vol=.158){
+ if(!ensureAudio())return;const t=ac.currentTime+at+.008,g=ac.createGain(),src=ac.createBufferSource();
+ src.buffer=electricKeySample(m);src.connect(g);g.connect(noteBus);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);
+ g.gain.setValueAtTime(vol,t+Math.max(.024,dur*.62));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.12);
+ src.start(t);src.stop(t+dur+.15);const item={gain:g,osc:[src]};noteNodes.add(item);src.onended=()=>{noteNodes.delete(item);try{g.disconnect()}catch(e){}}
+}
+function hear(s){if(!sound)return;tone(s.from.midi,0,.24,.158);tone(s.to.midi,.27,.52,.17)}
 function showHarmony(symbol){const el=$('harmonyLabel');el.textContent=symbol;el.classList.toggle('on',!!symbol)}
 function beginRamp(s){
- activeRamp=s;const chord=chooseHarmony(s,bedNotes,recentChords);s.harmony=chord;lastHarmony=chord;recentChords=[chord.symbol,...recentChords].slice(0,5);bedNotes=chord.notes;
- showHarmony(chord.symbol);visualPings.push({x:s.gate,y:s.y0,t:0});if(sound){syncPad(bedNotes);tone(s.from.midi,0,.56,.15)}
+ activeRamp=s;rampElapsed=0;rampEntryV=clamp(vx,20,BOOST);const chord=chooseHarmony(s,bedNotes,recentChords);s.harmony=chord;lastHarmony=chord;recentChords=[chord.symbol,...recentChords].slice(0,5);bedNotes=chord.notes;
+ showHarmony(chord.symbol);visualPings.push({x:s.gate,y:s.y0,t:0});if(sound){syncPad(bedNotes);tone(s.from.midi,0,.32,.163)}
 }
-function endRamp(s){landBurst=.75;visualPings.push({x:s.end,y:s.y1,t:0});if(sound)tone(s.to.midi,0,.72,.16)}
+function endRamp(s){landBurst=.75;visualPings.push({x:s.end,y:s.y1,t:0});if(sound)tone(s.to.midi,0,.57,.176)}
 $('listen').onclick=()=>hear(currentSeg());$('pause').onclick=pause;$('restart').onclick=()=>reset(true);
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Desligar som':'Ligar som');if(sound){ensureAudio();if(state==='running')syncPad(bedNotes.length?bedNotes:[pedalNote(currentSeg().from)])}else silenceAll()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
