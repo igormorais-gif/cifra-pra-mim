@@ -192,12 +192,12 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 @keyframes ciCelebrate{0%{transform:scale(.96)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-answers button{transition:none}#cadeI .ci-celebrate{animation:none}}
 @media(max-width:360px){#cadeI .ci-answers button{flex-basis:calc((100% - 24px) / 4)}#cadeI .ci-score{padding:6px 8px;min-width:54px}}
-/* Pista Sonora: the game is embedded in its own tab without duplicating or changing the other exercises. */
+/* Pista Intervalar: the game is embedded in its own tab without duplicating or changing the other exercises. */
 #pistaSonora{margin:0}#pistaSonora .pista-tools{display:flex;justify-content:flex-end;margin:-6px 0 6px}#pistaSonora .pista-tools a{font-size:12px;font-weight:650;color:#57635c;text-decoration:none;padding:7px 0;text-align:right}
 #pistaFrame{display:block;width:100%;height:clamp(535px,85svh,760px);min-height:535px;border:0;border-radius:12px;background:#f7f4ed}
 @media(max-width:600px){#pistaFrame{height:clamp(535px,83svh,680px)}#pistaSonora .pista-tools{margin:0 0 4px}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
-<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Sonora</button></nav>
+<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button></nav>
 <section id="map">
 <div class="mapControls"><label>Referência<select id="root"></select></label><label>Intervalo<select id="mapChoice"></select></label><button id="mapDir" aria-label="Alternar direção do intervalo">↑ Acima</button></div>
 <div class="selectionRow"><div id="mapNote" role="status"></div><button id="solo" aria-pressed="false" disabled>Isolar nota</button></div>
@@ -261,8 +261,8 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
   <button id="ciNew" class="ci-next">↻ Novo sorteio</button>
 </section>
-<section id="pistaSonora" hidden aria-label="Pista Sonora"><div class="pista-tools"><a href="../salto-intervalar/?v=pista-sonora" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div><iframe id="pistaFrame" title="Pista Sonora — jogo de intervalos" data-src="../salto-intervalar/?embed=1&amp;v=pista-sonora" allow="autoplay" referrerpolicy="same-origin"></iframe></section>
-<footer><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Sonora · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+<section id="pistaSonora" hidden aria-label="Pista Intervalar (Game)"><div class="pista-tools"><a href="../salto-intervalar/?v=pista-intervalar" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div><iframe id="pistaFrame" title="Pista Intervalar (Game)" data-src="../salto-intervalar/?embed=1&amp;v=pista-intervalar" allow="autoplay" referrerpolicy="same-origin"></iframe></section>
+<footer><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
