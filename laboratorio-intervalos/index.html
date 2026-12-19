@@ -371,43 +371,30 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 @media(max-width:760px){main nav #tabPerspectivas{grid-column:1/-1}#perspectivas{margin-top:10px}#perspectivas .pm-board{padding:8px}#perspectivas .pm-current{padding:10px 13px}#perspectivas .pm-target{padding:10px 5px}#perspectivas .pm-answer-head{margin:8px 0 6px}}
 
 
-/* Três leituras independentes: relativo, real e função vertical. */
-#cadeI .ci-mode-panel{--read-color:var(--modal-color,#303E92);--read-ink:var(--modal-ink,#fff);--relative-color:#17645D;--relative-light:#E0EFEB}
-#perspectivas{--read-color:var(--pm-color,#303E92);--read-ink:var(--pm-ink,#fff);--relative-color:#17645D;--relative-light:#E0EFEB}
-.modal-reading-head{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
-.pm-reading-head{margin-top:10px;margin-bottom:6px}
-.modal-reading-chip{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;padding:5px 4px;line-height:1.15;gap:2px}
-.modal-reading-chip small{font-size:10px;font-weight:600;opacity:.9}
-.modal-reading-chip strong{font-size:clamp(12px,3.7vw,16px);font-weight:750;white-space:nowrap;letter-spacing:-.025em}
-.modal-relative-chip{background:var(--relative-color);color:#fff}
-.modal-real-chip{background:var(--read-color);color:var(--read-ink)}
-#cadeI .ci-mode-tile,#perspectivas .pm-note{
-  min-width:0;display:grid;grid-template-rows:30px 22px 21px;place-content:stretch;align-items:stretch;justify-content:stretch;gap:0;padding:0;
-  overflow:hidden;border-radius:8px;border:1px solid #d6d9d1;background:#f6f5f0;color:#24332f;text-align:center;position:relative;
-  transition:transform .12s,box-shadow .12s,border-color .12s;
-}
-#cadeI .ci-mode-tile:first-child,#cadeI .ci-mode-tile:last-child{background:#f6f5f0;border-color:#d6d9d1}
+/* Uma leitura por vez; tensão acima da nota. */
+#cadeI .ci-mode-panel{--read-color:var(--modal-color,#303E92);--read-ink:var(--modal-ink,#fff)}
+#perspectivas{--read-color:var(--pm-color,#303E92);--read-ink:var(--pm-ink,#fff)}
+.modal-reading-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.pm-reading-head{margin-top:10px;margin-bottom:7px;justify-content:center}
+.modal-reading-switch{display:flex;gap:3px;border-radius:99px;background:#eae9e4;padding:3px;flex:1;max-width:300px}
+.modal-reading-switch button{flex:1;min-height:32px;min-width:0;border:0;border-radius:99px;background:transparent;color:#45484a;padding:5px 9px;font-size:12px;font-weight:700;white-space:nowrap}
+.modal-reading-switch button[aria-pressed=true]{background:#272c40;color:white}
+.modal-reading-title{font-size:13px;font-weight:750;color:#323746}
+#cadeI .ci-mode-tile,#perspectivas .pm-note{min-width:0;display:grid;grid-template-rows:19px 31px;align-items:center;gap:0;padding:0;overflow:hidden;border-radius:8px;border:1px solid #d6d9d1;background:#f4f3ee;color:#303548;text-align:center;position:relative;transition:transform .12s,background .12s,color .12s}
+#cadeI .ci-mode-tile:first-child,#cadeI .ci-mode-tile:last-child{background:#f4f3ee;border-color:#d6d9d1}
 #perspectivas .pm-notes{margin-top:0}
-#cadeI .ci-mode-tile .modal-syllable,#perspectivas .pm-note .modal-syllable{
-  display:grid;place-items:center;background:var(--relative-light);color:var(--relative-color);
-  font-size:clamp(15px,4.2vw,22px);font-weight:850;line-height:1;letter-spacing:-.045em;white-space:nowrap;padding:2px 0;
-}
-#cadeI .ci-mode-tile .modal-real-note,#perspectivas .pm-note .modal-real-note{
-  display:grid;place-items:center;background:var(--read-color);color:var(--read-ink);font-size:clamp(10px,3.25vw,14px);font-weight:750;line-height:1.1;opacity:1;white-space:nowrap;padding:1px;
-}
-#cadeI .ci-mode-tile .modal-function,#perspectivas .pm-note .modal-function{
-  display:grid;place-items:center;background:#f2f1ec;color:#363a40;font-size:clamp(10px,3.15vw,13px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap;
-}
-#cadeI .ci-mode-tile.ci-characteristic,#perspectivas .pm-note.characteristic{border:1.5px solid var(--relative-color)}
-#cadeI .ci-mode-tile.ci-characteristic:after,#perspectivas .pm-note.characteristic:after{background:var(--relative-color);width:5px;height:5px;top:3px;right:3px}
-#cadeI .ci-mode-tile.playing,#perspectivas .pm-note.playing{
-  filter:none;transform:translateY(-2px);border-color:var(--relative-color);box-shadow:0 0 0 2px var(--relative-color),0 3px 6px #172f2b24;background:#f6f5f0;
-}
-#cadeI .ci-mode-tile.playing .modal-syllable,#perspectivas .pm-note.playing .modal-syllable{background:var(--relative-color);color:white}
-#cadeI .ci-mode-tile.playing .modal-function,#perspectivas .pm-note.playing .modal-function{background:#dbeae5;color:#124a45}
-#cadeI .ci-mode-tile.ci-characteristic.playing:after,#perspectivas .pm-note.characteristic.playing:after{background:white}
-#cadeI .ci-modal-legend{font-size:10px}
-@media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:27px 20px 19px;border-radius:6px}#cadeI .ci-mode-tile .modal-syllable,#perspectivas .pm-note .modal-syllable{font-size:14px}#cadeI .ci-mode-tile .modal-function,#perspectivas .pm-note .modal-function{font-size:10px}}
+#cadeI .ci-mode-tile .modal-note-name,#perspectivas .pm-note .modal-note-name{font-size:clamp(14px,4.4vw,23px);font-weight:820;line-height:1;letter-spacing:-.045em;white-space:nowrap}
+#cadeI .ci-mode-tile .modal-function,#perspectivas .pm-note .modal-function{font-size:clamp(10px,3.1vw,13px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap;opacity:.84}
+#cadeI .ci-mode-tile.ci-characteristic,#perspectivas .pm-note.characteristic{border:1.5px solid var(--read-color)}
+#cadeI .ci-mode-tile.ci-characteristic:after,#perspectivas .pm-note.characteristic:after{background:var(--read-color);width:5px;height:5px;top:3px;right:3px}
+#cadeI .ci-mode-tile.playing,#perspectivas .pm-note.playing{transform:translateY(-2px);border-color:var(--read-color);box-shadow:0 2px 5px #172f2b27;background:var(--read-color);color:var(--read-ink)}
+#cadeI .ci-mode-tile.ci-characteristic.playing:after,#perspectivas .pm-note.characteristic.playing:after{background:var(--read-ink)}
+#perspectivas .pm-current{min-height:72px}
+#perspectivas .pm-current-left strong{font-size:clamp(24px,6.5vw,34px)}
+#perspectivas .pm-return{width:100%;min-height:45px;border-radius:12px;background:#303E92;color:white;border:0;font-weight:750;margin-top:4px}
+#perspectivas [hidden],#cadeI .ci-mode-panel[hidden]{display:none!important}
+#perspectivas .pm-notes-caption{justify-content:flex-end}
+@media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:17px 28px;border-radius:6px}#cadeI .ci-mode-tile .modal-note-name,#perspectivas .pm-note .modal-note-name{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-mode-tile,#perspectivas .pm-note{transition:none;transform:none}}
 
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
@@ -601,9 +588,9 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <div id="ciTonicAudio" class="ci-audio-pair" hidden><button id="ciTonicListen" aria-pressed="false">▶ Ouvir I7M</button><button id="ciTonicMode">♪ Ouvir Jônio</button></div>
     <button id="ciResolve" hidden>↻ Ouvir retorno ao I7M</button>
   </div>
-  <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Dó móvel, notas reais e funções harmônicas do modo">
-    <div class="modal-reading-head"><div class="modal-reading-chip modal-relative-chip"><small>Dó móvel</small><strong id="ciRelativeTitle"></strong></div><div class="modal-reading-chip modal-real-chip"><small>Som real</small><strong id="ciModePanelTitle"></strong></div></div>
-    <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">Função harmônica · • Nota característica</small></div>
+  <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Notas e funções harmônicas do modo">
+    <div class="modal-reading-head"><strong class="modal-reading-title" id="ciModePanelTitle"></strong><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="ciReadRelative" aria-pressed="true">Dó móvel</button><button id="ciReadReal" aria-pressed="false">Notas reais</button></div></div>
+    <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">• Nota característica</small></div>
   </div>
   <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha o I7M"></div>
   <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
@@ -615,13 +602,13 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Iniciar</button></div>
  <div class="pm-field" id="pmField" aria-label="Graus do campo harmônico"></div>
  <div class="pm-board">
-  <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><strong id="pmTone">Dó</strong><span id="pmMelodyDirection">↑ Ascendente</span></div></div>
-  <div class="modal-reading-head pm-reading-head"><div class="modal-reading-chip modal-relative-chip"><small>Dó móvel</small><strong id="pmRelativeTitle">Dó Jônio</strong></div><div class="modal-reading-chip modal-real-chip"><small>Som real</small><strong id="pmRealTitle">Dó · C7M</strong></div></div>
-  <div id="pmNotes" class="pm-notes" aria-label="Dó móvel, notas reais e funções harmônicas"></div><div class="pm-notes-caption"><span>Função harmônica</span><span>• Nota característica</span></div>
+  <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection">↑ Ascendente</span></div></div>
+  <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="true">Dó móvel</button><button id="pmReadReal" aria-pressed="false">Notas reais</button></div></div>
+  <div id="pmNotes" class="pm-notes" aria-label="Notas e funções harmônicas"></div><div class="pm-notes-caption"><span>• Nota característica</span></div>
   <div id="pmTarget" class="pm-target"><span>Evocar</span><strong id="pmTargetDegree">—</strong><span id="pmTargetMode">—</span></div>
-  <div class="pm-answer-head"><strong>Qual intervalo?</strong><div class="pm-directions" role="group" aria-label="Direção do intervalo"><button id="pmUp" aria-pressed="true">↑ Acima</button><button id="pmDown" aria-pressed="false">↓ Abaixo</button></div></div>
+  <div class="pm-answer-head" id="pmAnswerHead"><strong>Qual intervalo a partir do I?</strong><div class="pm-directions" role="group" aria-label="Direção do intervalo"><button id="pmUp" aria-pressed="true">↑ Acima</button><button id="pmDown" aria-pressed="false">↓ Abaixo</button></div></div>
   <div id="pmAnswers" class="pm-answers" role="group" aria-label="Escolha o intervalo"></div>
-  <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite">Inicie e encontre o próximo grau sem interromper a melodia.</p>
+  <button id="pmReturn" class="pm-return" hidden>↶ Voltar ao I</button><p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite">Inicie e encontre o intervalo a partir do I.</p>
  </div>
 </section>
 <footer><span id="pmCredit" hidden>Perspectivas Intervalares dos Modos · Igor Morais</span><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
@@ -1725,37 +1712,59 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    ['Dó','Ra','Me','Fá','Se','Le','Te','Dó']
  ];
  const characteristic=[6,5,1,3,6,5,4];
- // A função é sempre relativa ao acorde do momento: extensões em 9, 11 e 13.
+ // A função é relativa ao acorde do momento; 7M usa sexta maior, não 13.
  const modalFunctions=[
-   ['1','9','3','11','5','13','7M','1'],
+   ['1','9','3','11','5','6','7M','1'],
    ['1','9','♭3','11','5','13','♭7','1'],
    ['1','♭9','♭3','11','5','♭13','♭7','1'],
-   ['1','9','3','♯11','5','13','7M','1'],
+   ['1','9','3','♯11','5','6','7M','1'],
    ['1','9','3','11','5','13','♭7','1'],
    ['1','9','♭3','11','5','♭13','♭7','1'],
    ['1','♭9','♭3','11','♭5','♭13','♭7','1']
  ];
  const modalCharacteristic=[[3,6],[5],[1],[3],[6],[5],[4]];
+ let modalReading='relative',ciModeData=null;
+ function paintModalTile(tile){
+   const name=modalReading==='relative'?tile.dataset.relative:tile.dataset.real;
+   tile.querySelector('.modal-note-name').textContent=name;
+   tile.setAttribute('aria-label',name+' · '+tile.dataset.fn+(tile.dataset.characteristic==='true'?' · nota característica':''));
+ }
  function makeModalTile(className,degree,row,i,characteristicClass){
    const tile=document.createElement('div');tile.className=className;
-   const relative=document.createElement('strong');relative.className='modal-syllable';relative.textContent=relativeSolfege[degree][i];
-   const real=document.createElement('small');real.className='modal-real-note';real.textContent=noteName(row[mod(degree+i,7)]);
-   const fn=document.createElement('span');fn.className='modal-function';fn.textContent=modalFunctions[degree][i];
-   const important=modalCharacteristic[degree].includes(i);
-   if(important){tile.classList.add(characteristicClass);tile.title='Nota característica do modo'}
-   tile.setAttribute('aria-label',relative.textContent+' móvel — '+real.textContent+' real — função '+fn.textContent+(important?' · nota característica':''));
-   tile.append(relative,real,fn);return tile;
+   tile.dataset.relative=relativeSolfege[degree][i];tile.dataset.real=noteName(row[mod(degree+i,7)]);
+   tile.dataset.fn=modalFunctions[degree][i];tile.dataset.characteristic=String(modalCharacteristic[degree].includes(i));
+   const fn=document.createElement('span');fn.className='modal-function';fn.textContent=tile.dataset.fn;
+   const name=document.createElement('strong');name.className='modal-note-name';
+   if(tile.dataset.characteristic==='true'){tile.classList.add(characteristicClass);tile.title='Nota característica do modo'}
+   tile.append(fn,name);paintModalTile(tile);return tile;
+ }
+ function paintCiReading(){
+   if(!ciModeData)return;
+   const {d,root,degree}=ciModeData;
+   $('ciModePanelTitle').textContent=modalReading==='relative'?'Dó '+modes[d]:root+degree.suffix+' · '+modes[d];
+   $('ciModeTiles').querySelectorAll('.ci-mode-tile').forEach(paintModalTile);
+ }
+ function setModalReading(reading){
+   modalReading=reading;
+   for(const prefix of ['ci','pm']){
+     $(prefix+'ReadRelative').setAttribute('aria-pressed',String(reading==='relative'));
+     $(prefix+'ReadReal').setAttribute('aria-pressed',String(reading==='real'));
+   }
+   paintCiReading();pmPaintReading();
+ }
+ for(const prefix of ['ci','pm']){
+   $(prefix+'ReadRelative').onclick=()=>setModalReading('relative');
+   $(prefix+'ReadReal').onclick=()=>setModalReading('real');
  }
  function showModeNotes(card,kind){
    const data=degreeData(kind,card),d=data.d,grid=$('ciModeTiles'),panel=$('ciModePanel');
-   grid.replaceChildren();
-   $('ciRelativeTitle').textContent='Dó '+modes[d];$('ciModePanelTitle').textContent=noteName(data.root)+' · '+data.root+data.degree.suffix;
+   grid.replaceChildren();ciModeData=data;
    panel.style.setProperty('--modal-color',data.degree.color);panel.style.setProperty('--modal-ink',data.degree.ink);
    const tiles=Array.from({length:8},(_,i)=>{
      const tile=makeModalTile('ci-mode-tile',d,card.row,i,'ci-characteristic');
      grid.append(tile);return tile;
    });
-   panel.hidden=false;return tiles;
+   paintCiReading();panel.hidden=false;return tiles;
  }
  async function playMode(kind='source'){
    if(!current||kind==='tonic'&&!solved)return;
@@ -1864,9 +1873,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  function pmFeedback(text,kind=''){const el=$('pmFeedback');el.textContent=text;el.className='pm-feedback'+(kind?' '+kind:'')}
  function pmEnableAnswers(){
-   const disabled=!pmPlaying||pmPending!==null||pmTarget===null;
+   const disabled=!pmPlaying||pmPending!==null||!!pmFuture?.change||pmTarget===null||pmDegree!==0;
    $('pmAnswers').querySelectorAll('button').forEach(b=>b.disabled=disabled);
-   $('pmUp').disabled=disabled;$('pmDown').disabled=disabled;
+   $('pmUp').disabled=disabled;$('pmDown').disabled=disabled;$('pmReturn').disabled=!pmPlaying||pmPending!==null||!!pmFuture?.change||pmDegree===0;
  }
  function pmShowDirection(dir){
    pmDirection=dir;$('pmUp').setAttribute('aria-pressed',String(dir===1));$('pmDown').setAttribute('aria-pressed',String(dir===-1));
@@ -1876,7 +1885,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const el=$('pmTarget');
    if(pmTarget===null){$('pmTargetDegree').textContent='—';$('pmTargetMode').textContent='—';el.style.setProperty('--target','#e8eaf7');el.style.setProperty('--target-ink','#303e92')}
    else{const d=pmAllDegrees[pmTarget];el.style.setProperty('--target',d.color);el.style.setProperty('--target-ink',d.ink);$('pmTargetDegree').textContent=romans[pmTarget];$('pmTargetMode').textContent=modes[pmTarget]}
-   pmFieldItems.forEach((f,i)=>f.classList.toggle('target',i===pmTarget));
+   const away=pmCurrentRendered>0;
+    $('pmTarget').hidden=away;$('pmAnswerHead').hidden=away;$('pmAnswers').hidden=away;$('pmReturn').hidden=!away;
+    pmFieldItems.forEach((f,i)=>f.classList.toggle('target',i===pmTarget));
    pmEnableAnswers();
  }
  function pmRenderField(){
@@ -1886,31 +1897,46 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      el.setAttribute('aria-label',d.label+' · '+pmRow[i]+d.suffix+' · '+modes[i]);field.append(el);return el;
    });
  }
+ function pmPaintReading(){
+   const d=Math.max(0,pmCurrentRendered),data=pmAllDegrees[d];
+   $('pmChord').textContent=modalReading==='relative'?'Dó '+modes[d]:pmRow[d]+data.suffix;
+   $('pmMode').textContent=modes[d];$('pmMode').hidden=modalReading==='relative';
+   pmTiles.forEach(paintModalTile);
+   if(pmLast)pmPaintAccompaniment(pmLast);
+ }
+ function pmPaintAccompaniment(event){
+   $('pmAccomp').textContent=event.sixth?(modalReading==='real'?pmRow[event.degree]+'6':'Acorde de 6ª'):'';
+ }
  function pmRenderMode(d){
    if(pmCurrentRendered===d)return;
    pmCurrentRendered=d;
    const data=pmAllDegrees[d],section=$('perspectivas');
    section.style.setProperty('--pm-color',data.color);section.style.setProperty('--pm-ink',data.ink);
-   $('pmDegree').textContent=data.label;$('pmChord').textContent=pmRow[d]+data.suffix;$('pmMode').textContent=modes[d];$('pmRelativeTitle').textContent='Dó '+modes[d];$('pmRealTitle').textContent=noteName(pmRow[d])+' · '+pmRow[d]+data.suffix;
+   $('pmDegree').textContent=data.label;
    pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===d));
    const notes=$('pmNotes');notes.replaceChildren();
    pmTiles=Array.from({length:8},(_,i)=>{
      const tile=makeModalTile('pm-note',d,pmRow,i,'characteristic');notes.append(tile);return tile;
    });
+    pmPaintReading();
  }
  function pmRenderNote(event){
    pmRenderMode(event.degree);
    let index=mod(event.pos-event.degree,7);
    if(index===0&&event.pos>event.center)index=7;
    pmTiles.forEach((tile,i)=>tile.classList.toggle('playing',i===index));
-   $('pmTone').textContent=pmName(event.pos);
+   
    $('pmMelodyDirection').textContent=event.motion>0?'↑ Ascendente':'↓ Descendente';
-   $('pmAccomp').textContent='Acompanhamento: '+pmRow[event.degree]+(event.sixth?'6':pmAllDegrees[event.degree].suffix);
+   pmPaintAccompaniment(event);
    if(event.change){
-     pmHits++;$('pmHits').textContent=pmHits;
-     pmTarget=pmPickTarget(event.degree);pmPending=null;
-     pmShowDirection(pmDirection);pmFeedback('✓ '+event.change.fromName+' → '+romans[event.degree]+' · '+(event.change.dir>0?'↑ ':'↓ ')+event.change.interval,'good');
-     pmRenderTarget();
+     pmPending=null;
+      if(event.change.returning){
+        pmTarget=pmPickTarget(0);pmShowDirection(1);pmFeedback('Encontre o intervalo a partir do I.');
+      }else{
+        pmHits++;$('pmHits').textContent=pmHits;pmTarget=null;
+        pmFeedback('✓ I → '+romans[event.degree]+' · '+(event.change.dir>0?'↑ ':'↓ ')+event.change.interval,'good');
+      }
+      pmRenderTarget();
    }
  }
  function pmReleaseHarmony(at){
@@ -1946,11 +1972,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    // The next physical note stays the same. Only reference, harmony and future range change.
    // The harmonic bass follows the selected interval direction, with octave folding only
    // when it would otherwise leave the useful bass register.
-   pmHarmonicCenter+=change.dir*mod(change.dir*(change.to-change.from),7);
+   if(change.returning)pmHarmonicCenter=0;else pmHarmonicCenter+=change.dir*mod(change.dir*(change.to-change.from),7);
    while(pmMidi(pmHarmonicCenter)>72)pmHarmonicCenter-=7;
    while(pmMidi(pmHarmonicCenter)<48)pmHarmonicCenter+=7;
    pmDegree=change.to;pmCenter=pmChooseCenter(pmDegree,event.pos,change.dir);
-   event.degree=pmDegree;event.center=pmCenter;event.change=change;pmPending=null;
+   pmLimit=pmNextLimit(pmMotion,event.pos,pmCenter);
+    event.degree=pmDegree;event.center=pmCenter;event.change=change;pmPending=null;
    const root=mod(event.pos-pmDegree,7)===0,previousRoot=pmLast&&mod(pmLast.pos-pmDegree,7)===0&&event.at-pmLast.at<.6;
    pmSetChord(pmDegree,pmHarmonicCenter,event.at,root||previousRoot);
    if(!root&&previousRoot&&majorModal(pmDegree)){
@@ -1991,8 +2018,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(pmNextAt<now+.115){const at=Math.max(pmNextAt,now+.009);pmSchedule(at);pmNextAt=at+pmStep}
  }
  function pmAnswer(label,button){
-   if(!pmPlaying||pmTarget===null||pmPending)return;
-   const expected=pmInterval(pmDegree,pmTarget,pmDirection);
+   if(!pmPlaying||pmDegree!==0||pmTarget===null||pmPending||pmFuture?.change)return;
+    const expected=pmInterval(0,pmTarget,pmDirection);
    if(label!==expected){button.classList.add('wrong');pmFeedback('Tente outra relação intervalar.','wrong');return}
    const change={from:pmDegree,to:pmTarget,dir:pmDirection,interval:expected,fromName:romans[pmDegree]};
    pmPending=change;button.classList.add('correct');pmEnableAnswers();pmFeedback('✓ Conectando ao '+romans[pmTarget]+'…','good');
@@ -2000,13 +2027,19 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    // No retrigger or jump in the melodic line.
    if(pmFuture&&pmFuture.at>audio.currentTime+.008&&!pmFuture.change)pmApplyChange(pmFuture,change);
  }
+ function pmReturnHome(){
+   if(!pmPlaying||pmDegree===0||pmPending||pmFuture?.change)return;
+   const change={from:pmDegree,to:0,dir:pmHarmonicCenter>0?-1:1,returning:true};
+   pmPending=change;pmEnableAnswers();
+   if(pmFuture&&pmFuture.at>audio.currentTime+.008&&!pmFuture.change)pmApplyChange(pmFuture,change);
+ }
  function pmReset(){
    pmDegree=0;pmCenter=0;pmHarmonicCenter=0;pmPos=0;pmMotion=1;pmLimit=7;pmFirst=true;pmPending=null;pmFuture=null;pmLast=null;
    pmCurrentRendered=-1;pmLastRootAt=-Infinity;pmToneSixth=false;
    pmRenderField();pmRenderMode(0);pmTarget=null;pmRenderTarget();
-   $('pmTone').textContent=noteName(pmRow[0]);$('pmMelodyDirection').textContent='↑ Ascendente';$('pmAccomp').textContent='';
+   $('pmMelodyDirection').textContent='↑ Ascendente';$('pmAccomp').textContent='';
    pmTiles.forEach(t=>t.classList.remove('playing'));
-   pmShowDirection(1);pmFeedback('Inicie e encontre o próximo grau sem interromper a melodia.');
+   pmShowDirection(1);pmFeedback('Inicie e encontre o intervalo a partir do I.');
  }
  function pmStop(){
    pmGeneration++;pmPlaying=false;clearInterval(pmTimer);pmTimer=0;
@@ -2026,7 +2059,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      // Decode the same piano layer used by Cadê o I before the uninterrupted loop begins.
      await prepareModalSamples([48,53,58,63,68,73,78,83]);
      if(!pmPlaying||token!==pmGeneration||$('perspectivas').hidden)return;
-     pmTarget=pmPickTarget(0);pmRenderTarget();pmFeedback('Encontre o salto até o próximo grau.');
+     pmTarget=pmPickTarget(0);pmRenderTarget();pmFeedback('Encontre o intervalo a partir do I.');
      pmNextAt=audio.currentTime+.075;pmTick();pmTimer=setInterval(pmTick,24);
    }catch(e){if(token===pmGeneration){pmStop();pmFeedback('Não foi possível iniciar o som. Tente novamente.')}}
  }
@@ -2039,7 +2072,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  for(const label of pmIntervals){
    const b=document.createElement('button');b.textContent=label;b.onclick=()=>pmAnswer(label,b);$('pmAnswers').append(b);
  }
- $('pmUp').onclick=()=>pmShowDirection(1);$('pmDown').onclick=()=>pmShowDirection(-1);$('pmStart').onclick=pmStart;$('tabPerspectivas').onclick=()=>tab(6);
+ $('pmReturn').onclick=pmReturnHome;$('pmUp').onclick=()=>pmShowDirection(1);$('pmDown').onclick=()=>pmShowDirection(-1);$('pmStart').onclick=pmStart;$('tabPerspectivas').onclick=()=>tab(6);
  pmReset();
 
  if(location.hash==='#cade-o-i')$('tabCadeI').click();
