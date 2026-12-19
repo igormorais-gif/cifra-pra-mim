@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fcfaf5">
-<title>Salto Intervalar</title>
+<title>Pista Sonora</title>
 <style>
 :root{color-scheme:light;--paper:#f7f4ed;--ink:#222b35;--muted:#697581;--line:#d8ded7;--green:#16856f;--mint:#d9f2e8;--gold:#efb254;--coral:#d96a4d;--white:#fffdf8}*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}body{overscroll-behavior-y:contain}main{max-width:1170px;margin:auto;padding:18px 22px 22px}.top{display:flex;align-items:center;justify-content:space-between;margin:0 0 12px;gap:10px}.brand{display:flex;align-items:center;gap:10px}.brand-mark{width:39px;height:37px;border-radius:12px;background:#22372e;display:grid;place-items:center;color:#fff;font:bold 26px/1 Georgia,serif}.brand-mark:after{content:"∧";transform:translateY(-1px)}h1{font-weight:780;font-size:clamp(24px,4.4vw,34px);letter-spacing:-.065em;margin:0;line-height:1.05}.actions{display:flex;gap:6px}button{font:inherit;cursor:pointer;color:inherit;background:var(--white);border:1px solid var(--line);border-radius:11px;min-height:42px;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #81a99a;outline-offset:2px}button:disabled{cursor:default;opacity:.5}button:active:not(:disabled){transform:translateY(2px);box-shadow:none}button:hover:not(:disabled){border-color:#789484}.actions button{border:1px solid #d8ded1;background:#fdfbf3;width:39px;min-height:39px;border-radius:12px;font-size:19px}
 .stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 55% 25%,#fffefa 0%,#f6f4ed 65%,#ebefe9 100%);border:1px solid #cbd4c6;border-radius:23px;height:clamp(535px,78vh,690px);isolation:isolate;box-shadow:0 8px 35px #344e2910}.stage canvas#scene{position:absolute;inset:0;width:100%;height:100%;display:block}.hud{position:absolute;z-index:2;top:15px;left:17px;right:17px;display:flex;align-items:center;justify-content:space-between;pointer-events:none}.stats{display:flex;align-items:center;gap:16px}.stat small,.time small{display:block;font-size:9px;letter-spacing:.09em;text-transform:uppercase;font-weight:780;color:#69786a}.stat b{font-size:24px;font-weight:760;font-variant-numeric:tabular-nums;line-height:1.12}.hearts{display:flex;gap:3px;margin-top:4px;font-size:19px;line-height:1;color:var(--coral)}.heart.empty{color:#c6cbbd}.time{text-align:right;display:flex;align-items:center;gap:8px;background:#fffcf3aa;border:1px solid #d8ddce;border-radius:12px;padding:6px 10px}.time small{font-size:9px}.time b{font-weight:800;font-size:23px;font-variant-numeric:tabular-nums;line-height:1;letter-spacing:-.04em}.time.urgent b{color:var(--coral)}.time.good b{color:var(--green)}.combo{font-size:13px;font-weight:820;color:#297352;background:#dbeed5;border:1px solid #b6d2b2;border-radius:9px;padding:5px 8px;white-space:nowrap}.combo[hidden],[hidden]{display:none!important}
@@ -13,9 +13,11 @@
 @media(max-width:350px){.stats{gap:7px}.combo{font-size:10px}.time{gap:2px}.time small{display:none}.answer-row{gap:3px}.answer{font-size:14px}.actions button{width:30px}.stat small{font-size:7px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 .goal-total{font-size:.62em;font-weight:720;color:#75877b}.progress{position:absolute;top:0;left:0;right:0;height:5px;display:flex;gap:2px;z-index:3;pointer-events:none}.progress i{flex:1;background:#b2c0af4a;transition:background .3s,box-shadow .3s}.progress i.on{background:var(--c);box-shadow:0 0 13px var(--c)}.overlay.result{animation:resultFade .55s ease-out both}@keyframes resultFade{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}.overlay.victory{background:#fef9e437;backdrop-filter:none}.overlay.victory .dialog{background:linear-gradient(150deg,#fffff4f5,#e5f7eaf5 60%,#f9e4c4f5);border:1px solid #fff;box-shadow:0 8px 0 #8fbca7,0 14px 65px #3987676b}.overlay.victory h2{font-size:clamp(32px,7vw,43px);color:#254b3d}.overlay.victory .dialog:before{content:"✦ ♫ ✦";display:block;font-size:25px;color:#b38a39;margin-bottom:12px}.overlay.victory .primary{background:#255f4b;border-color:#255f4b}
+/* In the laboratory iframe, use the full available game area and omit the duplicated heading. */
+html.embedded,html.embedded body{background:#faf9f6;overflow:hidden}html.embedded main{padding:0 0 3px}html.embedded .brand{display:none}html.embedded .top{justify-content:flex-end;margin:0 0 6px}html.embedded .stage{height:calc(100vh - 65px);height:calc(100svh - 65px);min-height:465px;max-height:none;border-radius:16px}html.embedded .bottom{margin:4px 4px 0;justify-content:flex-end}html.embedded .bottom span:first-child{display:none}
 </style></head>
 <body><main>
-<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>Salto Intervalar</h1></div><div class="actions"><button id="sound" aria-label="Desligar som" aria-pressed="true" title="Som">♪</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button><button id="restart" aria-label="Reiniciar" title="Reiniciar">↻</button></div></header>
+<header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>Pista Sonora</h1></div><div class="actions"><button id="sound" aria-label="Desligar som" aria-pressed="true" title="Som">♪</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button><button id="restart" aria-label="Reiniciar" title="Reiniciar">↻</button></div></header>
 <section class="stage" aria-label="Pista de intervalos">
 <canvas id="scene" role="img" aria-label="Skatista atravessa um pentagrama em movimento, seguindo rampas entre as posições diatônicas das notas"></canvas>
 <div class="progress" id="progress" role="progressbar" aria-label="Acertos para vencer" aria-valuemin="0" aria-valuemax="15" aria-valuenow="0"></div><div class="hud"><div class="stats"><div class="stat"><small>Acertos</small><b><span id="score">0</span><span class="goal-total">/15</span></b></div><div class="stat"><small>Recorde</small><b id="best">0</b></div><div class="stat"><small>Vidas</small><div class="hearts" id="hearts" aria-label="3 vidas"></div></div><div class="combo" id="combo" hidden>×2</div></div><div class="time" id="time"><small>Tempo</small><b id="clock">9.0s</b></div></div>
@@ -28,6 +30,9 @@
 <div class="bottom"><span>Laboratório de Intervalos · Igor Morais</span><span id="clefLabel">Clave de Sol · 2ª — 8ª</span></div></main>
 <script>
 'use strict';
+const embeddedMode=typeof window!=='undefined'&&window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1';
+let embeddedActive=true;
+if(embeddedMode)document.documentElement.classList.add('embedded');
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),mod=(v,n)=>((v%n)+n)%n;
 const PT=['Dó','Ré','Mi','Fá','Sol','Lá','Si'],NAT=[0,2,4,5,7,9,11],NUMS=[2,3,4,5,6,7,8],QUALS=['M','m','J','aum','dim'],QNAME={M:'maior',m:'menor',J:'justa',aum:'aumentada',dim:'diminuta'};
 function baseMidi(d){return 12*(Math.floor(d/7)+1)+NAT[mod(d,7)]}
@@ -856,6 +861,13 @@ function drawScene(){
  if(landBurst>0){ctx.save();ctx.globalAlpha=landBurst*.65;ctx.fillStyle=active;ctx.font='700 17px system-ui';ctx.textAlign='center';ctx.fillText('✓',px+26,py-34-(.75-landBurst)*30);ctx.restore()}
  drawActor(ctx,px,py,angle,falling,actorScale);drawVictory(ctx,w,h);
 }
-function frame(t){now=t/1000;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(dt)tick(dt);drawScene();requestAnimationFrame(frame)}
+// The surrounding lab can hide this game; pause without losing its current run.
+window.addEventListener('message',e=>{
+ if(!embeddedMode||e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='pista-sonora:active')return;
+ embeddedActive=e.data.active===true;
+ if(!embeddedActive){if(state==='running')pause();else silenceAll();last=0}
+ else{last=0;drawScene()}
+});
+function frame(t){if(embeddedActive){now=t/1000;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(dt)tick(dt);drawScene()}else last=0;requestAnimationFrame(frame)}
 window.addEventListener('resize',drawScene);reset();requestAnimationFrame(frame);
 </script></body></html>
