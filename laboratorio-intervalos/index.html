@@ -1413,7 +1413,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<n;i++){const t=i/audio.sampleRate;data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.4)*Math.min(1,t/.045)}}
      verb.buffer=ir;
      input.connect(dry).connect(comp);input.connect(verb).connect(color).connect(wet).connect(comp);comp.connect(master).connect(audio.destination);
-     ciMix={input,master};
+     ciMix={input,dry,master};
    }
    return audio;
  }
@@ -1456,7 +1456,16 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    env.gain.setTargetAtTime(velocity*(isPad?.68:.38),at+(isPad?.16:.080),isPad?.48:.26);
    tone.connect(env);const voiceGate=ctx.createGain();voiceGate.gain.value=options.gate??1;env.connect(voiceGate);let panner=null;
    if(ctx.createStereoPanner){panner=ctx.createStereoPanner();panner.pan.value=pan;voiceGate.connect(panner).connect(ciMix.input)}else voiceGate.connect(ciMix.input);
-   const oscs=[osc,modulator,body,tine];oscs.forEach(o=>o.start(at));
+   const oscs=[osc,modulator,body,tine],layerNodes=[];
+   if(presence){
+     // Duas vozes em uníssono ligeiramente desafinadas formam uma camada de pad sem mudar o voicing.
+     for(const cents of [-7,7]){
+       const air=ctx.createOscillator(),airLevel=ctx.createGain();air.type='sine';air.frequency.value=f;air.detune.value=cents;
+       airLevel.gain.setValueAtTime(0,at);airLevel.gain.setTargetAtTime(.15,at+.035,.24);
+       air.connect(airLevel).connect(tone);oscs.push(air);layerNodes.push(airLevel);
+     }
+   }
+   oscs.forEach(o=>o.start(at));
    let sample=null,sampleLevel=null,sampleTone=null;
    const recorded=!isPad&&ciModalSamples.get(modalSampleKey(midi));
    if(recorded){
@@ -1475,12 +1484,35 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }
    if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:options.quickRelease?.072:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
    let released=false;
-   osc.onended=()=>{for(const n of [...oscs,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
+   osc.onended=()=>{for(const n of [...oscs,...layerNodes,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
    return {gate:voiceGate.gain,release(){
      if(released)return;released=true;const now=ctx.currentTime;
      if(sample){try{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
      else{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.09);oscs.forEach(o=>{try{o.stop(now+.48)}catch(e){}})}}catch(e){}
+   }};
+ }
+
+ // Baixo dedicado, uma oitava abaixo do baixo das keys; harmônicos audíveis mesmo
+ // se o alto-falante não reproduzir a fundamental mais grave. Mono e sem reverb.
+ function bassVoice(midi,at){
+   const ctx=audio,f=440*2**((midi-69)/12),env=ctx.createGain(),tone=ctx.createBiquadFilter();
+   tone.type='lowpass';tone.frequency.value=850;tone.Q.value=.52;
+   tone.connect(env).connect(ciMix.dry);
+   const partials=[.68,.72,.48,.27,.11],oscs=[],levels=[];
+   partials.forEach((amount,i)=>{
+     const osc=ctx.createOscillator(),level=ctx.createGain();osc.type='sine';osc.frequency.value=f*(i+1);
+     level.gain.setValueAtTime(amount,at);level.gain.setTargetAtTime(amount*(i<2?1:.82),at+.08,.32);
+     osc.connect(level).connect(tone);osc.start(at);oscs.push(osc);levels.push(level);
+   });
+   env.gain.setValueAtTime(.0001,at);env.gain.linearRampToValueAtTime(.098,at+.075);
+   env.gain.setTargetAtTime(.077,at+.16,.35);
+   let released=false;
+   oscs[0].onended=()=>{for(const n of [...oscs,...levels,tone,env])try{n.disconnect()}catch(e){}};
+   return {release(){
+     if(released)return;released=true;const now=ctx.currentTime;
+     try{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.075)}catch(e){}
+     oscs.forEach(o=>{try{o.stop(now+.40)}catch(e){}});
    }};
  }
  function releaseList(list){list.forEach(v=>{try{v.release()}catch(e){}});list.length=0}
@@ -1548,6 +1580,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      if(!await keysContext()){if(token===holdId)cancelHeld();return}
      if(token!==holdId||card!==current||$('cadeI').hidden)return;
      const base=modalRoot(data.root),tones=data.tones,voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10],at=audio.currentTime+.025;
+     holdVoices.push(bassVoice(base-24,at));
      voicing.forEach((midi,i)=>{
        const voice=keyVoice(midi,at+i*.021,null,i===0?.090:.071,'pad',pan[i],{presence:true});
        holdVoices.push(voice);
