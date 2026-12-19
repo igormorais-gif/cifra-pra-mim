@@ -155,7 +155,7 @@ function car(x,z,col){const y=heightAt(x)+.13;disc(x,y-.001,z,1.3,.62,'#505b5b')
 function pole(x,z){const y=heightAt(x)+.13;const top=[x,y+5.7,z];tube([x,y,z],top,.075,.06,'#777b73',7);tube(top,[x+.2,y+5.8,z+(z<0?1.7:-1.7)],.047,.038,'#777b73',6);box(x+.2,y+5.77,z+(z<0?1.7:-1.7),.40,.13,.25,'#b9c2b2');for(let j=0;j<2;j++){const zoff=j*.23;let nextY=heightAt(x+LENGTH)+5.83;const mid=[x+LENGTH/2,(y+5.7+nextY)/2-.36,z+zoff];tube([x,y+5.7+j*.12,z+zoff],mid,.011,.011,'#687a78',4);tube(mid,[x+LENGTH,nextY+j*.12,z+zoff],.011,.011,'#687a78',4)}}
 let worldVerts=new Float32Array(),actorVerts=new Float32Array();
 function buildWorld(){mesh=[];
- const start=Math.max(0,current-2),end=Math.min(segments.length-1,current+4);if(start===0)roadPart(-24,0,true);
+ const start=Math.max(0,current-2),end=Math.min(segments.length-1,current+4);if(start===0){roadPart(-24,0,true);building(-12,-8.8,8.9,8.2,5.6,0,17);building(-3.5,-8.8,4.1,7.5,5.0,1,18);car(-5.0,-2.12,'#8f514b');tree(-1.5,-4.75,23,1.18);pole(-18,-5.35);}
  for(let i=start;i<=end;i++){const s=segments[i];roadPart(s.x,s.gate,true);roadPart(s.gate,s.end,s.solved);
    for(let j=0;j<3;j++){const bx=s.x+4+j*8,seed=i*11+j*7,type=(i+j)%4;const h=type===1?3.0+hash(seed)*2.3:5.0+hash(seed+4)*7.0;building(bx,-8.8,h,7.1,5.6,type,seed);if(j!==1)building(bx,17.0,3.4+hash(seed+8)*6.0,6.5,4.7,(type+2)%4,seed+3)}
    const tX=s.x+10.8;tree(tX,-4.75,i*3.7,1.12+hash(i+36)*.2);if(i%2===0)tree(s.x+3,5.1,i*2.2,.86);
@@ -224,8 +224,8 @@ function softwareDraw(vp){const w=canvas.width,h=canvas.height;g2.fillStyle='#c0
 }
 function render(){resize();if(dirty||!worldVerts.length)buildWorld();actor();
  const aspect=canvas.width/canvas.height,mobile=aspect<1.5,roadY=heightAt(playerX),targetY=(roadY+heightAt(playerX+9))*.5;
- const eye=[playerX-(mobile?5.6:6.9),roadY+5.2,mobile?10.4:11.8],target=[playerX+(mobile?5.0:8.0),targetY+1.1,0];
- const vp=multiply(perspective((mobile?60:51)*Math.PI/180,aspect,.13,160),lookAt(eye,target));
+ const eye=[playerX-(mobile?4.1:4.8),roadY+3.9,mobile?8.7:8.5],target=[playerX+(mobile?3.8:6.4),targetY+1.0,0];
+ const vp=multiply(perspective((mobile?63:51)*Math.PI/180,aspect,.13,160),lookAt(eye,target));
  if(gl){gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniformMatrix4fv(uVP,false,vp);gl.uniform3fv(uEye,eye);gpuDraw(worldBuffer,worldVerts.length);gl.bindBuffer(gl.ARRAY_BUFFER,actorBuffer);gl.bufferData(gl.ARRAY_BUFFER,actorVerts,gl.DYNAMIC_DRAW);gpuDraw(actorBuffer,actorVerts.length)}
  else if(g2)softwareDraw(vp);
 }
