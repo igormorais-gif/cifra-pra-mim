@@ -322,8 +322,56 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #pistaSonora{margin:0}#pistaSonora .pista-tools{display:flex;justify-content:flex-end;margin:-6px 0 6px}#pistaSonora .pista-tools a{font-size:12px;font-weight:650;color:#57635c;text-decoration:none;padding:7px 0;text-align:right}
 #pistaFrame{display:block;width:100%;height:clamp(535px,85svh,760px);min-height:535px;border:0;border-radius:12px;background:#f7f4ed}
 @media(max-width:600px){#pistaFrame{height:clamp(535px,83svh,680px)}#pistaSonora .pista-tools{margin:0 0 4px}}
+
+/* Perspectivas modais — exercício contínuo de centros relativos. */
+#perspectivas{max-width:570px;margin:16px auto 0;--pm-color:#303E92;--pm-ink:#fff}
+#perspectivas .pm-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+#perspectivas h2{font-size:clamp(20px,5vw,28px);letter-spacing:-.045em}
+#perspectivas .pm-score{display:grid;text-align:center;background:#e8eaf7;border:1px solid #d9ddf2;border-radius:12px;color:#303e92;min-width:65px;padding:6px 11px}
+#perspectivas .pm-score strong{font-size:24px;line-height:1.15}#perspectivas .pm-score small{font-weight:650;font-size:11px}
+#perspectivas .pm-tools{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:13px}
+#perspectivas .pm-tools label{display:flex;gap:8px;align-items:center;font-size:13px;font-weight:650}
+#perspectivas .pm-tools select{min-height:38px;padding:6px 12px;font-weight:700}
+#perspectivas .pm-start{min-width:106px;background:#252b3b;color:#fff;border-color:#252b3b;border-radius:99px;font-weight:750}
+#perspectivas .pm-start[aria-pressed=true]{background:#fff;color:#252b3b}
+#perspectivas .pm-field{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
+#perspectivas .pm-field-item{min-width:0;text-align:center;border:2px solid transparent;border-radius:9px;background:var(--f);color:var(--i);padding:7px 1px;font-size:12px;font-weight:750;opacity:.57}
+#perspectivas .pm-field-item.current{opacity:1;outline:2px solid var(--f);outline-offset:1px;border-color:#fff}
+#perspectivas .pm-field-item.target{opacity:1;border:2px dashed var(--i)}
+#perspectivas .pm-board{border:1px solid #d8d7d2;border-radius:19px;background:#fffdf9;padding:10px;box-shadow:0 5px 0 #00000014}
+#perspectivas .pm-current{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--pm-color);color:var(--pm-ink);border-radius:14px;padding:12px 16px;min-height:102px;transition:background-color .28s,color .28s}
+#perspectivas .pm-current-left,#perspectivas .pm-current-right{display:flex;flex-direction:column;align-items:flex-start;gap:1px}
+#perspectivas .pm-current-left small{font-size:13px;font-weight:700}
+#perspectivas .pm-current-left strong{font-size:clamp(27px,7vw,38px);line-height:1.07;letter-spacing:-.04em}
+#perspectivas .pm-current-left span{font-size:14px;font-weight:650}
+#perspectivas .pm-current-right{align-items:flex-end;text-align:right}
+#perspectivas .pm-current-right small{font-size:11px;opacity:.94;font-weight:650;min-height:15px}
+#perspectivas .pm-current-right strong{font-size:clamp(30px,8vw,42px);line-height:1;font-weight:780}
+#perspectivas .pm-current-right span{font-size:11px;font-weight:650}
+#perspectivas .pm-notes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:3px;margin-top:10px}
+#perspectivas .pm-note{min-width:0;border:1px solid #deded8;border-radius:7px;background:#f4f3ee;text-align:center;display:grid;place-content:center;min-height:49px;gap:2px;color:#272b37;position:relative;transition:background .10s,color .1s}
+#perspectivas .pm-note strong{font-size:clamp(15px,4.2vw,20px);line-height:1.05}#perspectivas .pm-note small{font-size:10px;color:inherit}
+#perspectivas .pm-note.characteristic{border:2px solid var(--pm-color)}
+#perspectivas .pm-note.characteristic:after{content:"";position:absolute;right:3px;top:3px;width:5px;height:5px;border-radius:50%;background:var(--pm-color)}
+#perspectivas .pm-note.playing{background:var(--pm-color);color:var(--pm-ink);border-color:var(--pm-color)}
+#perspectivas .pm-note.playing:after{background:var(--pm-ink)}
+#perspectivas .pm-notes-caption{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#696960;margin:4px 1px 11px}
+#perspectivas .pm-target{display:flex;align-items:center;justify-content:center;gap:9px;border-radius:12px;padding:12px 6px;background:var(--target,#e8eaf7);color:var(--target-ink,#303e92);min-height:56px}
+#perspectivas .pm-target>span:first-child{font-size:11px;font-weight:650}#perspectivas .pm-target strong{font-size:24px;line-height:1;font-weight:800}#perspectivas .pm-target>span:last-child{font-weight:700;font-size:16px}
+#perspectivas .pm-answer-head{display:flex;justify-content:space-between;align-items:center;margin:10px 0 7px;font-size:13px}
+#perspectivas .pm-directions{display:flex;border-radius:99px;gap:3px;background:#f0efeb;padding:3px}
+#perspectivas .pm-directions button{border:0;background:transparent;border-radius:99px;font-size:12px;font-weight:700;min-height:30px;padding:5px 10px}
+#perspectivas .pm-directions button[aria-pressed=true]{color:#fff;background:#272c40}
+#perspectivas .pm-answers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
+#perspectivas .pm-answers button{min-height:43px;font-weight:750;font-size:16px;color:#262d45;padding:5px 0;border-radius:9px;background:#fff;border:1px solid #c8cbd4;box-shadow:0 2px 0 #d1d1da}
+#perspectivas .pm-answers button.wrong{background:#fae3df;border-color:#bd4949;color:#9c2626}
+#perspectivas .pm-answers button.correct{background:#dceee2;border-color:#4e976b;color:#225b38}
+#perspectivas .pm-feedback{min-height:19px;margin:9px 0 1px;text-align:center;font-size:12px;color:#605f5a;font-weight:600}
+#perspectivas .pm-feedback.good{color:#286e48}#perspectivas .pm-feedback.wrong{color:#a52929}
+@media(max-width:760px){main nav #tabPerspectivas{grid-column:1/-1}#perspectivas{margin-top:10px}#perspectivas .pm-board{padding:8px}#perspectivas .pm-current{padding:10px 13px}#perspectivas .pm-target{padding:10px 5px}#perspectivas .pm-answer-head{margin:8px 0 6px}}
+
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
-<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button></nav>
+<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
 <div class="mapControls"><label>Referência<select id="root"></select></label><label>Intervalo<select id="mapChoice"></select></label><button id="mapDir" aria-label="Alternar direção do intervalo">↑ Acima</button></div>
 <div class="selectionRow"><div id="mapNote" role="status"></div><button id="solo" aria-pressed="false" disabled>Isolar nota</button></div>
@@ -522,7 +570,20 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <button id="ciNew" class="ci-next">↻ Novo sorteio</button>
 </section>
 <section id="pistaSonora" hidden aria-label="Pista Intervalar (Game)"><div class="pista-tools"><a href="../salto-intervalar/?v=pista-intervalar" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div><iframe id="pistaFrame" title="Pista Intervalar (Game)" data-src="../salto-intervalar/?embed=1&amp;v=pista-intervalar" allow="autoplay" referrerpolicy="same-origin"></iframe></section>
-<footer><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+<section id="perspectivas" hidden aria-label="Perspectivas Intervalares dos Modos">
+ <div class="pm-heading"><h2>Perspectivas Modais</h2><div class="pm-score"><strong id="pmHits">0</strong><small>acertos</small></div></div>
+ <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Iniciar</button></div>
+ <div class="pm-field" id="pmField" aria-label="Graus do campo harmônico"></div>
+ <div class="pm-board">
+  <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><strong id="pmTone">Dó</strong><span id="pmMelodyDirection">↑ Ascendente</span></div></div>
+  <div id="pmNotes" class="pm-notes" aria-label="Dó móvel e notas reais"></div><div class="pm-notes-caption"><span>Dó móvel · notas reais</span><span>• Nota característica</span></div>
+  <div id="pmTarget" class="pm-target"><span>Evocar</span><strong id="pmTargetDegree">—</strong><span id="pmTargetMode">—</span></div>
+  <div class="pm-answer-head"><strong>Qual intervalo?</strong><div class="pm-directions" role="group" aria-label="Direção do intervalo"><button id="pmUp" aria-pressed="true">↑ Acima</button><button id="pmDown" aria-pressed="false">↓ Abaixo</button></div></div>
+  <div id="pmAnswers" class="pm-answers" role="group" aria-label="Escolha o intervalo"></div>
+  <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite">Inicie e encontre o próximo grau sem interromper a melodia.</p>
+ </div>
+</section>
+<footer><span id="pmCredit" hidden>Perspectivas Intervalares dos Modos · Igor Morais</span><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
@@ -542,8 +603,8 @@ function intervalOption(s){
  return s+' · '+full(s);
 }
 function full(label){let [words,notation]=intervalWords(label);return words+' ('+notation+')'}
-let audio, voices=[], run=0, ciStopAudio=()=>{};
-function stop(){run++;ciStopAudio();for(const o of voices){try{o.stop()}catch(e){}}voices=[];document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
+let audio, voices=[], run=0, ciStopAudio=()=>{}, pmStopAudio=()=>{};
+function stop(){run++;ciStopAudio();pmStopAudio();for(const o of voices){try{o.stop()}catch(e){}}voices=[];document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
 function play(items){
  const step=.48;
  return guitar(items.map((note,i)=>({...note,length:i===items.length-1 ? .74 : step})),step);
@@ -562,7 +623,7 @@ function showPista(active){
  sendPistaState();
 }
 $('pistaFrame').addEventListener('load',sendPistaState);
-function tab(n){stop();if(n!==4&&$('ciJourney').dataset.phase==='depart')$('ciJourney').dataset.phase='ready';showPista(n===5);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
+function tab(n){stop();if(n!==4&&$('ciJourney').dataset.phase==='depart')$('ciJourney').dataset.phase='ready';showPista(n===5);$('perspectivas').hidden=n!==6;$('pmCredit').hidden=n!==6;$('tabPerspectivas').classList.toggle('active',n===6);if(n===6&&location.hash!=='#perspectivas-modais')history.replaceState(null,'','#perspectivas-modais');else if(n!==6&&location.hash==='#perspectivas-modais')history.replaceState(null,'',location.pathname+location.search);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5||n===6;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
 $('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);$('tabPista').onclick=()=>tab(5);
 const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>12*(Math.floor(n.d/7)+1)+natural[mod(n.d,7)]+n.a;
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
@@ -1485,8 +1546,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:options.quickRelease?.072:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
    let released=false;
    osc.onended=()=>{for(const n of [...oscs,...layerNodes,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
-   return {gate:voiceGate.gain,release(){
-     if(released)return;released=true;const now=ctx.currentTime;
+   return {gate:voiceGate.gain,release(when){
+     if(released)return;released=true;const now=Math.max(ctx.currentTime,when??ctx.currentTime);
      if(sample){try{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
      else{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.09);oscs.forEach(o=>{try{o.stop(now+.48)}catch(e){}})}}catch(e){}
@@ -1509,8 +1570,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    env.gain.setTargetAtTime(.077,at+.16,.35);
    let released=false;
    oscs[0].onended=()=>{for(const n of [...oscs,...levels,tone,env])try{n.disconnect()}catch(e){}};
-   return {release(){
-     if(released)return;released=true;const now=ctx.currentTime;
+   return {release(when){
+     if(released)return;released=true;const now=Math.max(ctx.currentTime,when??ctx.currentTime);
      try{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.075)}catch(e){}
      oscs.forEach(o=>{try{o.stop(now+.40)}catch(e){}});
    }};
@@ -1698,9 +1759,240 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  $('ciNew').onclick=next;$('ciListen').onclick=()=>toggleChord('source');$('ciTonicListen').onclick=()=>toggleChord('tonic');$('ciModeListen').onclick=()=>playMode('source');$('ciTonicMode').onclick=()=>playMode('tonic');$('ciResolve').onclick=()=>playChord(true);
  $('tabCadeI').onclick=()=>{tab(4);if(!current)next()};
+
+ /* Perspectivas Intervalares dos Modos · a tonalidade não muda, apenas a referência local. */
+ const pmScale=[0,2,4,5,7,9,11],pmIntervals=['2m','2M','3m','3M','4J','4A','5D','5J','6m','6M','7m','7M'];
+ const pmAllDegrees=[tonicDegree,...degrees.slice(1)],pmStep=.345,pmGateTime=.06;
+ const pmChar=[[3,6],[5],[1],[3],[6],[5],[4]];
+ let pmRow=harmony[0],pmBase=60,pmDegree=0,pmCenter=0,pmHarmonicCenter=0,pmTarget=null,pmBags=[],pmHits=0,pmDirection=1;
+ let pmPlaying=false,pmGeneration=0,pmTimer=0,pmNextAt=0,pmPos=0,pmMotion=1,pmLimit=7,pmFirst=true,pmPending=null,pmFuture=null,pmLast=null;
+ let pmNotes=[],pmHarmony=null,pmUiTimers=[],pmCurrentRendered=-1,pmFieldItems=[],pmTiles=[],pmLastRootAt=-Infinity,pmToneSixth=false;
+ const pmMidi=pos=>pmBase+12*Math.floor(pos/7)+pmScale[mod(pos,7)];
+ const pmName=pos=>noteName(pmRow[mod(pos,7)]);
+ function pmInterval(from,to,dir){
+   const n=mod(dir*(to-from),7)+1,st=mod(dir*(pmScale[to]-pmScale[from]),12),delta=st-pmScale[n-1];
+   return n+(n===4||n===5||n===1?(delta===0?'J':delta===1?'A':'D'):(delta===0?'M':delta===-1?'m':delta===1?'A':'D'));
+ }
+ function pmChooseCenter(d,pos,dir){
+   // Settle the new scale around the currently sounding register rather than jumping an octave.
+   const candidates=Array.from({length:6},(_,i)=>d+7*(i-3)).filter(x=>pmMidi(x)>=48&&pmMidi(x)<=71);
+   const distance=x=>pos<x?x-pos:pos>x+7?pos-x-7:0;
+   return candidates.sort((a,b)=>distance(a)-distance(b)||Math.abs((a+3.5)-pos)-Math.abs((b+3.5)-pos)||(dir>0?b-a:a-b))[0]??d;
+ }
+ function pmNextLimit(direction,pos,center){
+   let limit=direction>0?center+7:center;
+   // When a switch happens exactly at a turning point, finish in the current direction first.
+   if(direction>0&&limit<=pos)limit+=7;
+   if(direction<0&&limit>=pos)limit-=7;
+   // Keep the melodic register comfortable and prevent octave drift on repeated transitions.
+   while(pmMidi(limit)>84&&limit-7>pos)limit-=7;
+   while(pmMidi(limit)<47&&limit+7<pos)limit+=7;
+   if(direction>0&&limit<=pos)limit=pos+1;
+   if(direction<0&&limit>=pos)limit=pos-1;
+   return limit;
+ }
+ function pmNextPosition(){
+   if(pmFirst){pmFirst=false;return pmPos}
+   if(pmPos===pmLimit){pmMotion=-pmMotion;pmLimit=pmNextLimit(pmMotion,pmPos,pmCenter)}
+   pmPos+=pmMotion;return pmPos;
+ }
+ function pmPickTarget(from){
+   if(!pmBags[from]?.length){
+     const bag=Array.from({length:7},(_,i)=>i).filter(i=>i!==from);
+     for(let i=bag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[bag[i],bag[j]]=[bag[j],bag[i]]}
+     pmBags[from]=bag;
+   }
+   return pmBags[from].pop();
+ }
+ function pmFeedback(text,kind=''){const el=$('pmFeedback');el.textContent=text;el.className='pm-feedback'+(kind?' '+kind:'')}
+ function pmEnableAnswers(){
+   const disabled=!pmPlaying||pmPending!==null||pmTarget===null;
+   $('pmAnswers').querySelectorAll('button').forEach(b=>b.disabled=disabled);
+   $('pmUp').disabled=disabled;$('pmDown').disabled=disabled;
+ }
+ function pmShowDirection(dir){
+   pmDirection=dir;$('pmUp').setAttribute('aria-pressed',String(dir===1));$('pmDown').setAttribute('aria-pressed',String(dir===-1));
+   $('pmAnswers').querySelectorAll('button').forEach(b=>b.classList.remove('wrong','correct'));
+ }
+ function pmRenderTarget(){
+   const el=$('pmTarget');
+   if(pmTarget===null){$('pmTargetDegree').textContent='—';$('pmTargetMode').textContent='—';el.style.setProperty('--target','#e8eaf7');el.style.setProperty('--target-ink','#303e92')}
+   else{const d=pmAllDegrees[pmTarget];el.style.setProperty('--target',d.color);el.style.setProperty('--target-ink',d.ink);$('pmTargetDegree').textContent=romans[pmTarget];$('pmTargetMode').textContent=modes[pmTarget]}
+   pmFieldItems.forEach((f,i)=>f.classList.toggle('target',i===pmTarget));
+   pmEnableAnswers();
+ }
+ function pmRenderField(){
+   const field=$('pmField');field.replaceChildren();
+   pmFieldItems=pmAllDegrees.map((d,i)=>{
+     const el=document.createElement('div');el.className='pm-field-item';el.textContent=romans[i];el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
+     el.setAttribute('aria-label',d.label+' · '+pmRow[i]+d.suffix+' · '+modes[i]);field.append(el);return el;
+   });
+ }
+ function pmRenderMode(d){
+   if(pmCurrentRendered===d)return;
+   pmCurrentRendered=d;
+   const data=pmAllDegrees[d],section=$('perspectivas');
+   section.style.setProperty('--pm-color',data.color);section.style.setProperty('--pm-ink',data.ink);
+   $('pmDegree').textContent=data.label;$('pmChord').textContent=pmRow[d]+data.suffix;$('pmMode').textContent=modes[d];
+   pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===d));
+   const notes=$('pmNotes');notes.replaceChildren();
+   pmTiles=Array.from({length:8},(_,i)=>{
+     const tile=document.createElement('div');tile.className='pm-note';
+     const relative=document.createElement('strong');relative.textContent=relativeSolfege[d][i];
+     const real=document.createElement('small');real.textContent=noteName(pmRow[mod(d+i,7)]);
+     if(pmChar[d].includes(i)){tile.classList.add('characteristic');tile.title='Nota característica'}
+     tile.setAttribute('aria-label',relative.textContent+' — '+real.textContent);
+     tile.append(relative,real);notes.append(tile);return tile;
+   });
+ }
+ function pmRenderNote(event){
+   pmRenderMode(event.degree);
+   let index=mod(event.pos-event.degree,7);
+   if(index===0&&event.pos>event.center)index=7;
+   pmTiles.forEach((tile,i)=>tile.classList.toggle('playing',i===index));
+   $('pmTone').textContent=pmName(event.pos);
+   $('pmMelodyDirection').textContent=event.motion>0?'↑ Ascendente':'↓ Descendente';
+   $('pmAccomp').textContent='Acompanhamento: '+pmRow[event.degree]+(event.sixth?'6':pmAllDegrees[event.degree].suffix);
+   if(event.change){
+     pmHits++;$('pmHits').textContent=pmHits;
+     pmTarget=pmPickTarget(event.degree);pmPending=null;
+     pmShowDirection(pmDirection);pmFeedback('✓ '+event.change.fromName+' → '+romans[event.degree]+' · '+(event.change.dir>0?'↑ ':'↓ ')+event.change.interval,'good');
+     pmRenderTarget();
+   }
+ }
+ function pmReleaseHarmony(at){
+   if(!pmHarmony)return;
+   for(const v of pmHarmony.voices){try{v.release(at)}catch(e){}}
+   pmHarmony=null;
+ }
+ function pmGate(voice,value,at){
+   if(!voice)return;
+   const p=voice.gate,now=audio.currentTime,start=Math.max(now,at);
+   // Preserve previously scheduled ramps up to the new transition time.
+   try{if(p.cancelAndHoldAtTime)p.cancelAndHoldAtTime(start);else{const v=p.value;p.cancelScheduledValues(start);p.setValueAtTime(v,start)}p.linearRampToValueAtTime(value,start+pmGateTime)}catch(e){}
+ }
+ function pmSetSixth(h,value,at){
+   if(!h?.seventh||h.sixthState===value)return;
+   pmGate(h.sixth,value?1:0,at);pmGate(h.seventh,value?0:1,at);h.sixthState=value;
+ }
+ function pmSetChord(d,center,at,rootAtOnset){
+   pmReleaseHarmony(Math.max(audio.currentTime,at-.025));
+   const base=pmMidi(center),tones=d?degrees[d].tones:[0,4,7,11],adapt=majorModal(d),initialSixth=adapt&&rootAtOnset;
+   const h={degree:d,voices:[bassVoice(base-24,at)],sixth:null,seventh:null,sixthState:initialSixth};
+   const voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10];
+   voicing.forEach((midi,i)=>{
+     const voice=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:adapt&&i===2&&initialSixth?0:1});
+     h.voices.push(voice);
+     if(adapt&&i===2){
+       h.seventh=voice;h.sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:initialSixth?1:0});h.voices.push(h.sixth);
+     }
+   });
+   pmHarmony=h;pmLastRootAt=rootAtOnset?at:-Infinity;return h;
+ }
+ function pmApplyChange(event,change){
+   // The next physical note stays the same. Only reference, harmony and future range change.
+   // The harmonic bass follows the selected interval direction, with octave folding only
+   // when it would otherwise leave the useful bass register.
+   pmHarmonicCenter+=change.dir*mod(change.dir*(change.to-change.from),7);
+   while(pmMidi(pmHarmonicCenter)>72)pmHarmonicCenter-=7;
+   while(pmMidi(pmHarmonicCenter)<48)pmHarmonicCenter+=7;
+   pmDegree=change.to;pmCenter=pmChooseCenter(pmDegree,event.pos,change.dir);
+   event.degree=pmDegree;event.center=pmCenter;event.change=change;pmPending=null;
+   const root=mod(event.pos-pmDegree,7)===0,previousRoot=pmLast&&mod(pmLast.pos-pmDegree,7)===0&&event.at-pmLast.at<.6;
+   pmSetChord(pmDegree,pmHarmonicCenter,event.at,root||previousRoot);
+   if(!root&&previousRoot&&majorModal(pmDegree)){
+     pmLastRootAt=pmLast.at;pmSetSixth(pmHarmony,false,Math.max(event.at+.12,pmLastRootAt+.51));
+   }
+   event.sixth=majorModal(pmDegree)&&(root||previousRoot);pmToneSixth=event.sixth;
+ }
+ function pmUpdateHarmony(event){
+   const root=mod(event.pos-event.degree,7)===0;
+   if(!pmHarmony){pmSetChord(event.degree,pmHarmonicCenter,event.at,root)}
+   if(!majorModal(event.degree)){event.sixth=false;return}
+   if(root){pmLastRootAt=event.at;pmSetSixth(pmHarmony,true,event.at-.10)}
+   else if(pmHarmony.sixthState){pmSetSixth(pmHarmony,false,Math.max(event.at+.09,pmLastRootAt+.48))}
+   event.sixth=root||event.at<pmLastRootAt+.48;pmToneSixth=event.sixth;
+ }
+ function pmSchedule(at){
+   const position=pmNextPosition();
+   const event={pos:position,motion:pmMotion,degree:pmDegree,center:pmCenter,at,change:null,sixth:false};
+   if(pmPending)pmApplyChange(event,pmPending);else pmUpdateHarmony(event);
+   const isRoot=mod(position-event.degree,7)===0;
+   const velocity=.095+.014*Math.sin(Math.PI*mod(position,7)/7),length=.38;
+   const voice=keyVoice(pmMidi(position),at,length,velocity,'melody',0,{quickRelease:isRoot&&majorModal(event.degree)});
+   pmNotes.push({voice,end:at+length+1.2});pmFuture=event;
+   const token=pmGeneration,tid=setTimeout(()=>{
+     if(token!==pmGeneration||!pmPlaying)return;
+     pmLast=event;if(pmFuture===event)pmFuture=null;
+     pmRenderNote(event);
+   },Math.max(0,1000*(at-audio.currentTime)));
+   pmUiTimers.push({id:tid,at});
+ }
+ function pmTick(){
+   if(!pmPlaying||!audio)return;
+   const now=audio.currentTime;
+   pmNotes=pmNotes.filter(n=>n.end>now);
+   pmUiTimers=pmUiTimers.filter(t=>t.at>now-.2);
+   // On return from a sleeping tab, continue the phrase without firing a burst of old notes.
+   if(pmNextAt<now-.15)pmNextAt=now+.035;
+   if(pmNextAt<now+.115){const at=Math.max(pmNextAt,now+.009);pmSchedule(at);pmNextAt=at+pmStep}
+ }
+ function pmAnswer(label,button){
+   if(!pmPlaying||pmTarget===null||pmPending)return;
+   const expected=pmInterval(pmDegree,pmTarget,pmDirection);
+   if(label!==expected){button.classList.add('wrong');pmFeedback('Tente outra relação intervalar.','wrong');return}
+   const change={from:pmDegree,to:pmTarget,dir:pmDirection,interval:expected,fromName:romans[pmDegree]};
+   pmPending=change;button.classList.add('correct');pmEnableAnswers();pmFeedback('✓ Conectando ao '+romans[pmTarget]+'…','good');
+   // If the next pitch was already scheduled in the lookahead, change its harmony in place.
+   // No retrigger or jump in the melodic line.
+   if(pmFuture&&pmFuture.at>audio.currentTime+.008&&!pmFuture.change)pmApplyChange(pmFuture,change);
+ }
+ function pmReset(){
+   pmDegree=0;pmCenter=0;pmHarmonicCenter=0;pmPos=0;pmMotion=1;pmLimit=7;pmFirst=true;pmPending=null;pmFuture=null;pmLast=null;
+   pmCurrentRendered=-1;pmLastRootAt=-Infinity;pmToneSixth=false;
+   pmRenderField();pmRenderMode(0);pmTarget=null;pmRenderTarget();
+   $('pmTone').textContent=noteName(pmRow[0]);$('pmMelodyDirection').textContent='↑ Ascendente';$('pmAccomp').textContent='';
+   pmTiles.forEach(t=>t.classList.remove('playing'));
+   pmShowDirection(1);pmFeedback('Inicie e encontre o próximo grau sem interromper a melodia.');
+ }
+ function pmStop(){
+   pmGeneration++;pmPlaying=false;clearInterval(pmTimer);pmTimer=0;
+   pmUiTimers.forEach(t=>clearTimeout(t.id));pmUiTimers=[];
+   pmNotes.forEach(n=>{try{n.voice.release()}catch(e){}});pmNotes=[];
+   pmReleaseHarmony(audio?.currentTime);pmPending=null;pmFuture=null;
+   $('pmStart').textContent='▶ Iniciar';$('pmStart').setAttribute('aria-pressed','false');pmEnableAnswers();
+   pmTiles.forEach(t=>t.classList.remove('playing'));
+ }
+ pmStopAudio=pmStop;
+ async function pmStart(){
+   if(pmPlaying){pmStop();pmFeedback('Pausado. Inicie para voltar ao Jônio.');return}
+   stop();pmReset();pmPlaying=true;const token=++pmGeneration;
+   $('pmStart').textContent='■ Parar';$('pmStart').setAttribute('aria-pressed','true');pmFeedback('Preparando a escuta…');
+   try{
+     if(!await keysContext()){pmStop();return}
+     // Decode the same piano layer used by Cadê o I before the uninterrupted loop begins.
+     await prepareModalSamples([48,53,58,63,68,73,78,83]);
+     if(!pmPlaying||token!==pmGeneration||$('perspectivas').hidden)return;
+     pmTarget=pmPickTarget(0);pmRenderTarget();pmFeedback('Encontre o salto até o próximo grau.');
+     pmNextAt=audio.currentTime+.075;pmTick();pmTimer=setInterval(pmTick,24);
+   }catch(e){if(token===pmGeneration){pmStop();pmFeedback('Não foi possível iniciar o som. Tente novamente.')}}
+ }
+ for(const row of harmony){
+   const opt=document.createElement('option');opt.value=row[0];opt.textContent=noteName(row[0])+' maior';$('pmKey').append(opt);
+ }
+ $('pmKey').value='C';$('pmKey').onchange=()=>{
+   pmStop();pmRow=harmony.find(row=>row[0]===$('pmKey').value)||harmony[0];pmBase=modalRoot(pmRow[0]);pmHits=0;pmBags=[];$('pmHits').textContent='0';pmReset();
+ };
+ for(const label of pmIntervals){
+   const b=document.createElement('button');b.textContent=label;b.onclick=()=>pmAnswer(label,b);$('pmAnswers').append(b);
+ }
+ $('pmUp').onclick=()=>pmShowDirection(1);$('pmDown').onclick=()=>pmShowDirection(-1);$('pmStart').onclick=pmStart;$('tabPerspectivas').onclick=()=>tab(6);
+ pmReset();
+
  if(location.hash==='#cade-o-i')$('tabCadeI').click();
 })();
 if(location.hash==='#pista-sonora')tab(5);
+if(location.hash==='#perspectivas-modais')tab(6);
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
  obtaining a copy of this software and associated documentation
