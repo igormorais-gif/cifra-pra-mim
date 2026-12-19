@@ -402,6 +402,35 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 @media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:17px 28px;border-radius:6px}#cadeI .ci-mode-tile .modal-note-name,#perspectivas .pm-note .modal-note-name{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-mode-tile,#perspectivas .pm-note{transition:none;transform:none}}
 
+/* Órbita tonal: cartões de grau e trajetória sincronizada com o áudio. */
+#perspectivas .pm-wheel{position:relative;width:100%;max-width:410px;aspect-ratio:360/320;margin:0 auto 9px;isolation:isolate;border-radius:18px;background:radial-gradient(circle at 50% 50%,#f1eee5 0%,#faf8f0 45%,#fffdf9 74%);overflow:visible}
+#perspectivas .pm-wheel-svg,#perspectivas .pm-wheel-overlay,#perspectivas .pm-wheel-nodes{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#perspectivas .pm-wheel-svg{z-index:0;pointer-events:none}
+#perspectivas .pm-wheel-nodes{z-index:1}
+#perspectivas .pm-wheel-overlay{z-index:2;pointer-events:none}
+#perspectivas .pm-wheel-node{position:absolute;left:var(--x);top:var(--y);width:22.5%;aspect-ratio:1;min-height:0;min-width:0;max-width:100px;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:5px 2px;border-radius:50%;background:var(--f);color:var(--i);border:2px solid #fffdf9;box-shadow:0 3px 0 color-mix(in srgb,var(--f) 72%,#242438),0 4px 8px #22222213;text-align:center;font-family:inherit;line-height:1.04;transition:box-shadow .2s,filter .2s,opacity .2s;white-space:nowrap}
+#perspectivas .pm-wheel-node:disabled{opacity:.82;cursor:default}
+#perspectivas .pm-wheel-node.current{opacity:1;outline:2px solid var(--f);outline-offset:3px;box-shadow:0 4px 0 color-mix(in srgb,var(--f) 65%,#242438),0 0 15px color-mix(in srgb,var(--f) 40%,transparent)}
+#perspectivas .pm-wheel-node.target{opacity:1;outline:2px dashed var(--f);outline-offset:3px;animation:pmOrbitTarget 1.35s ease-in-out infinite}
+#perspectivas .pm-wheel-node.arriving{opacity:1;outline:3px solid var(--f);outline-offset:4px}
+#perspectivas .pm-wheel-node .pm-wheel-grade{font-size:clamp(9px,2.8vw,13px);font-weight:800;letter-spacing:-.02em}
+#perspectivas .pm-wheel-node .pm-wheel-chord{font-size:clamp(11px,3.5vw,17px);font-weight:850;letter-spacing:-.055em}
+#perspectivas .pm-wheel-node .pm-wheel-mode{font-size:clamp(9px,2.6vw,12px);font-weight:700;letter-spacing:-.03em}
+#perspectivas .pm-wheel-node[data-relative="true"] .pm-wheel-grade{font-size:clamp(12px,3.8vw,19px)}
+#perspectivas .pm-wheel-node[data-relative="true"] .pm-wheel-mode{font-size:clamp(10px,3vw,13px)}
+#perspectivas .pm-current{min-height:50px;padding:7px 11px;border-radius:11px}
+#perspectivas .pm-current-left{gap:1px}
+#perspectivas .pm-current-left strong{font-size:clamp(20px,5.3vw,27px)}
+#perspectivas .pm-current-left small,#perspectivas .pm-current-left span{font-size:11px}
+#perspectivas .pm-current-right small{min-height:0}
+#perspectivas .pm-target{min-height:37px;padding:6px;gap:7px}
+#perspectivas .pm-target strong{font-size:20px}
+#perspectivas .pm-target>span:last-child{font-size:14px}
+#perspectivas .pm-feedback{min-height:0}
+#perspectivas .pm-feedback:empty{display:none}
+@keyframes pmOrbitTarget{0%,100%{outline-offset:2px}50%{outline-offset:5px}}
+@media(prefers-reduced-motion:reduce){#perspectivas .pm-wheel-node.target{animation:none}}
+
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -605,9 +634,18 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <section id="perspectivas" hidden aria-label="Perspectivas Intervalares dos Modos">
  <div class="pm-heading"><h2>Perspectivas Modais</h2><div class="pm-score"><strong id="pmHits">0</strong><small>acertos</small></div></div>
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
- <div class="pm-field" id="pmField" aria-label="Graus do campo harmônico"></div>
  <div class="pm-board">
-  <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection"></span></div></div>
+  <div class="pm-wheel" id="pmWheel" aria-label="Mapa circular do campo harmônico">
+   <svg class="pm-wheel-svg" viewBox="0 0 360 320" aria-hidden="true">
+    <defs><linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="180" y1="160" x2="257" y2="57"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient></defs>
+    <circle cx="180" cy="160" r="128" fill="none" stroke="#e1ddd1" stroke-width="1" stroke-dasharray="3 5"/>
+    <g stroke="#c9c5bb" stroke-width="1.6" stroke-linecap="round"><path d="M180 160L257 57 M180 160L309 160 M180 160L257 263 M180 160L103 263 M180 160L51 160 M180 160L103 57"/></g>
+    <line id="pmTravelLine" x1="180" y1="160" x2="180" y2="160" stroke="url(#pmTravelGradient)" stroke-width="5" stroke-linecap="round" opacity="0"/>
+   </svg>
+   <div id="pmField" class="pm-wheel-nodes" role="group" aria-label="Graus do campo harmônico"></div>
+   <svg class="pm-wheel-overlay" viewBox="0 0 360 320" aria-hidden="true"><circle id="pmTravelerHalo" cx="180" cy="160" r="12" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="180" cy="160" r="7" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/><g id="pmRouteBadge" opacity="0"><rect x="-24" y="-12" width="48" height="24" rx="9" fill="#fffdf9" stroke="#d4d1c8"/><text id="pmRouteText" x="0" y="4.5" text-anchor="middle" font-size="12" font-weight="800" fill="#303548"></text></g></svg>
+  </div>
+  <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="true">Dó móvel</button><button id="pmReadReal" aria-pressed="false">Notas reais</button></div></div>
   <div id="pmNotes" class="pm-notes" aria-label="Notas e funções harmônicas"></div><div class="pm-notes-caption"><span>• Nota característica</span></div>
   <div id="pmTarget" class="pm-target" hidden><span>Evocar</span><strong id="pmTargetDegree">—</strong><span id="pmTargetMode">—</span></div>
@@ -1605,8 +1643,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    oscs[0].onended=()=>{for(const n of [...oscs,...levels,tone,env])try{n.disconnect()}catch(e){}};
    return {release(when){
      if(released)return;released=true;const now=Math.max(ctx.currentTime,when??ctx.currentTime);
-     try{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.075)}catch(e){}
-     oscs.forEach(o=>{try{o.stop(now+.40)}catch(e){}});
+     try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now)}else{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.075)}}catch(e){}
+     oscs.forEach(o=>{try{o.stop(now<at?now+.015:now+.40)}catch(e){}});
    }};
  }
  function releaseList(list){list.forEach(v=>{try{v.release()}catch(e){}});list.length=0}
@@ -1832,37 +1870,65 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('ciNew').onclick=next;$('ciListen').onclick=()=>toggleChord('source');$('ciTonicListen').onclick=()=>toggleChord('tonic');$('ciModeListen').onclick=()=>playMode('source');$('ciTonicMode').onclick=()=>playMode('tonic');$('ciResolve').onclick=()=>playChord(true);
  $('tabCadeI').onclick=()=>{tab(4);if(!current)next()};
 
- /* Perspectivas Modais: frases de ida e volta, interrompíveis; novo modo sempre inicia na fundamental. */
+ /* Perspectivas Modais: órbita tonal, intervalo de 4 tempos e evocação da escala. */
  const pmScale=[0,2,4,5,7,9,11],pmIntervals=['2m','2M','3m','3M','4J','4A','5D','5J','6m','6M','7m','7M'];
- const pmAllDegrees=[tonicDegree,...degrees.slice(1)];
+ const pmAllDegrees=[tonicDegree,...degrees.slice(1)],pmBeat=60/90;
+ const pmOrbit=[[180,160],[257,57],[309,160],[257,263],[103,263],[51,160],[103,57]];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmTarget=null,pmBag=[],pmHits=0,pmDirection=1,pmTonicDone=false;
- let pmPlaying=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false;
+ let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
  const pmMidi=pos=>pmBase+12*Math.floor(pos/7)+pmScale[mod(pos,7)];
  function pmInterval(to,dir){
    const n=mod(dir*to,7)+1,st=mod(dir*pmScale[to],12),delta=st-pmScale[n-1];
    return n+(n===4||n===5||n===1?(delta===0?'J':delta===1?'A':'D'):(delta===0?'M':delta===-1?'m':delta===1?'A':'D'));
  }
  function pmPickTarget(){
-   if(!pmBag.length){pmBag=[1,2,3,4,5,6];for(let i=pmBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pmBag[i],pmBag[j]]=[pmBag[j],pmBag[i]]}}
-   return pmBag.pop();
+   // Cada rodada percorre todos os seis graus nas duas direções.
+   if(!pmBag.length){
+     pmBag=Array.from({length:6},(_,i)=>i+1).flatMap(d=>[{d,dir:1},{d,dir:-1}]);
+     for(let i=pmBag.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pmBag[i],pmBag[j]]=[pmBag[j],pmBag[i]]}
+   }
+   const next=pmBag.pop();pmShowDirection(next.dir);return next.d;
  }
  function pmFeedback(msg,kind=''){const el=$('pmFeedback');el.textContent=msg;el.className='pm-feedback'+(kind?' '+kind:'')}
  function pmShowDirection(dir){
    pmDirection=dir;$('pmUp').setAttribute('aria-pressed',String(dir===1));$('pmDown').setAttribute('aria-pressed',String(dir===-1));
    $('pmAnswers').querySelectorAll('button').forEach(b=>b.classList.remove('wrong','correct'));
  }
+ function pmSelectNode(i){
+   if(pmBridge)return;
+   if(i===0){
+     if(pmDegree>0)pmReturnHome();
+     else if(!pmPlaying)pmPlayPhrase(0,0);
+     return;
+   }
+   if(pmDegree!==0)return;
+   pmTarget=i;pmFeedback('');pmShowDirection(pmDirection);
+   if(!pmTonicDone)pmPlayPhrase(0,0);else pmRenderControls();
+ }
  function pmRenderField(){
    const field=$('pmField');field.replaceChildren();
    pmFieldItems=pmAllDegrees.map((d,i)=>{
-     const el=document.createElement('div');el.className='pm-field-item';el.textContent=romans[i];el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
-     el.setAttribute('aria-label',d.label+' · '+pmRow[i]+d.suffix+' · '+modes[i]);field.append(el);return el;
+     const el=document.createElement('button');el.type='button';el.className='pm-wheel-node';el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
+     el.style.setProperty('--x',pmOrbit[i][0]/360*100+'%');el.style.setProperty('--y',pmOrbit[i][1]/320*100+'%');
+     for(const [cl,val] of [['pm-wheel-grade',d.label],['pm-wheel-chord',pmRow[i]+d.suffix],['pm-wheel-mode',modes[i]]]){
+       const span=document.createElement('span');span.className=cl;span.textContent=val;el.append(span);
+     }
+     el.onclick=()=>pmSelectNode(i);field.append(el);return el;
+   });
+   pmPaintWheel();
+ }
+ function pmPaintWheel(){
+   pmFieldItems.forEach((el,i)=>{
+     const d=pmAllDegrees[i],relative=modalReading==='relative';
+     el.dataset.relative=String(relative);el.querySelector('.pm-wheel-chord').hidden=relative;
+     el.setAttribute('aria-label',d.label+' · '+(relative?'Dó '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i]));
    });
  }
  function pmPaintReading(){
    const data=pmAllDegrees[pmDegree];
    $('pmChord').textContent=modalReading==='relative'?'Dó '+modes[pmDegree]:pmRow[pmDegree]+data.suffix;
    $('pmMode').textContent=modes[pmDegree];$('pmMode').hidden=modalReading==='relative';
-   pmTiles.forEach(paintModalTile);
+   pmTiles.forEach(paintModalTile);pmPaintWheel();
    $('pmAccomp').textContent=pmSixth?(modalReading==='real'?pmRow[pmDegree]+'6':'Acorde de 6ª'):'';
  }
  function pmRenderMode(){
@@ -1876,30 +1942,65 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    });pmPaintReading();
  }
  function pmRenderControls(){
-   const question=pmDegree===0&&pmTonicDone&&pmTarget!==null;
+   const question=!pmBridge&&pmDegree===0&&pmTonicDone&&pmTarget!==null;
    $('pmTarget').hidden=!question;$('pmAnswerHead').hidden=!question;$('pmAnswers').hidden=!question;
-   $('pmReturn').hidden=pmDegree===0;
+   $('pmReturn').hidden=pmBridge||pmDegree===0;
    const el=$('pmTarget');
    if(question){const d=pmAllDegrees[pmTarget];el.style.setProperty('--target',d.color);el.style.setProperty('--target-ink',d.ink);$('pmTargetDegree').textContent=romans[pmTarget];$('pmTargetMode').textContent=modes[pmTarget]}
-   pmFieldItems.forEach((f,i)=>f.classList.toggle('target',question&&i===pmTarget));
+   pmFieldItems.forEach((f,i)=>{
+     f.classList.toggle('target',question&&i===pmTarget);
+     f.disabled=pmBridge||(i===0?pmDegree===0&&pmPlaying:pmDegree!==0);
+     f.setAttribute('aria-pressed',String(i===pmDegree));
+   });
    $('pmAnswers').querySelectorAll('button').forEach(b=>b.disabled=!question);
    $('pmUp').disabled=!question;$('pmDown').disabled=!question;
    $('pmStart').textContent=pmPlaying?'■ Parar':pmDegree===0?(pmTonicDone?'↻ Ouvir Jônio':'▶ Ouvir Jônio'):'↻ Ouvir '+modes[pmDegree];
    $('pmStart').setAttribute('aria-pressed',String(pmPlaying));
  }
+ function pmClearTravel(){
+   if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
+   $('pmTravelLine').setAttribute('opacity','0');$('pmTraveler').setAttribute('opacity','0');$('pmTravelerHalo').setAttribute('opacity','0');$('pmRouteBadge').setAttribute('opacity','0');
+   pmFieldItems.forEach(el=>el.classList.remove('arriving'));
+ }
+ function pmTravelFrame(from,to,progress){
+   const [x,y]=pmOrbit[from],[tx,ty]=pmOrbit[to],p=Math.max(0,Math.min(1,progress)),eased=p*p*(3-2*p);
+   const nx=x+(tx-x)*eased,ny=y+(ty-y)*eased;
+   const line=$('pmTravelLine');line.setAttribute('x2',nx);line.setAttribute('y2',ny);
+   for(const id of ['pmTraveler','pmTravelerHalo']){const ball=$(id);ball.setAttribute('cx',nx);ball.setAttribute('cy',ny)}
+   const opacity=Math.min(1,p*12,(1-p)*12);$('pmTraveler').setAttribute('opacity',opacity);$('pmTravelerHalo').setAttribute('opacity',opacity*.7);
+ }
+ function pmAnimateTravel(from,to,at,token,label,dir){
+   pmClearTravel();
+   const [x,y]=pmOrbit[from],[tx,ty]=pmOrbit[to],dx=tx-x,dy=ty-y,l=Math.hypot(dx,dy)||1;
+   const gradient=$('pmTravelGradient');for(const [k,v] of [['x1',x],['y1',y],['x2',tx],['y2',ty]])gradient.setAttribute(k,v);
+   $('pmTrailFrom').setAttribute('stop-color',pmAllDegrees[from].color);$('pmTrailTo').setAttribute('stop-color',pmAllDegrees[to].color);
+   $('pmTraveler').setAttribute('fill',pmAllDegrees[from].color);
+   const line=$('pmTravelLine');line.setAttribute('x1',x);line.setAttribute('y1',y);line.setAttribute('opacity','1');
+   const bx=(x+tx)/2-15*dy/l,by=(y+ty)/2+15*dx/l;
+   $('pmRouteBadge').setAttribute('transform','translate('+bx+' '+by+')');$('pmRouteText').textContent=label+(dir>0?' ↑':' ↓');$('pmRouteBadge').setAttribute('opacity','1');
+   pmFieldItems[to]?.classList.add('arriving');
+   const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+   function frame(){
+     if(token!==pmGeneration||!pmPlaying){pmTravelRAF=0;return}
+     const progress=(audio.currentTime-at)/pmBeat;
+     pmTravelFrame(from,to,reduce?1:progress);
+     if(progress<1&&!reduce)pmTravelRAF=requestAnimationFrame(frame);else pmTravelRAF=0;
+   }
+   frame();
+ }
  function pmStop(){
-   pmGeneration++;pmPlaying=false;
-   clearCues(pmUiTimers);releaseList(pmVoices);pmSixth=false;
+   pmGeneration++;pmPlaying=false;pmBridge=false;
+   clearCues(pmUiTimers);releaseList(pmVoices);pmSixth=false;pmClearTravel();
    pmTiles.forEach(tile=>tile.classList.remove('playing'));
    $('pmMelodyDirection').textContent='';pmPaintReading();pmRenderControls();
  }
  pmStopAudio=pmStop;
  function pmReset(){
-   pmDegree=0;pmCenter=0;pmTarget=null;pmTonicDone=false;pmSixth=false;
-   pmRenderField();pmRenderMode();pmShowDirection(1);pmRenderControls();pmFeedback('');
+   pmDegree=0;pmCenter=0;pmTarget=null;pmTonicDone=false;pmSixth=false;pmBridge=false;
+   pmClearTravel();pmRenderField();pmRenderMode();pmShowDirection(1);pmRenderControls();pmFeedback('');
  }
- function pmPhraseEvents(center,at){
-   const order=[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0],d=pmDegree;
+ function pmPhraseEvents(center,at,d){
+   const order=[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0];
    return order.map((idx,index)=>{
      const last=index===14,peak=index===7,special=modalCharacteristic[d].includes(idx),rise=1-Math.abs(7-index)/7;
      const e={idx,index,midi:pmMidi(center+idx),at,length:last?1.40:peak?.56:special?.47:.39,
@@ -1908,20 +2009,25 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      return e;
    });
  }
- function pmAccompany(base,d,at,events){
+ function pmMergeWindows(events){
+   const out=[];
+   sixthWindows(events).sort((a,b)=>a.start-b.start).forEach(w=>{
+     const previous=out.at(-1);
+     if(previous&&w.start<=previous.end)previous.end=Math.max(previous.end,w.end);else out.push({...w});
+   });return out;
+ }
+ function pmAccompany(base,d,at,events,bassShift=0){
    const data=pmAllDegrees[d],tones=data.tones||[0,4,7,11],adaptive=majorModal(d);
    const voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10];
-   pmVoices.push(bassVoice(base-24,at));
+   const group=[bassVoice(base-24+bassShift,at)];
    let seventh=null,sixth=null;
    voicing.forEach((midi,i)=>{
-     const v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:adaptive&&i===2?0:1});
-     pmVoices.push(v);
-     if(adaptive&&i===2){seventh=v;sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:1});pmVoices.push(sixth)}
+     const v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:adaptive&&i===2?0:1});group.push(v);
+     if(adaptive&&i===2){seventh=v;sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:1});group.push(sixth)}
    });
-   if(!adaptive)return [];
-   const windows=sixthWindows(events);
-   // A voz de sexta protege a fundamental no início, no ápice e no fim.
-   [sixth,seventh].forEach((v,i)=>{
+   pmVoices.push(...group);
+   const windows=adaptive?pmMergeWindows(events):[];
+   if(adaptive)[sixth,seventh].forEach((v,i)=>{
      const gate=v.gate,invert=!!i,level=x=>invert?1-x:x;
      let last=1,cursor=at;
      const move=(time,value)=>{
@@ -1930,35 +2036,61 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      };
      windows.forEach((w,j)=>{move(w.start,1);if(j<windows.length-1)move(w.end,0)});
    });
-   return windows;
+   return {windows,group};
  }
- async function pmPlayPhrase(d=pmDegree,center=pmCenter){
-   // Cancela inclusive notas futuras da frase anterior. Cada chamada agenda uma nova escala.
-   stop();pmDegree=d;pmCenter=center;pmSixth=false;pmPlaying=true;
-   if(d===0){pmTonicDone=true;if(pmTarget===null)pmTarget=pmPickTarget()}
+ function pmHighlight(idx,d,at,windows,label){
+   pmTiles.forEach((t,i)=>t.classList.toggle('playing',i===idx));
+   $('pmMelodyDirection').textContent=label;pmSixth=windows.some(w=>at>=w.start&&at<w.end);pmPaintReading();
+ }
+ async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null){
+   const origin={d:pmDegree,center:pmCenter};
+   stop();pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
+   if(!transition&&d===0){pmTonicDone=true;if(pmTarget===null)pmTarget=pmPickTarget()}
    const token=++pmGeneration;
-   pmRenderMode();pmRenderControls();pmFeedback(d===0?'':'✓ '+romans[d]+' · '+modes[d],d===0?'':'good');
+   pmRenderMode();pmRenderControls();pmFeedback('');
    try{
      if(!await keysContext())throw Error('audio');
      const midi=Array.from({length:8},(_,i)=>pmMidi(center+i));
+     if(transition)midi.push(pmMidi(origin.center));
      await prepareModalSamples(midi);
      if(token!==pmGeneration||!pmPlaying||$('perspectivas').hidden)return;
-     const at=audio.currentTime+.14,events=pmPhraseEvents(center,at);
-     const windows=pmAccompany(pmMidi(center),d,at,events);
+     const at=audio.currentTime+.14,scaleAt=at+(transition?4*pmBeat:0),events=pmPhraseEvents(center,scaleAt,d);
+     const arrival=at+pmBeat;
      const live=()=>token===pmGeneration&&pmPlaying;
+     let harmony;
+     if(transition){
+       const originMidi=pmMidi(origin.center),destMidi=pmMidi(center),bassShift=Math.min(originMidi,destMidi)-24<28?12:0;
+       const sourceEvent={index:0,at,length:pmBeat-.055},arrivalEvent={index:0,at:arrival,length:3*pmBeat-.075};
+       const source=pmAccompany(originMidi,origin.d,at,[sourceEvent],bassShift);
+       harmony=pmAccompany(destMidi,d,arrival,[arrivalEvent,...events],bassShift);
+       // Semínima de partida + mínima pontuada de chegada; retomada da fundamental no próximo compasso.
+       pmVoices.push(keyVoice(originMidi,at,sourceEvent.length,.116,'melody',-.035,{quickRelease:true}));
+       pmVoices.push(keyVoice(destMidi,arrival,arrivalEvent.length,.116,'melody',.035,{quickRelease:true}));
+       cue(pmUiTimers,at,()=>{if(live()){pmAnimateTravel(origin.d,d,at,token,transition.label,transition.dir);pmHighlight(0,origin.d,at,source.windows,'Partida · 1 tempo')}});
+       cue(pmUiTimers,arrival,()=>{
+         if(!live())return;
+         releaseList(source.group);pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
+         pmDegree=d;pmCenter=center;pmFieldItems[d]?.classList.remove('arriving');pmRenderMode();
+         pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
+         pmFeedback(transition.label+(transition.dir>0?' ↑':' ↓')+' · '+modes[d],'good');pmRenderControls();
+       });
+       cue(pmUiTimers,scaleAt,()=>{
+         if(!live())return;pmBridge=false;
+         if(d===0){pmTonicDone=true;if(pmTarget===null)pmTarget=pmPickTarget()}
+         pmRenderControls();
+       });
+     }else harmony=pmAccompany(pmMidi(center),d,at,events);
      events.forEach(e=>{
        pmVoices.push(keyVoice(e.midi,e.at,e.length,e.velocity,'melody',-.075+.15*e.idx/7,{quickRelease:majorModal(d)&&(e.index===0||e.index===7||e.index===14)}));
        cue(pmUiTimers,e.at,()=>{
          if(!live())return;
-         pmTiles.forEach((t,i)=>t.classList.toggle('playing',i===e.idx));
-         $('pmMelodyDirection').textContent=e.index<7?'↑ Ascendente':e.index===7?'Oitava':'↓ Descendente';
-         pmSixth=windows.some(w=>e.at>=w.start&&e.at<w.end);pmPaintReading();
+         pmHighlight(e.idx,d,e.at,harmony.windows,e.index<7?'↑ Ascendente':e.index===7?'Oitava':'↓ Descendente');
        });
      });
      const end=events[14].at+events[14].length+.15;
      cue(pmUiTimers,end,()=>{
        if(!live())return;
-       pmPlaying=false;releaseList(pmVoices);clearCues(pmUiTimers);pmSixth=false;
+       pmPlaying=false;pmBridge=false;releaseList(pmVoices);clearCues(pmUiTimers);pmSixth=false;
        pmTiles.forEach(t=>t.classList.remove('playing'));$('pmMelodyDirection').textContent='';pmPaintReading();
        if(d===0){pmTonicDone=true;if(pmTarget===null)pmTarget=pmPickTarget();pmFeedback('')}
        else pmFeedback('✓ '+romans[d]+' · '+modes[d],'good');
@@ -1967,16 +2099,16 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }catch(e){if(token===pmGeneration){pmStop();pmFeedback('Não foi possível iniciar o som. Tente novamente.','wrong')}}
  }
  function pmAnswer(label,button){
-   if(pmDegree!==0||!pmTonicDone||pmTarget===null)return;
+   if(pmBridge||pmDegree!==0||!pmTonicDone||pmTarget===null)return;
    if(label!==pmInterval(pmTarget,pmDirection)){button.classList.add('wrong');pmFeedback('Tente novamente.','wrong');return}
-   const d=pmTarget,center=pmDirection===1?d:d-7;
-   pmHits++;$('pmHits').textContent=pmHits;
-   pmTarget=null;pmTonicDone=false;
-   pmPlayPhrase(d,center);
+   const d=pmTarget,dir=pmDirection,center=dir===1?d:d-7;
+   pmHits++;$('pmHits').textContent=pmHits;pmTarget=null;pmTonicDone=false;
+   pmPlayPhrase(d,center,{label,dir});
  }
  function pmReturnHome(){
-   if(pmDegree===0)return;
-   pmTarget=null;pmTonicDone=false;pmShowDirection(1);pmPlayPhrase(0,0);
+   if(pmBridge||pmDegree===0)return;
+   const outward=pmCenter>0?1:-1,label=pmInterval(pmDegree,outward);
+   pmTarget=null;pmTonicDone=false;pmPlayPhrase(0,0,{label,dir:-outward});
  }
  for(const row of harmony){
    const opt=document.createElement('option');opt.value=row[0];opt.textContent=noteName(row[0])+' maior';$('pmKey').append(opt);
