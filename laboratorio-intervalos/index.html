@@ -1140,12 +1140,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const modes=['Jônio','Dórico','Frígio','Lídio','Mixolídio','Eólio','Lócrio'];
  const cards=harmony.flatMap(row=>row.slice(1).map((root,i)=>({tonic:row[0],root,degree:degrees[i+1],degreeIndex:i+1,row,key:row[0]+':'+i})));
  const returnPaths={
-   1:'M231 187 Q224 217 198 221 H138 Q99 221 98 192',
-   2:'M54 128 Q72 130 79 153 Q93 172 98 192',
-   3:'M352 184 Q350 218 320 221 H138 Q99 221 98 192',
-   4:'M424 172 Q420 210 390 221 H138 Q99 221 98 192',
-   5:'M143 128 Q125 130 117 153 Q103 172 98 192',
-   6:'M492 132 Q478 179 449 199 Q416 221 382 221 H138 Q99 221 98 192'
+   1:'M231 187 Q224 217 198 221 H138 Q114 221 98 219',
+   2:'M54 128 Q61 148 63 175 Q64 209 98 219',
+   3:'M352 184 Q350 218 320 221 H138 Q114 221 98 219',
+   4:'M424 172 Q420 210 390 221 H138 Q114 221 98 219',
+   5:'M143 128 Q136 148 133 175 Q132 209 98 219',
+   6:'M492 132 Q478 179 449 199 Q416 221 382 221 H138 Q114 221 98 219'
  };
  // The track has a brief departure hold; the moving chord reaches the door at the tonic attack.
  const revealLead=.72,returnSpan=2.34,departHold=.72;
