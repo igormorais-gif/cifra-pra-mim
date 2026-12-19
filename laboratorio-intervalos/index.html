@@ -394,6 +394,11 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-return{width:100%;min-height:45px;border-radius:12px;background:#303E92;color:white;border:0;font-weight:750;margin-top:4px}
 #perspectivas [hidden],#cadeI .ci-mode-panel[hidden]{display:none!important}
 #perspectivas .pm-notes-caption{justify-content:flex-end}
+#perspectivas .pm-note.playing{animation:pmNotePop .26s ease-out;box-shadow:0 4px 0 color-mix(in srgb,var(--read-color) 70%,#171821),0 5px 9px #172f2b20}
+#perspectivas .pm-field-item.current{animation:pmFieldPop .3s ease-out}
+@keyframes pmNotePop{0%{transform:translateY(0) scale(.96)}45%{transform:translateY(-4px) scale(1.04)}100%{transform:translateY(-2px)}}
+@keyframes pmFieldPop{0%{transform:scale(.94)}55%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#perspectivas .pm-note.playing,#perspectivas .pm-field-item.current{animation:none}}
 @media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:17px 28px;border-radius:6px}#cadeI .ci-mode-tile .modal-note-name,#perspectivas .pm-note .modal-note-name{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-mode-tile,#perspectivas .pm-note{transition:none;transform:none}}
 
@@ -1576,7 +1581,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    osc.onended=()=>{for(const n of [...oscs,...layerNodes,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
    return {gate:voiceGate.gain,release(when){
      if(released)return;released=true;const now=Math.max(ctx.currentTime,when??ctx.currentTime);
-     if(sample){try{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}catch(e){}}
+     if(sample){try{if(now<at){sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setValueAtTime(0,now);sample.stop(now+.015)}else{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
      else{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.09);oscs.forEach(o=>{try{o.stop(now+.48)}catch(e){}})}}catch(e){}
    }};
@@ -1827,7 +1832,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('ciNew').onclick=next;$('ciListen').onclick=()=>toggleChord('source');$('ciTonicListen').onclick=()=>toggleChord('tonic');$('ciModeListen').onclick=()=>playMode('source');$('ciTonicMode').onclick=()=>playMode('tonic');$('ciResolve').onclick=()=>playChord(true);
  $('tabCadeI').onclick=()=>{tab(4);if(!current)next()};
 
- /* Perspectivas Modais: frases completas de ida e volta, sem emenda nem loop. */
+ /* Perspectivas Modais: frases de ida e volta, interrompíveis; novo modo sempre inicia na fundamental. */
  const pmScale=[0,2,4,5,7,9,11],pmIntervals=['2m','2M','3m','3M','4J','4A','5D','5J','6m','6M','7m','7M'];
  const pmAllDegrees=[tonicDegree,...degrees.slice(1)];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmTarget=null,pmBag=[],pmHits=0,pmDirection=1,pmTonicDone=false;
@@ -1871,9 +1876,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    });pmPaintReading();
  }
  function pmRenderControls(){
-   const question=!pmPlaying&&pmDegree===0&&pmTonicDone&&pmTarget!==null;
+   const question=pmDegree===0&&pmTonicDone&&pmTarget!==null;
    $('pmTarget').hidden=!question;$('pmAnswerHead').hidden=!question;$('pmAnswers').hidden=!question;
-   $('pmReturn').hidden=pmPlaying||pmDegree===0;
+   $('pmReturn').hidden=pmDegree===0;
    const el=$('pmTarget');
    if(question){const d=pmAllDegrees[pmTarget];el.style.setProperty('--target',d.color);el.style.setProperty('--target-ink',d.ink);$('pmTargetDegree').textContent=romans[pmTarget];$('pmTargetMode').textContent=modes[pmTarget]}
    pmFieldItems.forEach((f,i)=>f.classList.toggle('target',question&&i===pmTarget));
@@ -1928,10 +1933,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return windows;
  }
  async function pmPlayPhrase(d=pmDegree,center=pmCenter){
-   if(pmPlaying)return;
+   // Cancela inclusive notas futuras da frase anterior. Cada chamada agenda uma nova escala.
    stop();pmDegree=d;pmCenter=center;pmSixth=false;pmPlaying=true;
+   if(d===0){pmTonicDone=true;if(pmTarget===null)pmTarget=pmPickTarget()}
    const token=++pmGeneration;
-   pmRenderMode();pmRenderControls();pmFeedback('');
+   pmRenderMode();pmRenderControls();pmFeedback(d===0?'':'✓ '+romans[d]+' · '+modes[d],d===0?'':'good');
    try{
      if(!await keysContext())throw Error('audio');
      const midi=Array.from({length:8},(_,i)=>pmMidi(center+i));
@@ -1961,7 +1967,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }catch(e){if(token===pmGeneration){pmStop();pmFeedback('Não foi possível iniciar o som. Tente novamente.','wrong')}}
  }
  function pmAnswer(label,button){
-   if(pmPlaying||pmDegree!==0||!pmTonicDone||pmTarget===null)return;
+   if(pmDegree!==0||!pmTonicDone||pmTarget===null)return;
    if(label!==pmInterval(pmTarget,pmDirection)){button.classList.add('wrong');pmFeedback('Tente novamente.','wrong');return}
    const d=pmTarget,center=pmDirection===1?d:d-7;
    pmHits++;$('pmHits').textContent=pmHits;
@@ -1969,7 +1975,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmPlayPhrase(d,center);
  }
  function pmReturnHome(){
-   if(pmPlaying||pmDegree===0)return;
+   if(pmDegree===0)return;
    pmTarget=null;pmTonicDone=false;pmShowDirection(1);pmPlayPhrase(0,0);
  }
  for(const row of harmony){
