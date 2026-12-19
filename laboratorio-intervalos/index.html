@@ -370,6 +370,46 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-feedback.good{color:#286e48}#perspectivas .pm-feedback.wrong{color:#a52929}
 @media(max-width:760px){main nav #tabPerspectivas{grid-column:1/-1}#perspectivas{margin-top:10px}#perspectivas .pm-board{padding:8px}#perspectivas .pm-current{padding:10px 13px}#perspectivas .pm-target{padding:10px 5px}#perspectivas .pm-answer-head{margin:8px 0 6px}}
 
+
+/* Três leituras independentes: relativo, real e função vertical. */
+#cadeI .ci-mode-panel{--read-color:var(--modal-color,#303E92);--read-ink:var(--modal-ink,#fff);--relative-color:#17645D;--relative-light:#E0EFEB}
+#perspectivas{--read-color:var(--pm-color,#303E92);--read-ink:var(--pm-ink,#fff);--relative-color:#17645D;--relative-light:#E0EFEB}
+.modal-reading-head{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:7px}
+.pm-reading-head{margin-top:10px;margin-bottom:6px}
+.modal-reading-chip{min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:8px;padding:5px 4px;line-height:1.15;gap:2px}
+.modal-reading-chip small{font-size:10px;font-weight:600;opacity:.9}
+.modal-reading-chip strong{font-size:clamp(12px,3.7vw,16px);font-weight:750;white-space:nowrap;letter-spacing:-.025em}
+.modal-relative-chip{background:var(--relative-color);color:#fff}
+.modal-real-chip{background:var(--read-color);color:var(--read-ink)}
+#cadeI .ci-mode-tile,#perspectivas .pm-note{
+  min-width:0;display:grid;grid-template-rows:30px 22px 21px;place-content:stretch;align-items:stretch;justify-content:stretch;gap:0;padding:0;
+  overflow:hidden;border-radius:8px;border:1px solid #d6d9d1;background:#f6f5f0;color:#24332f;text-align:center;position:relative;
+  transition:transform .12s,box-shadow .12s,border-color .12s;
+}
+#cadeI .ci-mode-tile:first-child,#cadeI .ci-mode-tile:last-child{background:#f6f5f0;border-color:#d6d9d1}
+#perspectivas .pm-notes{margin-top:0}
+#cadeI .ci-mode-tile .modal-syllable,#perspectivas .pm-note .modal-syllable{
+  display:grid;place-items:center;background:var(--relative-light);color:var(--relative-color);
+  font-size:clamp(15px,4.2vw,22px);font-weight:850;line-height:1;letter-spacing:-.045em;white-space:nowrap;padding:2px 0;
+}
+#cadeI .ci-mode-tile .modal-real-note,#perspectivas .pm-note .modal-real-note{
+  display:grid;place-items:center;background:var(--read-color);color:var(--read-ink);font-size:clamp(10px,3.25vw,14px);font-weight:750;line-height:1.1;opacity:1;white-space:nowrap;padding:1px;
+}
+#cadeI .ci-mode-tile .modal-function,#perspectivas .pm-note .modal-function{
+  display:grid;place-items:center;background:#f2f1ec;color:#363a40;font-size:clamp(10px,3.15vw,13px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap;
+}
+#cadeI .ci-mode-tile.ci-characteristic,#perspectivas .pm-note.characteristic{border:1.5px solid var(--relative-color)}
+#cadeI .ci-mode-tile.ci-characteristic:after,#perspectivas .pm-note.characteristic:after{background:var(--relative-color);width:5px;height:5px;top:3px;right:3px}
+#cadeI .ci-mode-tile.playing,#perspectivas .pm-note.playing{
+  filter:none;transform:translateY(-2px);border-color:var(--relative-color);box-shadow:0 0 0 2px var(--relative-color),0 3px 6px #172f2b24;background:#f6f5f0;
+}
+#cadeI .ci-mode-tile.playing .modal-syllable,#perspectivas .pm-note.playing .modal-syllable{background:var(--relative-color);color:white}
+#cadeI .ci-mode-tile.playing .modal-function,#perspectivas .pm-note.playing .modal-function{background:#dbeae5;color:#124a45}
+#cadeI .ci-mode-tile.ci-characteristic.playing:after,#perspectivas .pm-note.characteristic.playing:after{background:white}
+#cadeI .ci-modal-legend{font-size:10px}
+@media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:27px 20px 19px;border-radius:6px}#cadeI .ci-mode-tile .modal-syllable,#perspectivas .pm-note .modal-syllable{font-size:14px}#cadeI .ci-mode-tile .modal-function,#perspectivas .pm-note .modal-function{font-size:10px}}
+@media(prefers-reduced-motion:reduce){#cadeI .ci-mode-tile,#perspectivas .pm-note{transition:none;transform:none}}
+
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -561,9 +601,9 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <div id="ciTonicAudio" class="ci-audio-pair" hidden><button id="ciTonicListen" aria-pressed="false">▶ Ouvir I7M</button><button id="ciTonicMode">♪ Ouvir Jônio</button></div>
     <button id="ciResolve" hidden>↻ Ouvir retorno ao I7M</button>
   </div>
-  <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Notas relativas e reais do modo">
-    <div class="ci-mode-panel-head"><strong id="ciModePanelTitle"></strong><small>Dó móvel · notas reais</small></div>
-    <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">• Nota característica</small></div>
+  <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Dó móvel, notas reais e funções harmônicas do modo">
+    <div class="modal-reading-head"><div class="modal-reading-chip modal-relative-chip"><small>Dó móvel</small><strong id="ciRelativeTitle"></strong></div><div class="modal-reading-chip modal-real-chip"><small>Som real</small><strong id="ciModePanelTitle"></strong></div></div>
+    <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">Função harmônica · • Nota característica</small></div>
   </div>
   <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha o I7M"></div>
   <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
@@ -576,7 +616,8 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-field" id="pmField" aria-label="Graus do campo harmônico"></div>
  <div class="pm-board">
   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><strong id="pmTone">Dó</strong><span id="pmMelodyDirection">↑ Ascendente</span></div></div>
-  <div id="pmNotes" class="pm-notes" aria-label="Dó móvel e notas reais"></div><div class="pm-notes-caption"><span>Dó móvel · notas reais</span><span>• Nota característica</span></div>
+  <div class="modal-reading-head pm-reading-head"><div class="modal-reading-chip modal-relative-chip"><small>Dó móvel</small><strong id="pmRelativeTitle">Dó Jônio</strong></div><div class="modal-reading-chip modal-real-chip"><small>Som real</small><strong id="pmRealTitle">Dó · C7M</strong></div></div>
+  <div id="pmNotes" class="pm-notes" aria-label="Dó móvel, notas reais e funções harmônicas"></div><div class="pm-notes-caption"><span>Função harmônica</span><span>• Nota característica</span></div>
   <div id="pmTarget" class="pm-target"><span>Evocar</span><strong id="pmTargetDegree">—</strong><span id="pmTargetMode">—</span></div>
   <div class="pm-answer-head"><strong>Qual intervalo?</strong><div class="pm-directions" role="group" aria-label="Direção do intervalo"><button id="pmUp" aria-pressed="true">↑ Acima</button><button id="pmDown" aria-pressed="false">↓ Abaixo</button></div></div>
   <div id="pmAnswers" class="pm-answers" role="group" aria-label="Escolha o intervalo"></div>
@@ -1684,18 +1725,35 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    ['Dó','Ra','Me','Fá','Se','Le','Te','Dó']
  ];
  const characteristic=[6,5,1,3,6,5,4];
+ // A função é sempre relativa ao acorde do momento: extensões em 9, 11 e 13.
+ const modalFunctions=[
+   ['1','9','3','11','5','13','7M','1'],
+   ['1','9','♭3','11','5','13','♭7','1'],
+   ['1','♭9','♭3','11','5','♭13','♭7','1'],
+   ['1','9','3','♯11','5','13','7M','1'],
+   ['1','9','3','11','5','13','♭7','1'],
+   ['1','9','♭3','11','5','♭13','♭7','1'],
+   ['1','♭9','♭3','11','♭5','♭13','♭7','1']
+ ];
+ const modalCharacteristic=[[3,6],[5],[1],[3],[6],[5],[4]];
+ function makeModalTile(className,degree,row,i,characteristicClass){
+   const tile=document.createElement('div');tile.className=className;
+   const relative=document.createElement('strong');relative.className='modal-syllable';relative.textContent=relativeSolfege[degree][i];
+   const real=document.createElement('small');real.className='modal-real-note';real.textContent=noteName(row[mod(degree+i,7)]);
+   const fn=document.createElement('span');fn.className='modal-function';fn.textContent=modalFunctions[degree][i];
+   const important=modalCharacteristic[degree].includes(i);
+   if(important){tile.classList.add(characteristicClass);tile.title='Nota característica do modo'}
+   tile.setAttribute('aria-label',relative.textContent+' móvel — '+real.textContent+' real — função '+fn.textContent+(important?' · nota característica':''));
+   tile.append(relative,real,fn);return tile;
+ }
  function showModeNotes(card,kind){
    const data=degreeData(kind,card),d=data.d,grid=$('ciModeTiles'),panel=$('ciModePanel');
    grid.replaceChildren();
-   $('ciModePanelTitle').textContent=noteName(data.root)+' · '+modes[d];
+   $('ciRelativeTitle').textContent='Dó '+modes[d];$('ciModePanelTitle').textContent=noteName(data.root)+' · '+data.root+data.degree.suffix;
    panel.style.setProperty('--modal-color',data.degree.color);panel.style.setProperty('--modal-ink',data.degree.ink);
    const tiles=Array.from({length:8},(_,i)=>{
-     const tile=document.createElement('div');tile.className='ci-mode-tile';
-     const relative=document.createElement('strong');relative.textContent=relativeSolfege[d][i];
-     const real=document.createElement('small');real.textContent=noteName(card.row[(d+i)%7]);
-     if(i===characteristic[d]){tile.classList.add('ci-characteristic');tile.title='Nota característica do modo'}
-     tile.setAttribute('aria-label',relative.textContent+' — '+real.textContent+(i===characteristic[d]?' · nota característica':''));
-     tile.append(relative,real);grid.append(tile);return tile;
+     const tile=makeModalTile('ci-mode-tile',d,card.row,i,'ci-characteristic');
+     grid.append(tile);return tile;
    });
    panel.hidden=false;return tiles;
  }
@@ -1833,16 +1891,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmCurrentRendered=d;
    const data=pmAllDegrees[d],section=$('perspectivas');
    section.style.setProperty('--pm-color',data.color);section.style.setProperty('--pm-ink',data.ink);
-   $('pmDegree').textContent=data.label;$('pmChord').textContent=pmRow[d]+data.suffix;$('pmMode').textContent=modes[d];
+   $('pmDegree').textContent=data.label;$('pmChord').textContent=pmRow[d]+data.suffix;$('pmMode').textContent=modes[d];$('pmRelativeTitle').textContent='Dó '+modes[d];$('pmRealTitle').textContent=noteName(pmRow[d])+' · '+pmRow[d]+data.suffix;
    pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===d));
    const notes=$('pmNotes');notes.replaceChildren();
    pmTiles=Array.from({length:8},(_,i)=>{
-     const tile=document.createElement('div');tile.className='pm-note';
-     const relative=document.createElement('strong');relative.textContent=relativeSolfege[d][i];
-     const real=document.createElement('small');real.textContent=noteName(pmRow[mod(d+i,7)]);
-     if(pmChar[d].includes(i)){tile.classList.add('characteristic');tile.title='Nota característica'}
-     tile.setAttribute('aria-label',relative.textContent+' — '+real.textContent);
-     tile.append(relative,real);notes.append(tile);return tile;
+     const tile=makeModalTile('pm-note',d,pmRow,i,'characteristic');notes.append(tile);return tile;
    });
  }
  function pmRenderNote(event){
