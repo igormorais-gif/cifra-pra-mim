@@ -444,7 +444,7 @@ for(let i=start;i<end;i++){
  const peak=Math.max(50,Math.min(79,Math.min(from,to)-33));
  const active=asking||blank,ink=active?'#b92e37':'#222';
  s+='<g class="interval-vertex" pointer-events="none" fill="'+ink+'" text-anchor="middle">';
- s+='<path d="M'+left+' '+from+' L'+mid+' '+peak+' L'+right+' '+to+'" fill="none" stroke="'+ink+'" stroke-width="'+(active?2.2:1.55)+'" stroke-linejoin="round"/>';
+ if(!blank)s+='<path d="M'+left+' '+from+' L'+mid+' '+peak+' L'+right+' '+to+'" fill="none" stroke="'+ink+'" stroke-width="'+(active?2.2:1.55)+'" stroke-linejoin="round"/>';
  const code=asking?'?':it.label+(it.dir>0?'↑':'↓');
  s+='<text x="'+mid+'" y="'+(peak-5)+'" font-size="18" font-weight="650">'+code+'</text>';
  if(!asking){
@@ -505,10 +505,30 @@ $('hint').onclick=()=>{const a=seq[idx],b=seq[idx+1],it=interval(a,b);if(it.n===
  return
 }if(it.n<5){$('hintText').textContent='A distância direta já é a mais curta pelo numeral.';return}ghost={d:b.d-it.dir*7,a:b.a};render();let v=interval(a,ghost);$('hintText').textContent=name(a)+' → '+name(ghost)+' · '+v.label+(v.dir>0?'↑':'↓')+' — '+full(v.label)};
 function prefill(){let n=made[made.length-1];$('letter').value=mod(n.d,7);$('oct').value=Math.floor(n.d/7);$('acc').value=n.a}
-function practicePair(id,notes,start){
+function growInterval(index,seconds){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const path=$('target').querySelectorAll('.interval-vertex path')[index];
+ if(!path)return;
+ const fullPath=path.getAttribute('d');
+ const [x0,y0,cx,cy,x1,y1]=fullPath.match(/-?\d+(?:\.\d+)?/g).map(Number);
+ const begin=performance.now();
+ function frame(now){
+  if(!path.isConnected)return;
+  const t=Math.max(0,(now-begin)/(seconds*1000));
+  if(t>=1){path.setAttribute('d',fullPath);path.removeAttribute('style');return}
+  const r=.12+.88*t*t*(3-2*t);
+  path.setAttribute('d',`M${cx+(x0-cx)*r} ${cy+(y0-cy)*r} L${cx} ${cy} L${cx+(x1-cx)*r} ${cy+(y1-cy)*r}`);
+  path.style.stroke='rgb('+[185,46,55].map(c=>Math.round(c+(34-c)*t)).join(',')+')';
+  path.style.strokeWidth=2.3-.75*t;
+  requestAnimationFrame(frame);
+ }
+ frame(begin);
+}
+function practicePair(id,notes,start,reveal=false){
  // Um pouco mais de espaço nos saltos largos. A segunda nota repousa mais tempo.
  const span=Math.abs(pitch(notes[start+1])-pitch(notes[start]));
  const step=.52+.007*Math.min(12,span);
+ if(reveal)growInterval(start,step);
 
 const els=[...$(id).querySelectorAll('[data-primary-note]')];
 return guitar(notes.slice(start,start+2).map((n,i)=>({
@@ -518,7 +538,7 @@ return guitar(notes.slice(start,start+2).map((n,i)=>({
 })),step,true);
 }
 $('confirm1').onclick=()=>{let it=interval(seq[idx],seq[idx+1]);if($('interval').value!==it.label||dir!==it.dir){$('feedback').textContent='Tente novamente.';return}const answered=idx;answers.push(it);idx++;ghost=null;$('interval').value='';$('feedback').textContent='Correto.';if(idx===7){stage=2;idx=0;prefill();$('feedback').textContent='Agora, a partir da nova nota.'}render();practicePair('source',seq,answered)};
-$('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('acc').value},t=trans[idx+1];if(!t||n.d!==t.d||n.a!==t.a){$('feedback').textContent='Tente novamente.';return}const answered=idx;made.push(n);idx++;finished=idx===7;$('feedback').textContent=finished?'Sequência concluída!':'Correto.';if(!finished)prefill();render();practicePair('target',made,answered)};
+$('confirm2').onclick=()=>{let n={d:+$('oct').value*7+ +$('letter').value,a:+$('acc').value},t=trans[idx+1];if(!t||n.d!==t.d||n.a!==t.a){$('feedback').textContent='Tente novamente.';return}const answered=idx;made.push(n);idx++;finished=idx===7;$('feedback').textContent=finished?'Sequência concluída!':'Correto.';if(!finished)prefill();render();practicePair('target',made,answered,true)};
 function staffPlay(id,notes){const els=[...$(id).querySelectorAll('[data-primary-note]')].slice(0,notes.length);play(notes.map((n,i)=>({midi:pitch(n),el:els[i]})))}
 $('playSource').onclick=()=>staffPlay('source',seq);$('playTarget').onclick=()=>staffPlay('target',made);$('playPair').onclick=()=>{
  if(stage===1)practicePair('source',seq,idx);
