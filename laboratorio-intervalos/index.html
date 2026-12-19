@@ -157,28 +157,41 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #earSource{color:inherit}
 
 /* Cadê o I? */
-#cadeI{max-width:550px;margin:20px auto 0}
-#cadeI .ci-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
-#cadeI .ci-top h2{font-size:22px;letter-spacing:-.04em}
-#cadeI .ci-card{min-height:198px;display:grid;place-content:center;justify-items:center;gap:8px;padding:26px 12px;border-radius:18px;text-align:center;position:relative}
-#cadeI .ci-chord{font-size:clamp(45px,12vw,68px);line-height:1.02;letter-spacing:-.055em;font-weight:750}
-#cadeI .ci-degree{font-size:22px;line-height:1.2;font-weight:600}
-#cadeI .ci-question{font-size:14px;margin:0;opacity:.93}
-#cadeI .ci-audio{display:flex;gap:8px;margin:12px 0 16px}
-#cadeI .ci-audio button{flex:1;min-width:0}
-#cadeI .ci-answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
-#cadeI .ci-answers button{min-height:49px;font-size:16px;padding:9px 3px;font-weight:600}
-#cadeI .ci-answers button.ci-wrong{background:#fbe8e8;border-color:#b94848;color:#8f2424}
-#cadeI .ci-answers button.ci-right{background:#245b3e;color:white;border-color:#245b3e}
-#cadeI .ci-answers button:disabled:not(.ci-right){opacity:.55}
-#cadeI .ci-feedback{min-height:24px;line-height:1.4;font-size:15px;font-weight:600;margin:12px 0 0}
-#cadeI .ci-feedback.good{color:#245b3e}
-#cadeI .ci-feedback.wrong{color:#952c33}
-#cadeI .ci-hints{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
-#cadeI .ci-hint-text{font-size:15px;padding:12px 14px;border-radius:8px;border:1px solid #dedbd2;background:#fff;margin:8px 0 0}
-#cadeI .ci-hint-text strong{display:block;font-size:17px}
-#cadeI .ci-hint-text p{margin:4px 0 0;color:#555}
-@media(max-width:380px){#cadeI .ci-answers{grid-template-columns:repeat(3,minmax(0,1fr))}#cadeI .ci-top h2{font-size:20px}}
+#cadeI{--ci-home:#303E92;max-width:560px;margin:18px auto 0}
+#cadeI .ci-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+#cadeI .ci-top h2{font-size:clamp(21px,6vw,28px);letter-spacing:-.045em;white-space:nowrap}
+#cadeI .ci-scoreboard{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+#cadeI .ci-score{background:#e8eaf7;border:1px solid #d9ddf2;border-radius:12px;padding:7px 11px;color:#303E92;font-size:11px;line-height:1.15;text-align:center;min-width:62px;font-weight:650}
+#cadeI .ci-score strong{display:block;font-size:19px;line-height:1.1;font-variant-numeric:tabular-nums}
+#cadeI .ci-card{min-height:188px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:16px 16px 15px;border-radius:20px;text-align:center;position:relative;box-shadow:0 5px 0 #00000017,0 8px 15px #00000010;overflow:hidden}
+#cadeI .ci-chord{font-size:clamp(38px,10vw,60px);line-height:1.03;letter-spacing:-.055em;font-weight:800;overflow-wrap:anywhere}
+#cadeI .ci-degree{font-size:19px;line-height:1.1;font-weight:700}
+#cadeI .ci-clue{margin:9px 0 0;padding:11px 12px 0;border-top:1px solid currentColor;line-height:1.25;width:min(100%,350px)}
+#cadeI .ci-clue strong{display:block;font-size:clamp(16px,4.5vw,21px);font-weight:800}
+#cadeI .ci-clue small{display:block;font-size:13px;margin-top:4px;opacity:.9}
+#cadeI .ci-audio{display:flex;justify-content:center;gap:8px;margin:12px 0 14px}
+#cadeI .ci-audio button{border-radius:100px;font-weight:650;padding:8px 15px;min-height:37px;font-size:13px}
+#cadeI .ci-answers{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+#cadeI .ci-answers button{position:relative;flex:0 0 calc((100% - 32px) / 5);min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px solid #303E92;background:var(--ci-home);color:white;border-radius:12px;padding:8px 3px 9px;box-shadow:0 3px 0 #1e285f;transition:transform .15s,box-shadow .15s,opacity .15s;line-height:1}
+#cadeI .ci-answers button:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 5px 0 #1e285f}
+#cadeI .ci-answers button:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #1e285f}
+#cadeI .ci-answers .ci-root{font-size:clamp(19px,5.2vw,25px);font-weight:790;letter-spacing:-.03em}
+#cadeI .ci-answers .ci-grade{font-weight:600;font-size:11px;opacity:.87}
+#cadeI .ci-answers .ci-mark{position:absolute;top:-5px;right:-5px;display:none;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;color:white;font-size:13px;line-height:1;font-weight:800;border:2px solid #faf9f6;z-index:1}
+#cadeI .ci-answers .ci-wrong{outline:2px solid #B74949;outline-offset:1px}
+#cadeI .ci-answers .ci-wrong .ci-mark{display:flex;background:#B74949}
+#cadeI .ci-answers .ci-right{outline:3px solid #303E92;outline-offset:3px;box-shadow:0 3px 0 #1e285f}
+#cadeI .ci-answers .ci-right .ci-mark{display:flex;background:#347D50}
+#cadeI .ci-answers button:disabled:not(.ci-right){opacity:.45;cursor:default;box-shadow:none}
+#cadeI .ci-feedback{display:flex;justify-content:center;align-items:center;text-align:center;min-height:42px;line-height:1.35;font-size:14px;font-weight:650;margin:11px 0 6px;padding:3px 0}
+#cadeI .ci-feedback.good{color:#2A6244}
+#cadeI .ci-feedback.wrong{color:#A02E37}
+#cadeI .ci-next{display:block;width:100%;border-radius:12px;min-height:48px;font-weight:720;background:#222;border-color:#222;color:white}
+#cadeI .ci-next.ci-ready{background:#303E92;border-color:#303E92}
+#cadeI .ci-celebrate{animation:ciCelebrate .42s ease-out}
+@keyframes ciCelebrate{0%{transform:scale(.96)}35%{transform:scale(1.07)}100%{transform:scale(1)}}
+@media(prefers-reduced-motion:reduce){#cadeI .ci-answers button{transition:none}#cadeI .ci-celebrate{animation:none}}
+@media(max-width:360px){#cadeI .ci-answers button{flex-basis:calc((100% - 24px) / 4)}#cadeI .ci-score{padding:6px 8px;min-width:54px}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button></nav>
 <section id="map">
@@ -224,14 +237,25 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 </section>
 
 <section id="cadeI" hidden>
-  <div class="ci-top"><h2>Cadê o I?</h2><button id="ciNew" class="primary">↻ Novo sorteio</button></div>
-  <div id="ciCard" class="ci-card"><div id="ciChord" class="ci-chord"></div><div id="ciDegree" class="ci-degree"></div><p class="ci-question">de qual tonalidade maior?</p></div>
+  <div class="ci-top">
+    <h2>Cadê o I?</h2>
+    <div class="ci-scoreboard" aria-label="Placar">
+      <div class="ci-score"><strong id="ciHits">0</strong>acertos</div>
+      <div class="ci-score"><strong id="ciStreak">0</strong>seguidos</div>
+    </div>
+  </div>
+  <div id="ciCard" class="ci-card">
+    <div id="ciChord" class="ci-chord"></div>
+    <div id="ciDegree" class="ci-degree"></div>
+    <div class="ci-clue" aria-label="Pista intervalar">
+      <strong>↓ <span id="ciDown"></span></strong>
+      <small>ou ↑ <span id="ciUp"></span></small>
+    </div>
+  </div>
   <div class="ci-audio"><button id="ciListen">▶ Ouvir acorde</button><button id="ciResolve" hidden>▶ Ouvir acorde → I7M</button></div>
-  <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha a tonalidade maior"></div>
+  <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha o I7M"></div>
   <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
-  <div class="ci-hints"><button id="ciHint" aria-expanded="false">Pista ↓</button><button id="ciInverse" aria-expanded="false" hidden>Inversão ↑</button></div>
-  <div id="ciHintText" class="ci-hint-text" hidden><strong id="ciDown"></strong><p>Da fundamental do acorde.</p></div>
-  <div id="ciInverseText" class="ci-hint-text" hidden><strong id="ciUp"></strong><p>Da fundamental do acorde.</p></div>
+  <button id="ciNew" class="ci-next">↻ Novo sorteio</button>
 </section>
 <footer><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
@@ -930,29 +954,27 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pc=note=>mod(semis[note[0]]+(note[1]==='#'?1:note[1]==='b'?-1:0),12);
  const noteName=note=>notesPt[note[0]]+(note[1]==='#'?'♯':note[1]==='b'?'♭':'');
  const cards=harmony.flatMap(row=>row.slice(1).map((root,i)=>({tonic:row[0],root,degree:degrees[i+1],key:row[0]+':'+i})));
- let deck=[], current, solved=false;
+ let deck=[], current, solved=false, missed=false, hits=0, streak=0;
+ function updateScore(){ $('ciHits').textContent=hits; $('ciStreak').textContent=streak; }
  function shuffle(){
    deck=cards.slice();
    for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
    if(current&&deck[deck.length-1].key===current.key){[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]]}
  }
- function hideHints(){
-   $('ciHintText').hidden=$('ciInverseText').hidden=$('ciInverse').hidden=true;
-   $('ciHint').setAttribute('aria-expanded','false');$('ciInverse').setAttribute('aria-expanded','false');
-   $('ciHint').textContent='Pista ↓';$('ciInverse').textContent='Inversão ↑';
- }
  function next(){
    stop();
+   if(current&&!solved)streak=0;
    if(!deck.length)shuffle();
-   current=deck.pop();solved=false;
+   current=deck.pop();solved=false;missed=false;updateScore();
    const d=current.degree,card=$('ciCard');
    card.style.background=d.color;card.style.color=d.ink;
    $('ciChord').textContent=current.root+d.suffix;
    $('ciDegree').textContent=d.label;
    $('ciDown').textContent=d.down;$('ciUp').textContent=d.up;
    $('ciFeedback').textContent='';$('ciFeedback').className='ci-feedback';
-   $('ciResolve').hidden=true;hideHints();
-   $('ciAnswers').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.remove('ci-right','ci-wrong');b.removeAttribute('aria-pressed')});
+   $('ciResolve').hidden=true;$('ciListen').hidden=false;
+   $('ciNew').textContent='↻ Novo sorteio';$('ciNew').classList.remove('ci-ready');
+   $('ciAnswers').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.remove('ci-right','ci-wrong','ci-celebrate');b.querySelector('.ci-mark').textContent='';b.removeAttribute('aria-pressed')});
  }
  function playChord(resolution){
    if(!current)return;
@@ -966,30 +988,26 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(solved)return;
    const feedback=$('ciFeedback');
    if(tonic!==current.tonic){
-     button.classList.add('ci-wrong');button.setAttribute('aria-pressed','true');
+     if(!missed){missed=true;streak=0;updateScore()}
+     button.classList.add('ci-wrong');button.querySelector('.ci-mark').textContent='×';button.setAttribute('aria-pressed','true');
      feedback.className='ci-feedback wrong';
      feedback.textContent=pc(tonic)===pc(current.tonic)?'Mesmo som, mas confira a grafia da tonalidade.':'Tente novamente!';
      return;
    }
-   solved=true;button.classList.remove('ci-wrong');button.classList.add('ci-right');button.setAttribute('aria-pressed','true');
+   solved=true;hits++;if(!missed)streak++;updateScore();
+   button.classList.remove('ci-wrong');button.classList.add('ci-right','ci-celebrate');button.querySelector('.ci-mark').textContent='✓';button.setAttribute('aria-pressed','true');
    $('ciAnswers').querySelectorAll('button').forEach(b=>{if(b!==button)b.disabled=true});
-   feedback.className='ci-feedback good';feedback.textContent='✓ '+noteName(current.tonic)+' maior · '+current.root+current.degree.suffix+' → '+current.tonic+'7M';
-   $('ciResolve').hidden=false;playChord(true);
+   feedback.className='ci-feedback good';feedback.textContent='✓ '+current.root+current.degree.suffix+' → '+current.tonic+'7M';
+   $('ciResolve').hidden=false;$('ciListen').hidden=true;$('ciNew').textContent='Próximo card →';$('ciNew').classList.add('ci-ready');playChord(true);
  }
  for(const n of options){
-   const b=document.createElement('button');b.textContent=noteName(n);b.dataset.tonic=n;
-   b.onclick=()=>answer(n,b);$('ciAnswers').append(b);
+   const b=document.createElement('button');b.dataset.tonic=n;
+   b.setAttribute('aria-label',n+' · I7M');
+   const root=document.createElement('span');root.className='ci-root';root.textContent=n;
+   const degree=document.createElement('span');degree.className='ci-grade';degree.textContent='I7M';
+   const mark=document.createElement('span');mark.className='ci-mark';mark.setAttribute('aria-hidden','true');
+   b.append(root,degree,mark);b.onclick=()=>answer(n,b);$('ciAnswers').append(b);
  }
- $('ciHint').onclick=()=>{
-   const show=$('ciHintText').hidden;
-   $('ciHintText').hidden=!show;$('ciInverse').hidden=!show;
-   $('ciHint').setAttribute('aria-expanded',String(show));$('ciHint').textContent=show?'Ocultar pista':'Pista ↓';
-   if(!show){$('ciInverseText').hidden=true;$('ciInverse').textContent='Inversão ↑';$('ciInverse').setAttribute('aria-expanded','false')}
- };
- $('ciInverse').onclick=()=>{
-   const show=$('ciInverseText').hidden;
-   $('ciInverseText').hidden=!show;$('ciInverse').setAttribute('aria-expanded',String(show));$('ciInverse').textContent=show?'Ocultar inversão':'Inversão ↑';
- };
  $('ciNew').onclick=next;$('ciListen').onclick=()=>playChord(false);$('ciResolve').onclick=()=>playChord(true);
  $('tabCadeI').onclick=()=>{tab(4);if(!current)next()};
  if(location.hash==='#cade-o-i')$('tabCadeI').click();
