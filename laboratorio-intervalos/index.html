@@ -155,8 +155,32 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #words .descending{padding-bottom:50px}
 #words .descending .pairArc{bottom:21px}
 #earSource{color:inherit}
+
+/* Cadê o I? */
+#cadeI{max-width:550px;margin:20px auto 0}
+#cadeI .ci-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}
+#cadeI .ci-top h2{font-size:22px;letter-spacing:-.04em}
+#cadeI .ci-card{min-height:198px;display:grid;place-content:center;justify-items:center;gap:8px;padding:26px 12px;border-radius:18px;text-align:center;position:relative}
+#cadeI .ci-chord{font-size:clamp(45px,12vw,68px);line-height:1.02;letter-spacing:-.055em;font-weight:750}
+#cadeI .ci-degree{font-size:22px;line-height:1.2;font-weight:600}
+#cadeI .ci-question{font-size:14px;margin:0;opacity:.93}
+#cadeI .ci-audio{display:flex;gap:8px;margin:12px 0 16px}
+#cadeI .ci-audio button{flex:1;min-width:0}
+#cadeI .ci-answers{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+#cadeI .ci-answers button{min-height:49px;font-size:16px;padding:9px 3px;font-weight:600}
+#cadeI .ci-answers button.ci-wrong{background:#fbe8e8;border-color:#b94848;color:#8f2424}
+#cadeI .ci-answers button.ci-right{background:#245b3e;color:white;border-color:#245b3e}
+#cadeI .ci-answers button:disabled:not(.ci-right){opacity:.55}
+#cadeI .ci-feedback{min-height:24px;line-height:1.4;font-size:15px;font-weight:600;margin:12px 0 0}
+#cadeI .ci-feedback.good{color:#245b3e}
+#cadeI .ci-feedback.wrong{color:#952c33}
+#cadeI .ci-hints{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0 0}
+#cadeI .ci-hint-text{font-size:15px;padding:12px 14px;border-radius:8px;border:1px solid #dedbd2;background:#fff;margin:8px 0 0}
+#cadeI .ci-hint-text strong{display:block;font-size:17px}
+#cadeI .ci-hint-text p{margin:4px 0 0;color:#555}
+@media(max-width:380px){#cadeI .ci-answers{grid-template-columns:repeat(3,minmax(0,1fr))}#cadeI .ci-top h2{font-size:20px}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
-<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button></nav>
+<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button></nav>
 <section id="map">
 <div class="mapControls"><label>Referência<select id="root"></select></label><label>Intervalo<select id="mapChoice"></select></label><button id="mapDir" aria-label="Alternar direção do intervalo">↑ Acima</button></div>
 <div class="selectionRow"><div id="mapNote" role="status"></div><button id="solo" aria-pressed="false" disabled>Isolar nota</button></div>
@@ -198,7 +222,18 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 <button id="earOther" hidden></button>
 <a id="referenceTake" hidden target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=QHDFZaMNED0&amp;t=12s">Conferir na gravação ↗</a><p id="earStatus" class="muted" role="status"></p>
 </section>
-<footer><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+
+<section id="cadeI" hidden>
+  <div class="ci-top"><h2>Cadê o I?</h2><button id="ciNew" class="primary">↻ Novo sorteio</button></div>
+  <div id="ciCard" class="ci-card"><div id="ciChord" class="ci-chord"></div><div id="ciDegree" class="ci-degree"></div><p class="ci-question">de qual tonalidade maior?</p></div>
+  <div class="ci-audio"><button id="ciListen">▶ Ouvir acorde</button><button id="ciResolve" hidden>▶ Ouvir acorde → I7M</button></div>
+  <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha a tonalidade maior"></div>
+  <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
+  <div class="ci-hints"><button id="ciHint" aria-expanded="false">Pista ↓</button><button id="ciInverse" aria-expanded="false" hidden>Inversão ↑</button></div>
+  <div id="ciHintText" class="ci-hint-text" hidden><strong id="ciDown"></strong><p>Da fundamental do acorde.</p></div>
+  <div id="ciInverseText" class="ci-hint-text" hidden><strong id="ciUp"></strong><p>Da fundamental do acorde.</p></div>
+</section>
+<footer><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
@@ -228,7 +263,7 @@ function playFallback(items){stop();let token=run;const AC=window.AudioContext||
 const tuningMidi=[64,59,55,50,45,40];
 const roots=[];letters.forEach((l,i)=>[-1,0,1].forEach(a=>roots.push({name:l+(a<0?'♭':a>0?'♯':''),pc:mod(natural[i]+a,12)})));
 $('root').innerHTML=roots.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('');$('root').value=roots.findIndex(r=>r.name==='C');
-function tab(n){stop();$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
+function tab(n){stop();$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
 $('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);
 const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>12*(Math.floor(n.d/7)+1)+natural[mod(n.d,7)]+n.a;
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
@@ -861,6 +896,103 @@ $('tabEar').onclick=()=>tab(3);direction(['#descendentes','#luz-do-sol','#luz-do
 if(['#luz-do-sol','#luz-do-sol-2M','#mangueira'].includes(location.hash)){type.value=location.hash==='#mangueira'?'6':'1';updateEar();tab(3);drawArc()}
 if(location.hash==='#quinta-justa'){type.value='7';updateEar();tab(3);drawArc()}
 else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);drawArc()}
+})();
+
+/* Cadê o I? — Igor Morais. Campo harmônico maior conforme sua tabela. */
+(()=>{
+ const harmony=[
+ ['C','D','E','F','G','A','B'],
+ ['G','A','B','C','D','E','F#'],
+ ['D','E','F#','G','A','B','C#'],
+ ['A','B','C#','D','E','F#','G#'],
+ ['E','F#','G#','A','B','C#','D#'],
+ ['B','C#','D#','E','F#','G#','A#'],
+ ['F#','G#','A#','B','C#','D#','E#'],
+ ['Gb','Ab','Bb','Cb','Db','Eb','F'],
+ ['Db','Eb','F','Gb','Ab','Bb','C'],
+ ['Ab','Bb','C','Db','Eb','F','G'],
+ ['Eb','F','G','Ab','Bb','C','D'],
+ ['Bb','C','D','Eb','F','G','A'],
+ ['F','G','A','Bb','C','D','E']
+ ];
+ const degrees=[
+  null,
+  {label:'IIm7', suffix:'m7', color:'#F3BE83', ink:'#292017', down:'Segunda maior abaixo', up:'Sétima menor acima', tones:[0,3,7,10]},
+  {label:'IIIm7',suffix:'m7',color:'#7089D3',ink:'#141D39',down:'Terça maior abaixo',up:'Sexta menor acima',tones:[0,3,7,10]},
+  {label:'IV7M',suffix:'7M',color:'#FF9C24',ink:'#292017',down:'Quarta justa abaixo',up:'Quinta justa acima',tones:[0,4,7,11]},
+  {label:'V7',suffix:'7',color:'#C82C3C',ink:'#FFFFFF',down:'Quinta justa abaixo',up:'Quarta justa acima',tones:[0,4,7,10]},
+  {label:'VIm7',suffix:'m7',color:'#555A85',ink:'#FFFFFF',down:'Sexta maior abaixo',up:'Terça menor acima',tones:[0,3,7,10]},
+  {label:'VIIm7(b5)',suffix:'m7(b5)',color:'#792E48',ink:'#FFFFFF',down:'Sétima maior abaixo',up:'Segunda menor acima',tones:[0,3,6,10]}
+ ];
+ const options=['C','Db','D','Eb','E','F','F#','Gb','G','Ab','A','Bb','B'];
+ const notesPt={C:'Dó',D:'Ré',E:'Mi',F:'Fá',G:'Sol',A:'Lá',B:'Si'};
+ const semis={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+ const pc=note=>mod(semis[note[0]]+(note[1]==='#'?1:note[1]==='b'?-1:0),12);
+ const noteName=note=>notesPt[note[0]]+(note[1]==='#'?'♯':note[1]==='b'?'♭':'');
+ const cards=harmony.flatMap(row=>row.slice(1).map((root,i)=>({tonic:row[0],root,degree:degrees[i+1],key:row[0]+':'+i})));
+ let deck=[], current, solved=false;
+ function shuffle(){
+   deck=cards.slice();
+   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+   if(current&&deck[deck.length-1].key===current.key){[deck[0],deck[deck.length-1]]=[deck[deck.length-1],deck[0]]}
+ }
+ function hideHints(){
+   $('ciHintText').hidden=$('ciInverseText').hidden=$('ciInverse').hidden=true;
+   $('ciHint').setAttribute('aria-expanded','false');$('ciInverse').setAttribute('aria-expanded','false');
+   $('ciHint').textContent='Pista ↓';$('ciInverse').textContent='Inversão ↑';
+ }
+ function next(){
+   stop();
+   if(!deck.length)shuffle();
+   current=deck.pop();solved=false;
+   const d=current.degree,card=$('ciCard');
+   card.style.background=d.color;card.style.color=d.ink;
+   $('ciChord').textContent=current.root+d.suffix;
+   $('ciDegree').textContent=d.label;
+   $('ciDown').textContent=d.down;$('ciUp').textContent=d.up;
+   $('ciFeedback').textContent='';$('ciFeedback').className='ci-feedback';
+   $('ciResolve').hidden=true;hideHints();
+   $('ciAnswers').querySelectorAll('button').forEach(b=>{b.disabled=false;b.classList.remove('ci-right','ci-wrong');b.removeAttribute('aria-pressed')});
+ }
+ function playChord(resolution){
+   if(!current)return;
+   const root=54+mod(pc(current.root)-6,12);
+   const nearest=root+mod(pc(current.tonic)-pc(current.root)+6,12)-6;
+   const events=current.degree.tones.map((s,i)=>({midi:root+s,at:0,length:.96,level:i===0?.32:.25,gate:.95}));
+   if(resolution)events.push(...[0,4,7,11].map((s,i)=>({midi:nearest+s,at:1.12,length:1.38,level:i===0?.32:.25,gate:.95})));
+   guitar(events,.06,true);
+ }
+ function answer(tonic,button){
+   if(solved)return;
+   const feedback=$('ciFeedback');
+   if(tonic!==current.tonic){
+     button.classList.add('ci-wrong');button.setAttribute('aria-pressed','true');
+     feedback.className='ci-feedback wrong';
+     feedback.textContent=pc(tonic)===pc(current.tonic)?'Mesmo som, mas confira a grafia da tonalidade.':'Tente novamente!';
+     return;
+   }
+   solved=true;button.classList.remove('ci-wrong');button.classList.add('ci-right');button.setAttribute('aria-pressed','true');
+   $('ciAnswers').querySelectorAll('button').forEach(b=>{if(b!==button)b.disabled=true});
+   feedback.className='ci-feedback good';feedback.textContent='✓ '+noteName(current.tonic)+' maior · '+current.root+current.degree.suffix+' → '+current.tonic+'7M';
+   $('ciResolve').hidden=false;playChord(true);
+ }
+ for(const n of options){
+   const b=document.createElement('button');b.textContent=noteName(n);b.dataset.tonic=n;
+   b.onclick=()=>answer(n,b);$('ciAnswers').append(b);
+ }
+ $('ciHint').onclick=()=>{
+   const show=$('ciHintText').hidden;
+   $('ciHintText').hidden=!show;$('ciInverse').hidden=!show;
+   $('ciHint').setAttribute('aria-expanded',String(show));$('ciHint').textContent=show?'Ocultar pista':'Pista ↓';
+   if(!show){$('ciInverseText').hidden=true;$('ciInverse').textContent='Inversão ↑';$('ciInverse').setAttribute('aria-expanded','false')}
+ };
+ $('ciInverse').onclick=()=>{
+   const show=$('ciInverseText').hidden;
+   $('ciInverseText').hidden=!show;$('ciInverse').setAttribute('aria-expanded',String(show));$('ciInverse').textContent=show?'Ocultar inversão':'Inversão ↑';
+ };
+ $('ciNew').onclick=next;$('ciListen').onclick=()=>playChord(false);$('ciResolve').onclick=()=>playChord(true);
+ $('tabCadeI').onclick=()=>{tab(4);if(!current)next()};
+ if(location.hash==='#cade-o-i')$('tabCadeI').click();
 })();
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
