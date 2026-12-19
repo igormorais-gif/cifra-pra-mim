@@ -309,7 +309,10 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #cadeI .ci-audio{flex-direction:column;align-items:center;gap:6px}
 #cadeI .ci-audio-pair{display:flex;gap:7px;flex-wrap:wrap;justify-content:center}
 #cadeI .ci-audio button[aria-pressed="true"]{background:#303E92;color:white;border-color:#303E92;box-shadow:0 2px 0 #202d68}
-#cadeI .ci-modal-legend{display:block;margin-top:6px;text-align:right;font-size:10px;color:#73706a}
+#cadeI .ci-modal-footer{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:6px;min-height:14px}
+#cadeI .ci-modal-legend{display:block;margin-left:auto;text-align:right;font-size:10px;color:#73706a}
+#cadeI #ciAccompaniment{font-size:11px;font-weight:700;color:#454759}
+#cadeI #ciAccompaniment[data-sixth="true"]{font-weight:800;color:#26345b}
 #cadeI .ci-mode-tile.ci-characteristic{border:2px solid var(--modal-color,#303E92);position:relative}
 #cadeI .ci-mode-tile.ci-characteristic:after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:var(--modal-color,#303E92);top:3px;right:3px}
 #cadeI .ci-mode-tile.ci-characteristic.playing:after{background:var(--modal-ink,#fff)}
@@ -512,7 +515,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   </div>
   <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Notas relativas e reais do modo">
     <div class="ci-mode-panel-head"><strong id="ciModePanelTitle"></strong><small>Dó móvel · notas reais</small></div>
-    <div id="ciModeTiles" class="ci-mode-tiles"></div><small class="ci-modal-legend">• Nota característica</small>
+    <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">• Nota característica</small></div>
   </div>
   <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha o I7M"></div>
   <p id="ciFeedback" class="ci-feedback" role="status" aria-live="polite"></p>
@@ -1395,7 +1398,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  // Instrumento próprio do Cadê o I — keys eletroacústicas macias, com sustain independente.
  let ciMix=null,held=null,holdId=0,modeId=0,journeyId=0,journeyActive=false;
- let holdVoices=[],modeVoices=[],journeyVoices=[],modeTimers=[],journeyTimers=[];
+ let holdVoices=[],modeVoices=[],journeyVoices=[],modeTimers=[],journeyTimers=[],adaptiveTimers=[];
+ let activeModePlan=null;
  async function keysContext(){
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC)return null;
@@ -1434,7 +1438,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      }catch(e){ciModalSamples.set(key,null)}
    }));
  }
- function keyVoice(midi,at,length,velocity,kind='melody',pan=0){
+ function keyVoice(midi,at,length,velocity,kind='melody',pan=0,options={}){
    const ctx=audio,f=440*2**((midi-69)/12),sustain=length===null,isPad=kind==='pad';
    const osc=ctx.createOscillator(),modulator=ctx.createOscillator(),depth=ctx.createGain(),body=ctx.createOscillator(),bodyLevel=ctx.createGain(),tine=ctx.createOscillator(),tineLevel=ctx.createGain(),tone=ctx.createBiquadFilter(),env=ctx.createGain();
    osc.type='sine';osc.frequency.value=f;modulator.type='sine';modulator.frequency.value=f*2;
@@ -1449,8 +1453,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    tone.frequency.setTargetAtTime(cutoff*(isPad?.72:.78),at+.06,.32);
    env.gain.setValueAtTime(.0001,at);env.gain.linearRampToValueAtTime(velocity*(isPad?1:.70),at+(isPad?.10:.036));
    env.gain.setTargetAtTime(velocity*(isPad?.68:.38),at+(isPad?.16:.080),isPad?.48:.26);
-   tone.connect(env);let panner=null;
-   if(ctx.createStereoPanner){panner=ctx.createStereoPanner();panner.pan.value=pan;env.connect(panner).connect(ciMix.input)}else env.connect(ciMix.input);
+   tone.connect(env);const voiceGate=ctx.createGain();voiceGate.gain.value=options.gate??1;env.connect(voiceGate);let panner=null;
+   if(ctx.createStereoPanner){panner=ctx.createStereoPanner();panner.pan.value=pan;voiceGate.connect(panner).connect(ciMix.input)}else voiceGate.connect(ciMix.input);
    const oscs=[osc,modulator,body,tine];oscs.forEach(o=>o.start(at));
    let sample=null,sampleLevel=null,sampleTone=null;
    const recorded=!isPad&&ciModalSamples.get(modalSampleKey(midi));
@@ -1463,15 +1467,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      const touch=recorded.level*velocity*2.35;
      sampleLevel.gain.linearRampToValueAtTime(touch,at+.017);
      sampleLevel.gain.setTargetAtTime(touch*.56,at+.068,.27);
-     sampleLevel.gain.setTargetAtTime(0,at+length,.14);
+     sampleLevel.gain.setTargetAtTime(0,at+length,options.quickRelease?.072:.14);
      sample.connect(sampleTone).connect(sampleLevel);sampleLevel.connect(panner||ciMix.input);
      sample.start(at);sample.stop(at+length+.86);
      sample.onended=()=>{for(const n of [sample,sampleTone,sampleLevel])try{n.disconnect()}catch(e){}};
    }
-   if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
+   if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:options.quickRelease?.072:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
    let released=false;
-   osc.onended=()=>{for(const n of [...oscs,depth,bodyLevel,tineLevel,tone,env,panner])try{n?.disconnect()}catch(e){}};
-   return {release(){
+   osc.onended=()=>{for(const n of [...oscs,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
+   return {gate:voiceGate.gain,release(){
      if(released)return;released=true;const now=ctx.currentTime;
      if(sample){try{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
@@ -1486,8 +1490,46 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('ciListen').textContent=source?'■ Parar Acorde':'▶ Ouvir Acorde';$('ciListen').setAttribute('aria-pressed',String(source));
    $('ciTonicListen').textContent=tonic?'■ Parar I7M':'▶ Ouvir I7M';$('ciTonicListen').setAttribute('aria-pressed',String(tonic));
  }
- function cancelHeld(){holdId++;releaseList(holdVoices);held=null;syncHeld()}
- function cancelMode(){modeId++;releaseList(modeVoices);clearCues(modeTimers);$('ciModeTiles').querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
+ // 7M / 6: somente a voz que ocupa a sétima muda; baixo, terça e quinta ficam sustentados.
+ const majorModal=d=>d===0||d===3;
+ const sixthWindows=events=>events.filter(e=>e.index===0||e.index===7||e.index===14)
+   .map(e=>({start:e.at-.20,end:e.at+e.length+.27}));
+ function refreshAdaptiveHold(){
+   clearCues(adaptiveTimers);
+   const label=$('ciAccompaniment'), h=held;
+   label.hidden=true;
+   if(!h?.adaptive||!audio)return;
+   const plan=activeModePlan&&activeModePlan.card===h.card&&activeModePlan.kind===h.kind?activeModePlan:null;
+   const windows=plan?.windows||[],now=audio.currentTime;
+   const sixth=windows.some(w=>now>=w.start&&now<w.end);
+   const transition=.075, initial=sixth?1:0, token=holdId;
+   function schedule(gate,invert){
+     // Cancelar/repetir o modo nunca deixa a voz presa na sexta.
+     const to=v=>invert?1-v:v;
+     if(gate.cancelAndHoldAtTime)gate.cancelAndHoldAtTime(now);
+     else{const value=gate.value;gate.cancelScheduledValues(now);gate.setValueAtTime(value,now)}
+     gate.linearRampToValueAtTime(to(initial),now+transition);
+     let cursor=now+transition,last=initial;
+     const move=(time,value)=>{
+       if(time<=now||value===last)return;
+       const start=Math.max(cursor,time);
+       gate.setValueAtTime(to(last),start);
+       gate.linearRampToValueAtTime(to(value),start+transition);
+       cursor=start+transition;last=value;
+     };
+     for(const w of windows){move(w.start,1);move(w.end,0)}
+   }
+   schedule(h.adaptive.sixth.gate,false);schedule(h.adaptive.seventh.gate,true);
+   if(!plan)return;
+   const update=value=>{if(token===holdId&&activeModePlan===plan){
+     label.hidden=false;label.textContent='Acompanhamento: '+h.adaptive.root+(value?'6':'7M');
+     label.dataset.sixth=String(value);
+   }};
+   update(sixth);
+   windows.forEach(w=>{if(w.start>now)cue(adaptiveTimers,w.start+transition,()=>update(true));if(w.end>now)cue(adaptiveTimers,w.end+transition,()=>update(false))});
+ }
+ function cancelHeld(){holdId++;clearCues(adaptiveTimers);releaseList(holdVoices);held=null;syncHeld();$('ciAccompaniment').hidden=true}
+ function cancelMode(){modeId++;releaseList(modeVoices);clearCues(modeTimers);activeModePlan=null;refreshAdaptiveHold();$('ciModeTiles').querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'))}
  function cancelJourney(){
    journeyId++;releaseList(journeyVoices);clearCues(journeyTimers);journeyActive=false;
    for(let i=0;i<7;i++)$('ciPlace'+i).classList.remove('playing');
@@ -1505,7 +1547,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      if(!await keysContext()){if(token===holdId)cancelHeld();return}
      if(token!==holdId||card!==current||$('cadeI').hidden)return;
      const base=modalRoot(data.root),tones=data.tones,voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10],at=audio.currentTime+.025;
-     voicing.forEach((midi,i)=>holdVoices.push(keyVoice(midi,at+i*.021,null,i===0?.045:.035,'pad',pan[i])));
+     voicing.forEach((midi,i)=>{
+       const voice=keyVoice(midi,at+i*.021,null,i===0?.045:.035,'pad',pan[i]);
+       holdVoices.push(voice);
+       if(i===2&&majorModal(data.d)){
+         const sixth=keyVoice(base+9-12,at+i*.021,null,.035,'pad',pan[i],{gate:0});
+         holdVoices.push(sixth);held.adaptive={root:data.root,seventh:voice,sixth};
+       }
+     });
+     refreshAdaptiveHold();
    }catch(e){if(token===holdId)cancelHeld()}
  }
  function toggleChord(kind){if(held?.kind===kind){cancelHeld();return}holdChord(kind)}
@@ -1558,7 +1608,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(!current||kind==='tonic'&&!solved)return;
    const card=current,data=degreeData(kind,card),d=data.d,root=modalRoot(data.root);
    cancelMode();
-   if(journeyActive&&($('ciJourney').dataset.phase!=='arrive'||kind==='source'))cancelJourney();
+   if(journeyActive)cancelJourney();
    if(held&&held.kind!==kind)holdChord(kind);
    const token=modeId,tiles=showModeNotes(card,kind);
    const ascending=Array.from({length:7},(_,i)=>root+mod(pc(card.row[(d+i)%7])-pc(data.root),12));
@@ -1567,15 +1617,24 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      if(!await keysContext()||token!==modeId||card!==current||$('cadeI').hidden)return;
      await prepareModalSamples(notes);
      if(token!==modeId||card!==current||$('cadeI').hidden)return;
-     let at=audio.currentTime+.10;
+     // Os três Dós são protegidos por janelas de sexta, incluindo a cauda real da nota.
+     // O andamento e a sequência das quinze notas não mudam.
+     const adaptive=majorModal(d),events=[];
+     let at=audio.currentTime+(adaptive?.25:.10);
      notes.forEach((midi,i)=>{
        const last=i===14,peak=i===7,idx=i<=7?i:14-i,tile=tiles[idx],special=idx===characteristic[d],rise=1-Math.abs(7-i)/7;
        const velocity=(last?.098:.100+.026*rise+.008*Math.sin(i*1.35))+(special?.014:0);
        const length=last?1.40:peak?.56:special?.47:.39;
-       modeVoices.push(keyVoice(midi,at,length,velocity,'melody',-.075+.15*idx/7));
+       events.push({index:i,midi,at,length,velocity,idx,tile});
+       at+=peak?.43:i===13?.38:.337+.012*Math.sin(i*.9)+(special?.034:0);
+     });
+     activeModePlan=adaptive?{kind,card,windows:sixthWindows(events)}:null;
+     refreshAdaptiveHold();
+     events.forEach(({index:i,midi,at,length,velocity,idx,tile})=>{
+       const last=i===14;
+       modeVoices.push(keyVoice(midi,at,length,velocity,'melody',-.075+.15*idx/7,{quickRelease:adaptive&&(i===0||i===7||i===14)}));
        cue(modeTimers,at,()=>{if(token!==modeId||$('ciModePanel').hidden)return;tiles.forEach(t=>t.classList.remove('playing'));tile.classList.add('playing')});
        if(last)cue(modeTimers,at+length,()=>{if(token===modeId)tile.classList.remove('playing')});
-       at+=peak?.43:i===13?.38:.337+.012*Math.sin(i*.9)+(special?.034:0);
      });
    }catch(e){if(token===modeId)cancelMode()}
  }
