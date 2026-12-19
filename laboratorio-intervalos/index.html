@@ -1402,10 +1402,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    audio??=new AC();await audio.resume();
    if(!ciMix){
      const input=audio.createGain(),dry=audio.createGain(),wet=audio.createGain(),verb=audio.createConvolver(),color=audio.createBiquadFilter(),comp=audio.createDynamicsCompressor(),master=audio.createGain();
-     dry.gain.value=.88;wet.gain.value=.19;master.gain.value=.85;
+     dry.gain.value=.88;wet.gain.value=.24;master.gain.value=.85;
      comp.threshold.value=-18;comp.knee.value=18;comp.ratio.value=2.2;comp.attack.value=.018;comp.release.value=.22;
-     color.type='lowpass';color.frequency.value=3050;color.Q.value=.45;
-     const n=Math.round(audio.sampleRate*1.75),ir=audio.createBuffer(2,n,audio.sampleRate);
+     color.type='lowpass';color.frequency.value=2650;color.Q.value=.45;
+     const n=Math.round(audio.sampleRate*2.05),ir=audio.createBuffer(2,n,audio.sampleRate);
      for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<n;i++){const t=i/audio.sampleRate;data[i]=(Math.random()*2-1)*Math.pow(1-i/n,3.4)*Math.min(1,t/.045)}}
      verb.buffer=ir;
      input.connect(dry).connect(comp);input.connect(verb).connect(color).connect(wet).connect(comp);comp.connect(master).connect(audio.destination);
@@ -1413,29 +1413,67 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }
    return audio;
  }
+
+ // Camada acústica da amostra de piano existente: ataque orgânico e filtrado,
+ // por cima do corpo elétrico, sem interromper o acorde sustentado.
+ const ciModalSamples=new Map();
+ const modalSampleKey=midi=>Math.min(83,Math.max(48,48+5*Math.round((midi-48)/5)));
+ async function prepareModalSamples(notes){
+   await Promise.all([...new Set(notes.map(modalSampleKey))].map(async key=>{
+     if(ciModalSamples.has(key))return;
+     try{
+       pianoCache[key]??=audio.decodeAudioData(Uint8Array.from(atob(pianoBank[key]),c=>c.charCodeAt(0)).buffer);
+       const buffer=await pianoCache[key];
+       let square=0,count=0;
+       const n=Math.min(buffer.length,Math.round(buffer.sampleRate*.24));
+       for(let ch=0;ch<buffer.numberOfChannels;ch++){
+         const data=buffer.getChannelData(ch);
+         for(let i=0;i<n;i++){square+=data[i]*data[i];count++}
+       }
+       const rms=Math.sqrt(square/Math.max(1,count));ciModalSamples.set(key,{buffer,level:Math.min(1.5,.19/Math.max(.08,rms))});
+     }catch(e){ciModalSamples.set(key,null)}
+   }));
+ }
  function keyVoice(midi,at,length,velocity,kind='melody',pan=0){
    const ctx=audio,f=440*2**((midi-69)/12),sustain=length===null,isPad=kind==='pad';
    const osc=ctx.createOscillator(),modulator=ctx.createOscillator(),depth=ctx.createGain(),body=ctx.createOscillator(),bodyLevel=ctx.createGain(),tine=ctx.createOscillator(),tineLevel=ctx.createGain(),tone=ctx.createBiquadFilter(),env=ctx.createGain();
    osc.type='sine';osc.frequency.value=f;modulator.type='sine';modulator.frequency.value=f*2;
-   depth.gain.setValueAtTime(f*(isPad?.19:.41),at);
-   depth.gain.setTargetAtTime(f*(isPad?.055:.075),at+.035,isPad?.22:.16);
+   depth.gain.setValueAtTime(f*(isPad?.19:.27),at);
+   depth.gain.setTargetAtTime(f*(isPad?.055:.055),at+.035,isPad?.22:.11);
    modulator.connect(depth).connect(osc.frequency);
-   body.type='triangle';body.frequency.value=f;body.detune.value=isPad?-2:1.1;bodyLevel.gain.value=isPad?.22:.12;
-   tine.type='sine';tine.frequency.value=f*3.01;tineLevel.gain.setValueAtTime(isPad?.025:.075,at);tineLevel.gain.setTargetAtTime(.003,at+.018,.085);
+   body.type=isPad?'triangle':'sine';body.frequency.value=f;body.detune.value=isPad?-2:1.8;bodyLevel.gain.value=isPad?.22:.13;
+   tine.type='sine';tine.frequency.value=f*3.01;tineLevel.gain.setValueAtTime(isPad?.025:.032,at);tineLevel.gain.setTargetAtTime(.003,at+.018,.085);
    osc.connect(tone);body.connect(bodyLevel).connect(tone);tine.connect(tineLevel).connect(tone);
    tone.type='lowpass';tone.Q.value=.48;
-   const cutoff=Math.min(5200,(isPad?1850:3100)*2**((midi-60)/48));tone.frequency.setValueAtTime(cutoff,at);
+   const cutoff=Math.min(4500,(isPad?1850:2350)*2**((midi-60)/60));tone.frequency.setValueAtTime(cutoff,at);
    tone.frequency.setTargetAtTime(cutoff*(isPad?.72:.78),at+.06,.32);
-   env.gain.setValueAtTime(.0001,at);env.gain.linearRampToValueAtTime(velocity,at+(isPad?.10:.026));
-   env.gain.setTargetAtTime(velocity*(isPad?.68:.62),at+(isPad?.16:.065),isPad?.48:.25);
+   env.gain.setValueAtTime(.0001,at);env.gain.linearRampToValueAtTime(velocity*(isPad?1:.70),at+(isPad?.10:.036));
+   env.gain.setTargetAtTime(velocity*(isPad?.68:.38),at+(isPad?.16:.080),isPad?.48:.26);
    tone.connect(env);let panner=null;
    if(ctx.createStereoPanner){panner=ctx.createStereoPanner();panner.pan.value=pan;env.connect(panner).connect(ciMix.input)}else env.connect(ciMix.input);
    const oscs=[osc,modulator,body,tine];oscs.forEach(o=>o.start(at));
+   let sample=null,sampleLevel=null,sampleTone=null;
+   const recorded=!isPad&&ciModalSamples.get(modalSampleKey(midi));
+   if(recorded){
+     sample=ctx.createBufferSource();sample.buffer=recorded.buffer;sample.playbackRate.value=2**((midi-modalSampleKey(midi))/12);
+     sampleTone=ctx.createBiquadFilter();sampleTone.type='lowpass';sampleTone.Q.value=.5;
+     sampleTone.frequency.setValueAtTime(Math.min(4200,2600*2**((midi-60)/60)),at);
+     sampleTone.frequency.setTargetAtTime(1850,at+.055,.18);
+     sampleLevel=ctx.createGain();sampleLevel.gain.setValueAtTime(.0001,at);
+     const touch=recorded.level*velocity*2.35;
+     sampleLevel.gain.linearRampToValueAtTime(touch,at+.017);
+     sampleLevel.gain.setTargetAtTime(touch*.56,at+.068,.27);
+     sampleLevel.gain.setTargetAtTime(0,at+length,.14);
+     sample.connect(sampleTone).connect(sampleLevel);sampleLevel.connect(panner||ciMix.input);
+     sample.start(at);sample.stop(at+length+.86);
+     sample.onended=()=>{for(const n of [sample,sampleTone,sampleLevel])try{n.disconnect()}catch(e){}};
+   }
    if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
    let released=false;
    osc.onended=()=>{for(const n of [...oscs,depth,bodyLevel,tineLevel,tone,env,panner])try{n?.disconnect()}catch(e){}};
    return {release(){
      if(released)return;released=true;const now=ctx.currentTime;
+     if(sample){try{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
      else{if(env.gain.cancelAndHoldAtTime)env.gain.cancelAndHoldAtTime(now);else{const value=env.gain.value;env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(value,now)}env.gain.setTargetAtTime(0,now,.09);oscs.forEach(o=>{try{o.stop(now+.48)}catch(e){}})}}catch(e){}
    }};
@@ -1490,14 +1528,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      cue(journeyTimers,arrival+2.25,()=>{if(token===journeyId){$('ciPlace0').classList.remove('playing');journeyActive=false}});
    }catch(e){if(token===journeyId)cancelJourney()}
  }
+ // Solmização cromática do Dó móvel: sílabas cantáveis, sem acidentes gráficos.
  const relativeSolfege=[
-   ['Dó','Ré','Mi','Fá','Sol','Lá','Si','Dó'],
-   ['Dó','Ré','Mi♭','Fá','Sol','Lá','Si♭','Dó'],
-   ['Dó','Ré♭','Mi♭','Fá','Sol','Lá♭','Si♭','Dó'],
-   ['Dó','Ré','Mi','Fi','Sol','Lá','Si','Dó'],
-   ['Dó','Ré','Mi','Fá','Sol','Lá','Si♭','Dó'],
-   ['Dó','Ré','Mi♭','Fá','Sol','Lá♭','Si♭','Dó'],
-   ['Dó','Ré♭','Mi♭','Fá','Sol♭','Lá♭','Si♭','Dó']
+   ['Dó','Ré','Mi','Fá','Sol','Lá','Ti','Dó'],
+   ['Dó','Ré','Me','Fá','Sol','Lá','Te','Dó'],
+   ['Dó','Ra','Me','Fá','Sol','Le','Te','Dó'],
+   ['Dó','Ré','Mi','Fi','Sol','Lá','Ti','Dó'],
+   ['Dó','Ré','Mi','Fá','Sol','Lá','Te','Dó'],
+   ['Dó','Ré','Me','Fá','Sol','Le','Te','Dó'],
+   ['Dó','Ra','Me','Fá','Se','Le','Te','Dó']
  ];
  const characteristic=[6,5,1,3,6,5,4];
  function showModeNotes(card,kind){
@@ -1526,11 +1565,13 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    ascending.push(root+12);const notes=ascending.concat(ascending.slice(0,-1).reverse());
    try{
      if(!await keysContext()||token!==modeId||card!==current||$('cadeI').hidden)return;
+     await prepareModalSamples(notes);
+     if(token!==modeId||card!==current||$('cadeI').hidden)return;
      let at=audio.currentTime+.10;
      notes.forEach((midi,i)=>{
        const last=i===14,peak=i===7,idx=i<=7?i:14-i,tile=tiles[idx],special=idx===characteristic[d],rise=1-Math.abs(7-i)/7;
-       const velocity=(last?.105:.106+.023*rise+.006*Math.sin(i*1.35))+(special?.017:0);
-       const length=last?1.40:peak?.72:special?.68:.58;
+       const velocity=(last?.098:.100+.026*rise+.008*Math.sin(i*1.35))+(special?.014:0);
+       const length=last?1.40:peak?.56:special?.47:.39;
        modeVoices.push(keyVoice(midi,at,length,velocity,'melody',-.075+.15*idx/7));
        cue(modeTimers,at,()=>{if(token!==modeId||$('ciModePanel').hidden)return;tiles.forEach(t=>t.classList.remove('playing'));tile.classList.add('playing')});
        if(last)cue(modeTimers,at+length,()=>{if(token===modeId)tile.classList.remove('playing')});
