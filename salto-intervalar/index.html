@@ -182,7 +182,7 @@ function tick(dt){
  if(state==='running'||state==='falling'){for(const p of visualPings)p.t+=dt;visualPings=visualPings.filter(p=>p.t<.85)}if(state==='running'||state==='falling'||state==='victory')hairSize+=(hairTarget-hairSize)*(1-Math.exp(-dt*7));timer()
 }
 // Original, synthesized soundscape. No prerecorded track or external samples.
-let ac,master,padBus,noteBus,reverb,wet,padFilter,textureBus,voiceMap=new Map(),textureMap=new Map(),noteNodes=new Set(),keysSamples=new Map();
+let ac,master,padBus,noteBus,reverb,wet,padFilter,textureBus,arrivalVerb,voiceMap=new Map(),textureMap=new Map(),noteNodes=new Set(),keysSamples=new Map();
 function ensureAudio(){
  if(!sound)return false;
  try{
@@ -195,6 +195,11 @@ function ensureAudio(){
    reverb=ac.createConvolver();const sr=ac.sampleRate,len=Math.floor(sr*1.6),ir=ac.createBuffer(2,len,sr);
    for(let ch=0;ch<2;ch++){const data=ir.getChannelData(ch);for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.8)*.32}
    reverb.buffer=ir;wet=ac.createGain();wet.gain.value=.22;padFilter.connect(reverb);noteBus.connect(reverb);textureBus.connect(reverb);reverb.connect(wet);wet.connect(master);
+   // A dark stereo tail only for the destination note.
+   arrivalVerb=ac.createGain();arrivalVerb.gain.value=.48;const arrivalFilter=ac.createBiquadFilter();arrivalFilter.type="lowpass";arrivalFilter.frequency.value=1450;arrivalFilter.Q.value=.45;
+   const arrivalRoom=ac.createConvolver(),roomLen=Math.floor(sr*2.25),roomIR=ac.createBuffer(2,roomLen,sr);
+   for(let ch=0;ch<2;ch++){const data=roomIR.getChannelData(ch);let diffuse=0;for(let i=0;i<roomLen;i++){diffuse=diffuse*.57+(Math.random()*2-1)*.43;const t=i/sr;data[i]=diffuse*Math.min(1,t/.026)*Math.pow(1-i/roomLen,2.3)}}
+   arrivalRoom.buffer=roomIR;const arrivalWet=ac.createGain();arrivalWet.gain.value=.44;arrivalVerb.connect(arrivalFilter);arrivalFilter.connect(arrivalRoom);arrivalRoom.connect(arrivalWet);arrivalWet.connect(master);
   }
   if(ac.state==='suspended')ac.resume().catch(()=>{});master.gain.setTargetAtTime(.78,ac.currentTime,.035);return true;
  }catch(e){return false}
@@ -262,34 +267,41 @@ function silenceAll(){
 // then triggered as a sample. Warm FM body, a short tine transient, soft stereo motion and natural decay.
 function electricKeySample(m){
  if(keysSamples.has(m))return keysSamples.get(m);
- const sr=ac.sampleRate,length=Math.ceil(sr*1.35),buf=ac.createBuffer(2,length,sr),f=hz(m),tau=.51+clamp((70-m)*.008,-.09,.16);
+ const sr=ac.sampleRate,seconds=2.05,length=Math.ceil(sr*seconds),buf=ac.createBuffer(2,length,sr),f=hz(m);
+ const bass=clamp((58-m)/21,0,1),attack=.018+.009*bass,tau=.70+.14*bass,bright=1-.42*bass;
  for(let ch=0;ch<2;ch++){
   const data=buf.getChannelData(ch),side=ch===0?-1:1;
   for(let i=0;i<length;i++){
-   const t=i/sr,phase=2*Math.PI*f*t,env=(1-Math.exp(-t/.0115))*Math.exp(-t/tau)*Math.min(1,(1.35-t)/.10);
-   const index=.49*Math.exp(-t/.13)+.10,modulator=Math.sin(phase*2+.04*side),fm=Math.sin(phase+index*modulator);
-   const tine=.047*Math.sin(phase*3.004+.13*side)*Math.exp(-t/.115)+.016*Math.sin(phase*4.007)*Math.exp(-t/.065);
-   const trem=1+.033*Math.sin(2*Math.PI*3.4*t+side*.75);
-   data[i]=clamp((.46*Math.sin(phase)+.37*fm+(m<55?.15:.086)*Math.sin(phase*2)+tine)*Math.max(0,env)*trem*.88,-.96,.96);
+   const t=i/sr,phase=2*Math.PI*f*t,env=(1-Math.exp(-t/attack))*Math.exp(-t/tau)*Math.min(1,(seconds-t)/.16);
+   // Felt-like keys: stable fundamental, gently decaying harmonics, no sharp tine click.
+   const index=(.21*Math.exp(-t/.19)+.045)*bright,modulator=Math.sin(phase*2+.025*side),fm=Math.sin(phase+index*modulator);
+   const second=(.077+.020*bass)*Math.sin(phase*2+.025*side);
+   const third=.014*bright*Math.sin(phase*3)*Math.exp(-t/.27);
+   const trem=1+.022*Math.sin(2*Math.PI*2.25*t+side*.6);
+   data[i]=clamp((.53*Math.sin(phase)+.27*fm+second+third)*Math.max(0,env)*trem*.89,-.96,.96);
   }
  }
  keysSamples.set(m,buf);return buf
 }
 function primeKeys(s){if(!ac||!sound||!s)return;try{electricKeySample(s.from.midi);electricKeySample(s.to.midi)}catch(e){}}
-function tone(m,at=0,dur=.43,vol=.158){
- if(!ensureAudio())return;const t=ac.currentTime+at+.008,g=ac.createGain(),src=ac.createBufferSource();
- src.buffer=electricKeySample(m);src.connect(g);g.connect(noteBus);
- g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);
- g.gain.setValueAtTime(vol,t+Math.max(.024,dur*.62));g.gain.exponentialRampToValueAtTime(.0001,t+dur+.12);
- src.start(t);src.stop(t+dur+.15);const item={gain:g,osc:[src]};noteNodes.add(item);src.onended=()=>{noteNodes.delete(item);try{g.disconnect()}catch(e){}}
+function tone(m,at=0,dur=.43,vol=.158,arrival=false){
+ if(!ensureAudio())return;const t=ac.currentTime+at+.008,g=ac.createGain(),src=ac.createBufferSource(),filter=ac.createBiquadFilter();
+ const bass=clamp((58-m)/21,0,1),attack=.022+.010*bass,release=arrival?.52:.16;
+ filter.type='lowpass';filter.frequency.value=clamp(hz(m)*6.2,500,2800);filter.Q.value=.35;
+ src.buffer=electricKeySample(m);src.connect(filter);filter.connect(g);g.connect(noteBus);if(arrival)g.connect(arrivalVerb);
+ const level=vol*(1-.08*bass);
+ g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(level,t+attack);
+ g.gain.setValueAtTime(level,t+Math.max(attack+.01,dur*(arrival?.85:.67)));
+ g.gain.setTargetAtTime(.0001,t+Math.max(attack+.01,dur*(arrival?.85:.67)),release*.24);
+ src.start(t);src.stop(t+dur+release+.08);const item={gain:g,osc:[src]};noteNodes.add(item);src.onended=()=>{noteNodes.delete(item);try{g.disconnect();filter.disconnect()}catch(e){}}
 }
-function hear(s){if(!sound)return;tone(s.from.midi,0,.24,.158);tone(s.to.midi,.27,.52,.17)}
+function hear(s){if(!sound)return;tone(s.from.midi,0,.24,.158);tone(s.to.midi,.27,.79,.17,true)}
 function showHarmony(symbol){const el=$('harmonyLabel');el.textContent=symbol;el.classList.toggle('on',!!symbol)}
 function beginRamp(s){
  activeRamp=s;rampElapsed=0;rampEntryV=clamp(vx,20,BOOST);const chord=chooseHarmony(s,bedNotes,recentChords);s.harmony=chord;lastHarmony=chord;recentChords=[chord.symbol,...recentChords].slice(0,5);bedNotes=chord.notes;orchestrationLevel=score;
  showHarmony(chord.symbol);visualPings.push({x:s.gate,y:s.y0,t:0});if(sound){syncPad(bedNotes);tone(s.from.midi,0,.32,.163)}
 }
-function endRamp(s){landBurst=.75;visualPings.push({x:s.end,y:s.y1,t:0});if(sound)tone(s.to.midi,0,.57,.176)}
+function endRamp(s){landBurst=.75;visualPings.push({x:s.end,y:s.y1,t:0});if(sound)tone(s.to.midi,0,.82,.176,true)}
 $('listen').onclick=()=>hear(currentSeg());$('pause').onclick=pause;$('restart').onclick=()=>reset(true);
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Desligar som':'Ligar som');if(sound){ensureAudio();if(state==='running')syncPad(bedNotes.length?bedNotes:[pedalNote(currentSeg().from)])}else silenceAll()};
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
