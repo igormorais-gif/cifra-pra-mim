@@ -2169,11 +2169,13 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const from=pmDegree;if(d===from)return pmPlayPhrase();
    const label=pmInterval(from,d,dir),step=dir*mod(dir*(d-from),7);
    let origin=pmCenter,center=origin+step;
-   // Keep the chosen direction and size intact; octave-fold both endpoints only at register limits.
-   while(pmMidi(center)>76||pmMidi(origin)>82){center-=7;origin-=7}
-   while(pmMidi(center)<42||pmMidi(origin)<36){center+=7;origin+=7}
+   // Keep the actual origin. Only transpose BOTH endpoints at the outer
+   // register limit, never collapse the chosen destination into a common octave.
+   while(pmMidi(center)>79){center-=7;origin-=7}
+   while(pmMidi(center)<38){center+=7;origin+=7}
+   const rebased=origin!==pmCenter;
    pmSelection={from,d,dir,label};
-   pmPlayPhrase(d,center,{label,dir,origin});
+   pmPlayPhrase(d,center,{label,dir,origin,rebased});
  }
  function pmSelectNode(i){if(i===pmDegree)pmPlayPhrase();else pmSelectRoute(i,1)}
  // Route labels are positioned on actual connections from the current degree.
@@ -2414,12 +2416,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        if(returning)proposed.splice(proposed.indexOf(returning),1);
        const chordPCs=returning?[mod(returning.midi,12)]:[...new Set(proposed.filter(e=>['root','third','fifth','seventh','sixth'].includes(e.kind)).map(e=>mod(e.midi,12)))];
        let best=null,cost=Infinity;
-       for(let n=Math.max(43,source.midi-24);n<=Math.min(90,source.midi+24);n++){
+       for(let n=Math.max(12,source.midi-24);n<=Math.min(115,source.midi+24);n++){
          if(!chordPCs.includes(mod(n,12)))continue;
          if(proposed.some(e=>{const delta=Math.abs(n-e.midi);return delta===0||delta%12===1}))continue;
          const distance=mod(n-melody,12);
          if(distance===1||distance===11)continue;
-         const score=Math.abs(n-source.midi)+(returning?0:distance===0?2.6:0)+Math.abs(n-64)*.012;
+         const score=Math.abs(n-source.midi)+(returning?0:distance===0?2.6:0)+Math.abs(n-(h.base+4))*.012;
          if(score<cost){best=n;cost=score}
        }
        if(best==null){if(returning)proposed.push(returning);continue}
@@ -2443,7 +2445,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  // All notes retain their pitch classes; only their octave changes. A fifth and
  // #11 can coexist as C–B (major seventh) rather than B–C (minor second/ninth).
  function pmPlanVoicing(d,base,selected=pmExtensions[d]){
-   const tones=pmAllDegrees[d].tones||[0,4,7,11],anchor=60+mod(base-60,12);
+   const tones=pmAllDegrees[d].tones||[0,4,7,11],anchor=base;
+   // Absolute register: a descending route must lower the complete voicing by an octave relative to its ascending counterpart.
    const slots=[
      {role:'root',pref:-12},{role:'third',pref:tones[1]-12},
      {role:'fifth',pref:tones[2]-12},{role:'seventh',pref:tones[3]-12}
@@ -2537,11 +2540,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmApplyState(h,events[0].midi,at,reuse);
    for(const e of events.slice(1))pmApplyState(h,e.midi,Math.max(at,e.at-.018));
  }
- function pmAccompany(base,d,at,events,bassShift=0){
-   const adaptive=majorModal(d),plan=pmPlanVoicing(d,base);
-   let bass=base-24+bassShift;
-   while(bass<28)bass+=12;
-   while(bass>=plan.root)bass-=12;
+ function pmAccompany(base,d,at,events){
+   const adaptive=majorModal(d);
+   // The bass is linked to the SAME actual root as the melody and voicing.
+   // No independent octave wrapping of either endpoint.
+   const bass=base-24;
    const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],slots:new Map(),d,base};
    pmVoices.push(...group);pmSyncExtensions(h,at,events[0]?.midi,true);
    pmScheduleHarmony(h,at,events);
@@ -2609,7 +2612,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        if(!await keysContext()||token!==pmGeneration||$('perspectivas').hidden)return null;
        if(!keep){
          const at=audio.currentTime+.035;
-         pmActiveHarmony=pmAccompany(base,d,at,[],base-24<28?12:0);
+         pmActiveHarmony=pmAccompany(base,d,at,[]);
        }
        pmManualGate(false,undefined,initialMidi);
        return token;
@@ -2652,10 +2655,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      const live=()=>token===pmGeneration&&pmPlaying;
      let harmony;
      if(transition){
-       const originMidi=pmMidi(origin.center),destMidi=pmMidi(center),bassShift=Math.min(originMidi,destMidi)-24<28?12:0;
+       const originMidi=pmMidi(origin.center),destMidi=pmMidi(center);
        const sourceEvent={index:0,idx:0,midi:originMidi,at,length:pmBeat-.055},arrivalEvent={index:0,idx:0,midi:destMidi,at:arrival,length:3*pmBeat-.075};
-       const source=pmAccompany(originMidi,origin.d,at,[sourceEvent],bassShift);
-       harmony=pmAccompany(destMidi,d,arrival,[arrivalEvent,...events],bassShift);
+       const source=pmAccompany(originMidi,origin.d,at,[sourceEvent]);
+       harmony=pmAccompany(destMidi,d,arrival,[arrivalEvent,...events]);
        // Semínima de partida + mínima pontuada de chegada; retomada da fundamental no próximo compasso.
        pmVoices.push(keyVoice(originMidi,at,sourceEvent.length,.116,'melody',-.035,{quickRelease:true}));
        pmVoices.push(keyVoice(destMidi,arrival,arrivalEvent.length,.116,'melody',.035,{quickRelease:true}));
@@ -2665,7 +2668,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
          releaseList(source.group);pmActiveHarmony=harmony;pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
          pmDegree=d;pmCenter=center;pmFocusNote=0;pmMelodyMidi=destMidi;$('pmTravelLine').setAttribute('opacity','0');pmRenderField();pmRenderMode();
          pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
-         pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]);pmRenderControls();
+         pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]+(transition.rebased?' · oitava ajustada':''));pmRenderControls();
        });
        cue(pmUiTimers,scaleAt,()=>{
          if(!live())return;pmBridge=false;
