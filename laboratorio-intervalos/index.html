@@ -2351,10 +2351,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(kind==='seventh'&&(st.sixth||st.minorSixth))return 0;
    if(kind==='third'&&st.sus4)return 0;
    if(kind==='sixth')return st.sixth||st.has(5)?1:0;
-   // Restore the original voicing slot whenever an extension is temporarily removed.
-   // In F7M(#11), a melodic C replaces B with C in the accompaniment as well.
+   // The upper root is redundant with a ninth; the bass keeps the root.
+   // The fifth may coexist with #11, provided the voicing itself is correctly ordered.
    if(kind==='root'&&st.has(1))return 0;
-   if(kind==='fifth'&&h.d!==6&&st.has(3)&&!st.sus4)return 0;
    if(kind==='extension')return st.has(entry.i)?1:0;
    return 1;
  }
@@ -2362,31 +2361,93 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const gate=v.gate;if(!gate)return;
    try{if(gate.cancelAndHoldAtTime)gate.cancelAndHoldAtTime(at);else{const old=gate.value;gate.cancelScheduledValues(at);gate.setValueAtTime(old,at)}gate.linearRampToValueAtTime(value,at+.055)}catch(e){}
  }
- function pmSyncExtensions(h,at){
-   const selected=pmExtensions[h.d];
+ // Build a coherent pitch disposition before applying the melodic correction.
+ // All notes retain their pitch classes; only their octave changes. A fifth and
+ // #11 can coexist as C–B (major seventh) rather than B–C (minor second/ninth).
+ function pmPlanVoicing(d,base,selected=pmExtensions[d]){
+   const tones=pmAllDegrees[d].tones||[0,4,7,11],anchor=60+mod(base-60,12);
+   const slots=[
+     {role:'root',pref:-12},{role:'third',pref:tones[1]-12},
+     {role:'fifth',pref:tones[2]-12},{role:'seventh',pref:tones[3]-12}
+   ];
+   if(majorModal(d))slots.push({role:'sixth',pref:-3});
+   for(const i of [1,3,5])if(selected.has(i)&&!(i===5&&majorModal(d)))slots.push({role:'ext'+i,pref:pmOffset(d,i)});
+   function coexist(a,b){
+     const k=[a.role,b.role];
+     // These pairs are alternatives in the same structural slot, never simultaneous.
+     return !(k.includes('root')&&k.includes('ext1')||
+       k.includes('third')&&k.includes('ext3')&&modalFunctions[d][3]==='4'||
+       k.includes('seventh')&&k.includes('ext5')&&d===1||
+       k.includes('seventh')&&k.includes('sixth')&&!selected.has(5));
+   }
+   let best=Infinity,solution=null;
+   function search(index,pitches,score){
+     if(score>=best)return;
+     if(index===slots.length){best=score;solution=pitches.slice();return}
+     const e=slots[index];
+     for(const v of [e.pref,e.pref-12,e.pref+12,e.pref-24,e.pref+24]){
+       if(v< -14||v>21)continue;
+       // Keep the triad in its natural lower register and search octave transfers
+       // mainly for added notes; never let a bad interval win for mere proximity.
+       let cost=score+Math.abs(v-e.pref)*(e.role.startsWith('ext')?.7:1.3);
+       for(let j=0;j<index;j++){
+         if(!coexist(slots[j],e))continue;
+         const diff=Math.abs(v-pitches[j]);
+         if(diff%12===1||diff===0)cost+=10000;
+         if(diff>20)cost+=(diff-20)*.25;
+       }
+       search(index+1,[...pitches,v],cost);
+     }
+   }
+   search(0,[],0);
+   return Object.fromEntries(slots.map((e,i)=>[e.role,anchor+(solution?solution[i]:e.pref)]));
+ }
+ const pmEntryRole=e=>e.kind==='extension'?'ext'+e.i:e.kind;
+ function pmCreatePad(h,entry,at,initialMidi=null,forceGate=null){
+   const volume=entry.kind==='root'?.071:entry.kind==='extension'?.063:.066,
+     pan=entry.kind==='root'?-.12:entry.kind==='fifth'?-.25:entry.kind==='seventh'||entry.kind==='sixth'?.22:entry.kind==='third'?.10:entry.i===1?-.17:entry.i===3?.16:.04;
+   return keyVoice(entry.midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,gate:forceGate??pmGateTarget(h,entry,initialMidi)});
+ }
+ function pmRemovePad(h,entry,at){
+   const old=entry.v;pmGateVoice(old,at,0);old.release(at+.055);h.group=h.group.filter(v=>v!==old);pmVoices=pmVoices.filter(v=>v!==old);
+ }
+ function pmSyncExtensions(h,at,initialMidi=null,scheduling=false){
+   const selected=pmExtensions[h.d],plan=pmPlanVoicing(h.d,h.base,selected);
    for(const [i,entry] of h.ext){
-     if(!selected.has(i)){entry.v.release();h.ext.delete(i);h.entries=h.entries.filter(x=>x!==entry);h.group=h.group.filter(x=>x!==entry.v);pmVoices=pmVoices.filter(v=>v!==entry.v)}
+     if(!selected.has(i)){pmRemovePad(h,entry,at);h.ext.delete(i);h.entries=h.entries.filter(x=>x!==entry)}
+   }
+   // Octave rebalancing is crossfaded instead of stopping the sustained harmony.
+   for(const entry of h.entries){
+     const midi=plan[pmEntryRole(entry)];
+     if(midi==null||entry.midi===midi)continue;
+     pmRemovePad(h,entry,at);
+     entry.midi=midi;entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
+     h.group.push(entry.v);pmVoices.push(entry.v);
+     if(entry.kind==='sixth')h.sixth=entry.v;
+     if(entry.kind==='seventh')h.seventh=entry.v;
    }
    for(const i of selected){
      if(h.ext.has(i)||(i===5&&h.sixth))continue;
-     const midi=h.base+pmOffset(h.d,i)-12,entry={midi,kind:'extension',i};
-     entry.v=keyVoice(midi,at,null,.063,'pad',i===1?-.17:i===3?.16:.04,{presence:true,voicingClarity:true,gate:0});
+     const entry={midi:plan['ext'+i],kind:'extension',i};
+     entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
      h.ext.set(i,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
    }
  }
  function pmAccompany(base,d,at,events,bassShift=0){
-   const data=pmAllDegrees[d],tones=data.tones||[0,4,7,11],adaptive=majorModal(d);
-   const voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10];
-   const group=[bassVoice(Math.max(25,base-24+bassShift),at)];
-   const h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],ext:new Map(),sixth:null,seventh:null,d,base};
-   const first=events[0],firstSixth=pmVerticalState(d,base,first?.midi).sixth;
-   voicing.forEach((midi,i)=>{
-     const entry={midi,kind:['root','fifth','seventh','third'][i]};
-     if(adaptive&&i===2){h.sixth=keyVoice(base-3,at+i*.012,null,.066,'pad',pan[i],{presence:true,voicingClarity:true,gate:firstSixth||pmExtensions[d].has(5)?1:0});group.push(h.sixth);h.entries.push({midi:base-3,kind:'sixth',v:h.sixth})}
-     const initial=pmGateTarget(h,entry,first?.midi),v=keyVoice(midi,at+i*.012,null,i===0?.071:.066,'pad',pan[i],{presence:true,voicingClarity:true,gate:initial});group.push(v);
-     entry.v=v;h.entries.push(entry);if(adaptive&&i===2)h.seventh=v;
+   const adaptive=majorModal(d),plan=pmPlanVoicing(d,base);
+   let bass=base-24+bassShift;
+   while(bass<28)bass+=12;
+   while(bass>=plan.root)bass-=12;
+   const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],ext:new Map(),sixth:null,seventh:null,d,base};
+   const first=events[0];
+   const roles=['root','fifth','seventh','third',...(adaptive?['sixth']:[])];
+   roles.forEach((kind,i)=>{
+     const entry={midi:plan[kind],kind};
+     entry.v=pmCreatePad(h,entry,at+i*.009,first?.midi);
+     h.group.push(entry.v);h.entries.push(entry);
+     if(kind==='sixth')h.sixth=entry.v;if(kind==='seventh')h.seventh=entry.v;
    });
-   pmVoices.push(...group);pmSyncExtensions(h,at);
+   pmVoices.push(...group);pmSyncExtensions(h,at,first?.midi,true);
    // Schedule the actual alternative voicing at each melody attack.
    for(const entry of h.entries){
      const gate=entry.v.gate;let value=pmGateTarget(h,entry,first?.midi),cursor=at;
