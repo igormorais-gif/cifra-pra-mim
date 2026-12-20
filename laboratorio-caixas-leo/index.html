@@ -91,7 +91,7 @@
 .arrival-live{display:block;padding:6px 8px;margin-top:7px;color:#f2c453;background:#292b31;border-radius:7px;min-height:28px;font-size:11px;font-weight:750}
 @media(max-width:670px){.arrival-rows{grid-template-columns:1fr}.arrival-panel{padding:12px 8px}.arrival-row{padding:8px 6px}.arrival-rail{height:91px}.arrival-cell{height:91px}.arrival-timing{font-size:10px}}
 
-/* Bumbo de referencia e acentos diferenciados da Ilha antiga */
+/* Bumbo de referência */
 .micro-kick{display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap;margin:9px 0 5px;padding:9px 10px;background:#262930;border:1px solid #484b56;border-radius:10px;color:#e7e8ee;font-size:12px}
 .micro-kick label{display:flex;gap:7px;align-items:center;font-weight:750}
 .micro-kick input[type=checkbox]{width:18px;height:18px;accent-color:#f2c453}
@@ -99,18 +99,11 @@
 .micro-kick output{font-size:11px;color:#f2c453;min-width:32px;font-variant-numeric:tabular-nums}
 .step.secondary{background:#f88c6217;border-bottom-color:#e89b6b}
 .step.secondary .stroke{color:#f6b080}
-.step.roll .stroke{font-size:11px;font-weight:900;letter-spacing:-.035em;color:#ead183}
-.step.roll-tail .stroke{color:#ead183}
 .arrival-dot[aria-hidden="true"]{opacity:0}
 .arrival-syllable{font-size:11px}
 
 .micro-kick select{background:#303239;color:#f6f3eb;border:1px solid #696b75;border-radius:8px;padding:7px 10px;min-height:38px;font:inherit;font-size:12px;font-weight:800;max-width:100%;cursor:pointer}
 .micro-kick .timbre-label{font-weight:750;color:#dddde4}
-.roll-level{padding:10px 12px 7px;background:#272930;border-top:1px solid #41444c;color:#e7e7ee;font-size:12px}
-.roll-level label{display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:800}
-.roll-level output{font-variant-numeric:tabular-nums;color:#f2c453}
-.roll-level input{width:100%;height:22px;accent-color:#f2c453}
-.roll-level .source{color:#b7bbc4;font-size:10px;line-height:1.45;margin:5px 0 0}
 
 .hat-panel{padding:12px;background:#1b2928;border:1px solid #4c7770;border-radius:12px;margin:11px 0;color:#d6f1e8}
 .hat-head,.hat-volume{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;font-size:12px}
@@ -173,7 +166,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .step.accent{background:#ff747919}.step.accent .stroke,.step.accent.active .stroke{color:var(--accent-note)}
 .step.accent .stroke::before{content:none}
 .step.ghost{background:#78b9ff13}.step.ghost .stroke,.step.ghost.active .stroke{color:var(--ghost-note)}
-.step.secondary .stroke{color:#f6b080}.step.roll .stroke,.step.roll-tail .stroke{color:#ead183;font-size:11px}
+.step.secondary .stroke{color:#f6b080}
 .step.active{outline:1px solid #faf5e9;border-bottom-color:#f2c453;box-shadow:inset 0 0 0 1px #f2c45330;background:#f2c45320}
 .step.active .stroke,.step.active .count{text-shadow:none}
 .step .beat-number{display:none}
@@ -181,7 +174,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .top-rhythm.rhythm-picker{padding:8px 12px 10px;border-bottom:1px solid #35363c}.practice-options{padding:10px 12px;display:grid;gap:9px;background:#17181d}
 .option-heading{font-size:12px;font-weight:700;color:#c8c8d1;white-space:nowrap}
 .rhythm-picker{padding:0;border:0;display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px}
-.rhythm-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.rhythm-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .rhythm-buttons button,.micromodes button{font-size:12px;min-height:36px;padding:7px 5px;border-radius:7px;min-width:0}
 .microtop{display:grid;grid-template-columns:76px 1fr;gap:6px}
 .micromodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
@@ -197,7 +190,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .mix-row input{width:100%;min-width:0;margin:0;accent-color:#f2c453;height:24px}
 .mix-row output{text-align:right;color:#f2c453;font-size:11px;font-variant-numeric:tabular-nums}
 .mix-select select{grid-column:2/4;min-width:0;font:inherit;background:#2b2c33;color:#f2f2ef;border:1px solid #62636b;border-radius:7px;padding:8px}
-.roll-level{border:0;border-radius:8px;padding:10px}.roll-level[hidden]{display:none}
 .nested-details{border-top:1px solid #383941;margin-top:5px;padding-top:3px}
 .nested-details>summary{cursor:pointer;padding:9px 0;color:#d3d4dc;font-weight:650;font-size:12px;margin:0}
 .hat-grid{margin-top:2px}.hat-step.off{opacity:.4}.hat-step.off i{background:none;border:1px solid #72958b}
@@ -265,7 +257,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
   <div class="rhythm-buttons" role="group" aria-label="Selecionar levada">
    <button type="button" data-rhythm="mocidade" aria-pressed="true">Mocidade</button>
    <button type="button" data-rhythm="reta" aria-pressed="false">Reta</button>
-   <button type="button" data-rhythm="ilha" aria-pressed="false">Ilha antiga</button>
   </div>
  </section>
 <div class="tempo-board">
@@ -297,7 +288,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
   <div class="mix-row"><label for="hatVolume">Hi-hat</label><input id="hatVolume" type="range" min="0" max="100" value="55" aria-label="Volume do hi-hat"><output id="hatVolumeValue">55%</output></div>
   <div class="mix-row"><label for="kickVolume">Clique / surdo</label><input type="range" min="0" max="100" value="45" step="1" id="kickVolume" aria-label="Volume do clique bumbo"><output id="kickVolumeValue" for="kickVolume">45%</output></div>
   <div class="mix-select"><label for="kickTimbre">Timbre do clique</label><select id="kickTimbre" aria-label="Timbre do clique de tempo"><option value="both" selected>Grave + madeira</option><option value="wood">Madeira (agudo)</option><option value="low">Bumbo grave</option></select></div>
-  <div class="roll-level" id="rollControls" hidden><label for="rollLevel">Rufada (Ilha) <output id="rollLevelValue">130%</output></label><input id="rollLevel" aria-label="Volume da rufada CRRRR" type="range" min="40" max="220" value="130" step="5"><p class="source" id="rollSourceStatus">Aguardando amostra de rufada.</p><p class="source">Iwan Sounds and DIY / Wikimedia Commons, CC0; fallback local.</p></div>
   <div class="mix-row"><label for="sync">Sincronia visual</label><input id="sync" aria-label="Ajuste visual de sincronia" type="range" min="-150" max="150" value="0" step="5"><output id="syncValue">0 ms</output></div>
   <details class="nested-details hat-details"><summary>Intensidades do hi-hat</summary><div id="hatGrid" class="hat-grid" aria-label="Ataques do hi-hat"></div><div id="hatSliders" class="hat-vol-sliders"></div><button type="button" class="hat-reset" id="hatRestore">Restaurar intensidades</button></details>
   <details class="nested-details"><summary>Programação do surdo</summary><div id="surdoPattern" class="surdo-pattern" aria-label="Oito ataques do surdo-bumbo em 16 posições"></div></details>
@@ -318,26 +308,14 @@ const SAMPLE_ACCENT_B64='AAAAHGZ0eXBNNEEgAAACAE00QSBpc29taXNvMgAABFNtb292AAAAbG1
 const RHYTHMS={
  mocidade:['TA','QUI','TI','CA','TI','QUI','TA','QUI','TI','QUI','TA','QUI','TI','CA','TI','QUI'],
  reta:['TA','QUI','TI','CA','TA','QUI','TI','CA','TA','QUI','TI','CA','TA','QUI','TI','CA'],
- ilha:['PA','CO','PA','PA','CO','PA','PA','CO','PA','CO','PA','PA','CO','CRRRR','','CO']
 };
-const ISLAND_ACCENT=[true,false,false,true,false,false,true,false,true,false,false,true,false,false,false,false];
-const ISLAND_VELOCITY=[1.00,.39,.76,.89,.35,.74,.84,.30,.86,.36,.70,.83,.35,.58,0,.31];
 let rhythmKind='mocidade';
 let STROKE=RHYTHMS.mocidade.slice();
 let SIDE=STROKE.map(s=>(s==='TA'||s==='TI')?'R':'L');
 let ACCENT=STROKE.map(s=>s==='TA'||s==='CA');
 let DYNAMIC=STROKE.map((s,i)=>ACCENT[i]?'accent':'ghost');
-let VELOCITY=STROKE.map(()=>1);
 function accentGain(index){
  const syllable=STROKE[index%16];
- if(rhythmKind==='ilha'){
-  const k=index%16,v=ISLAND_VELOCITY[k],kind=DYNAMIC[k];
-  if(!syllable)return 0;
-  if(syllable==='CRRRR')return .62*v;
-  if(kind==='accent')return .80*(.87+.13*v);
-  if(kind==='secondary')return .70*(.86+.14*v);
-  return ghostLevel*(.90+.10*v);
- }
  return syllable==='TA'?.80:syllable==='CA'?.74:ghostLevel;
 }
 const POSITIONS=['1','e','&','a','2','e','&','a'];
@@ -349,9 +327,8 @@ let bpm=DEFAULT_BPM, syncMs=0, ctx=null, samples=null, running=false, loading=fa
 let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
 let microMode='shifted',loopParts=[];
-let ghostLevel=.62; // QUI/TI equilibrados; CO da Ilha preserva dinamica relativa
+let ghostLevel=.62; // QUI/TI equilibrados
 let kickOn=false,kickLevel=.45,kickTone='both',kickBus=null;
-let rollLevel=1.30,rollSample=null;
 
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
 let hatLevels=HAT_SOURCE.slice(),hatOn=false,hatLevel=.55,hatBus=null,hatHighlighted=-1;
@@ -416,15 +393,15 @@ function renderPatternMeter(){
  E('meter').innerHTML=[0,1].map(bar=>
   '<div class="measure" role="group" aria-label="Compasso '+(bar+1)+'">'+
   STROKE.slice(bar*8,bar*8+8).map((syllable,k)=>{
-   const i=bar*8+k,continuation=rhythmKind==='ilha'&&i===14;
-   const roll=rhythmKind==='ilha'&&i===13;
-   const dynamic=DYNAMIC[i],cls=dynamic+(roll?' roll':continuation?' roll-tail':'');
-   const audibleText=continuation?'continuação da rufada':syllable;
+   const i=bar*8+k;
+
+   const dynamic=DYNAMIC[i],cls=dynamic;
+   const audibleText=syllable;
    return '<div class="step '+cls+'" id="step'+i+'" aria-label="'+audibleText+
     ' · '+(dynamic==='accent'?'acento principal':dynamic==='secondary'?'acento secundário':'toque leve')+'">'+
     (i%4===0?'<span class="beat-number" id="beat'+(i/4)+'" aria-hidden="true">'+(i/4+1)+'</span>':'')+
     '<span class="count">'+['1','e','&','a','2','e','&','a'][k]+'</span>'+
-    '<span class="stroke">'+(continuation?'~':syllable)+'</span></div>';
+     '<span class="stroke">'+syllable+'</span></div>';
   }).join('')+'</div>'
  ).join('');
  currentActive=-1;
@@ -447,48 +424,6 @@ function sampleAttack(buffer){
   return {offset:0,onset:0};
 }
 
-const ROLL_CC0_URL='https://upload.wikimedia.org/wikipedia/commons/c/c4/Drum_Roll_Intro.ogg';
-async function loadAcousticRoll(){
- try{
-  if(!window.fetch||!window.AbortController)throw Error('Sem suporte a download');
-  const controller=new AbortController();
-  const timeout=setTimeout(()=>controller.abort(),5000);
-  let response;
-  try{
-   response=await fetch(ROLL_CC0_URL,{mode:'cors',cache:'force-cache',signal:controller.signal});
-  }finally{clearTimeout(timeout);}
-  if(!response.ok)throw Error('HTTP '+response.status);
-  const bytes=await response.arrayBuffer();
-  const audio=await ctx.decodeAudioData(bytes);
-  const channel=audio.getChannelData(0),sr=audio.sampleRate;
-  const length=Math.round(.275*sr),step=Math.round(.044*sr);
-  if(channel.length<length*2)throw Error('Sample curto');
-  let best=-1,start=0;
-  const stop=Math.min(channel.length-length-Math.round(.2*sr),Math.floor(channel.length*.83));
-  for(let i=Math.round(.18*sr);i<stop;i+=step){
-   let sq=0,peak=0,n=0;
-   for(let j=i;j<i+length;j+=8){const v=channel[j];sq+=v*v;peak=Math.max(peak,Math.abs(v));n++;}
-   const rms=Math.sqrt(sq/Math.max(1,n));
-   const score=rms/(1+.18*Math.max(0,peak/(rms+.0001)-3));
-   if(score>best){best=score;start=i;}
-  }
-  const values=new Float32Array(length);
-  let sq=0,peak=0;
-  for(let i=0;i<length;i++){
-   const v=channel[start+i];values[i]=v;sq+=v*v;peak=Math.max(peak,Math.abs(v));
-  }
-  const rms=Math.sqrt(sq/length);
-  if(rms<.002)throw Error('Trecho silencioso');
-  const scale=Math.min(.23/(rms+.00001),.68/(peak+.00001));
-  for(let i=0;i<length;i++)values[i]*=scale;
-  rollSample={data:values,rate:sr};
-  E('rollSourceStatus').textContent='Rufada de gravação real CC0 carregada';
- }catch(err){
-  rollSample=null;
-  E('rollSourceStatus').textContent='Rufada local: gravação externa indisponível';
-  console.info('Rufada real indisponível:',err.message);
- }
-}
 
 async function ensureAudio(){
   ctx??=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
@@ -501,7 +436,6 @@ async function ensureAudio(){
     ctx.decodeAudioData(bufferFromBase64(SAMPLE_ACCENT_B64))
   ]);
   samples={ghost:{buffer:ghost,...sampleAttack(ghost)},accent:{buffer:accent,...sampleAttack(accent)}};
-  loadAcousticRoll().then(()=>{if(running&&rhythmKind==='ilha')launchLoop();});
 }
 function outputClock(){
   if(!ctx)return 0;
@@ -558,7 +492,7 @@ function renderLoopBuffers(){
   const v=hatLevels[i%16]/100;if(v===0)continue;
   const kind=DYNAMIC[i%16],sample=kind==='accent'||kind==='secondary'?samples.accent:samples.ghost;
   // Ancora o ataque à primeira transiente detectada do sample, após o preroll.
-  const sampleLead=!STROKE[i%16]||STROKE[i%16]==='CRRRR'?0:Math.max(0,(sample.onset??sample.offset)-sample.offset);
+   const sampleLead=Math.max(0,(sample.onset??sample.offset)-sample.offset);
   const base=hitFrames[i]+Math.round(sampleLead*rate);
   const dur=Math.min(unit*.80,i%4===0?.069:.046);
   let seed=(0x152491+i*1037)|0,low=0,high=0;
@@ -574,69 +508,16 @@ function renderLoopBuffers(){
  }
 
 
- function addRecordedRoll(start,duration){
-  if(!rollSample)return false;
-  const input=rollSample.data;
-  const count=Math.max(2,Math.round(duration*rate));
-  const begin=Math.round(start*rate);
-  for(let p=0;p<count;p++){
-   const t=p/rate;
-   const index=p/(count-1)*(input.length-1);
-   const ix=Math.floor(index),fraction=index-ix;
-   const value=input[ix]*(1-fraction)+input[Math.min(ix+1,input.length-1)]*fraction;
-   const attack=Math.sin(Math.PI/2*Math.min(1,t/.007));
-   const release=Math.sin(Math.PI/2*Math.min(1,(duration-t)/.023));
-   const amplitude=rollLevel*attack*Math.max(0,release);
-   data[((begin+p)%frames+frames)%frames]+=value*amplitude;
-  }
-  return true;
- }
-
- function addBuzzRoll(start,duration,velocity){
-  // Rufada prensada feita apenas com a propria gravacao acustica da caixa.
-  // Microrebotes sobrepostos e suavizados: sem ruido sintetico e sem "tatata".
-  const begin=Math.round(start*rate),base=samples.ghost.buffer;
-  const source=base.getChannelData(0),sr=base.sampleRate;
-  const initial=Math.floor(samples.ghost.offset*sr);
-  if(source.length-initial<=3)return;
-  const touches=[0,.097,.205,.312,.431,.552,.674,.793,.885];
-  const velocities=[.77,.89,.95,1,.97,.91,.83,.73,.58];
-  const grainLength=Math.min(.076,Math.max(.047,duration*.255));
-  const count=Math.ceil(duration*rate),smooth=1-Math.exp(-2*Math.PI*5350/rate);
-  const offsets=[.004,.009,.015,.021,.013,.019,.011,.025,.017];
-  const rates=[1,.986,1.018,1.004,.976,1.012,.996,1.025,.992];
-  const gain=.57*(.80+.20*velocity)*rollLevel*2.65;
-  let filtered=0;
-  for(let p=0;p<count;p++){
-   const t=p/rate,u=t/duration;
-   const opening=Math.sin(.5*Math.PI*Math.min(1,t/.013));
-   const closing=Math.sin(.5*Math.PI*Math.min(1,(duration-t)/.038));
-   const phraseEnv=Math.max(0,opening*closing*(.88+.12*Math.sin(Math.PI*u)));
-   let sum=0;
-   for(let g=0;g<touches.length;g++){
-    const local=t-touches[g]*duration;
-    if(local<0||local>=grainLength)continue;
-    const w=Math.sin(Math.PI*local/grainLength);
-    const at=initial+(offsets[g]+local*rates[g])*sr;
-    const ix=Math.floor(at);
-    if(ix+1>=source.length)continue;
-    const frac=at-ix,v=source[ix]*(1-frac)+source[ix+1]*frac;
-    sum+=v*w*w*velocities[g];
-   }
-   filtered+=smooth*(sum-filtered);
-   data[((begin+p)%frames+frames)%frames]+=filtered*gain*phraseEnv;
-  }
- }
  function addSample(which,startTime,vol,kind,cap){
   const input=which.buffer.getChannelData(0),inputRate=which.buffer.sampleRate;
   const trim=which.offset*inputRate,speed=1;
   const first=Math.round(startTime*rate);
   const strong=kind==='accent'||kind==='secondary';
-  const duration=Math.min(cap||.2,kind==='accent'?.195:kind==='secondary'?.171:kind==='roll'?.075:.150);
+   const duration=Math.min(cap||.2,kind==='accent'?.195:kind==='secondary'?.171:.150);
   const length=Math.min(Math.ceil(duration*rate),Math.floor((input.length-trim)/inputRate/speed*rate));
-  const hold=kind==='accent'?.098:kind==='secondary'?.084:kind==='roll'?.023:.066;
-  const decay=kind==='accent'?.023:kind==='secondary'?.025:kind==='roll'?.013:.030;
-  const attack=strong?.0023:kind==='roll'?.003:.001;
+   const hold=kind==='accent'?.098:kind==='secondary'?.084:.066;
+   const decay=kind==='accent'?.023:kind==='secondary'?.025:.030;
+   const attack=strong?.0023:.001;
   const cutoff=strong?7600:11000,alpha=1-Math.exp(-2*Math.PI*cutoff/rate);
   let smoothed=0;
   for(let p=0;p<length;p++){
@@ -652,17 +533,7 @@ function renderLoopBuffers(){
   }
  }
  for(let i=0;i<steps;i++){
-  const k=i%16,syllable=STROKE[k],start=hitTimes[i];
-  if(!syllable)continue; // Ilha: 14ª posição sustenta a rufada, sem novo golpe.
-  if(rhythmKind==='ilha'&&syllable==='CRRRR'){
-   // A rufada dura duas semicolcheias, e a posicao 14 e sustentacao.
-   // Sem tiros separados. Finaliza ligeiramente antes do CO seguinte.
-   // Microtiming pode adiantar o CO: a rufada deve terminar ANTES dele.
-   const coTime=(i+2)*unit+activeOffset(i+2);
-   const len=Math.max(.065,coTime-start-.014);
-   if(!addRecordedRoll(start,len))addBuzzRoll(start,len,ISLAND_VELOCITY[13]);
-   continue;
-  }
+   const k=i%16,start=hitTimes[i];
   const kind=DYNAMIC[k],sample=(kind==='accent'||kind==='secondary')?samples.accent:samples.ghost;
   addSample(sample,start,accentGain(k),kind);
  }
@@ -755,7 +626,7 @@ function stopLoop(){
 /* Visual de microtiming com 4 tempos: referencia fixa, ataques deslocados e
    cursor movido pelo relogio real da saida de audio, sem alterar o som. */
 let arrivalScale='real',arrivalSignature='',arrivalLastHit=-1;
-const arrivalColors={TA:'#ff7479',CA:'#ff7479',QUI:'#78b9ff',TI:'#78b9ff',PA:'#ff7479',CO:'#78b9ff',CRRRR:'#ead183'};
+const arrivalColors={TA:'#ff7479',CA:'#ff7479',QUI:'#78b9ff',TI:'#78b9ff'};
 function buildArrivalRows(){
  const root=E('arrivalRows');if(!root)return;
  root.textContent='';
@@ -840,16 +711,14 @@ function setRhythm(kind){
  if(!RHYTHMS[kind]||kind===rhythmKind)return;
  rhythmKind=kind;
  STROKE=RHYTHMS[kind].slice();
- SIDE=STROKE.map(s=>kind==='ilha'?(s==='PA'||s==='CRRRR'?'R':s==='CO'?'L':null):(s==='TA'||s==='TI'?'R':'L'));
- ACCENT=kind==='ilha'?ISLAND_ACCENT.slice():STROKE.map(s=>s==='TA'||s==='CA');
- DYNAMIC=STROKE.map((s,i)=>kind==='ilha'?(ACCENT[i]?'accent':s==='PA'?'secondary':'ghost'):(ACCENT[i]?'accent':'ghost'));
- VELOCITY=kind==='ilha'?ISLAND_VELOCITY.slice():STROKE.map(()=>1);
+ SIDE=STROKE.map(s=>(s==='TA'||s==='TI')?'R':'L');
+ ACCENT=STROKE.map(s=>s==='TA'||s==='CA');
+ DYNAMIC=STROKE.map((s,i)=>ACCENT[i]?'accent':'ghost');
  renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
- E('drumMark').textContent=kind==='ilha'?'CAIXA · UNIÃO DA ILHA':kind==='reta'?'CAIXA · RETA':'CAIXA · MOCIDADE';
- E('rollControls').hidden=kind!=='ilha';
- if(kind==='reta'||kind==='ilha'){
-  microMode=kind==='reta'?'shifted':'straight';
+ E('drumMark').textContent=kind==='reta'?'CAIXA · RETA':'CAIXA · MOCIDADE';
+ if(kind==='reta'){
+  microMode='shifted';
   document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro===microMode)));
   updateHatGrid();
  }
@@ -953,23 +822,6 @@ syncSlider.addEventListener('input',()=>{
 });
 function point(side,ph){
  const left=side==='L';
- if(rhythmKind==='ilha'){
-  // A Ilha não alterna as mãos: PA e CRRRR na direita, CO na esquerda.
-  const hits=SIDE.map((s,i)=>s===side?i:-1).filter(i=>i>=0);
-  let prev=hits[hits.length-1]-16,next=hits[0]+16;
-  for(const t of hits){if(t<=ph)prev=t;else{next=t;break;}}
-  const travel=Math.max(.001,next-prev),u=clamp((ph-prev)/travel,0,1);
-  const crest=Math.pow(Math.sin(Math.PI*u),.76),k=next%16;
-  const primary=ACCENT[k],secondary=DYNAMIC[k]==='secondary',velocity=VELOCITY[k];
-  const height=primary?245+37*velocity:secondary?174+48*velocity:34+36*velocity;
-  let lift=crest*height;
-  if(side==='R'&&ph>=13&&ph<15){
-   lift=8+16*(.5+.5*Math.sin((ph-13)*Math.PI*10));
-  }
-  const tipX=left?285:405,tipY=326-lift,gripX=left?168:522;
-  const gripY=518-lift*(primary?.67:secondary?.57:.44);
-  return {tipX,tipY,gripX,gripY,lift,syllable:STROKE[k]};
- }
  const offset=left?1:0,segment=((ph-offset)/2%1+1)%1;
  const crest=Math.pow(Math.sin(Math.PI*segment),.76);
  const prev=Math.floor((ph-offset)/2)*2+offset,next=prev+2;
@@ -1057,11 +909,6 @@ reset.addEventListener('click',()=>{
 document.querySelectorAll('[data-micro]').forEach(button=>{
  button.addEventListener('click',()=>setMicroMode(button.dataset.micro));
 });
-E('rollLevel').addEventListener('input',event=>{
- rollLevel=Number(event.target.value)/100;
- E('rollLevelValue').textContent=Math.round(rollLevel*100)+'%';
-});
-E('rollLevel').addEventListener('change',()=>{if(running&&rhythmKind==='ilha')launchLoop();});
 E('ghostLevel').addEventListener('input',event=>{
  ghostLevel=Number(event.target.value)/100;
  E('ghostLevelVal').textContent=Math.round(ghostLevel*100)+'%';
