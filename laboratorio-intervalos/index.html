@@ -552,8 +552,9 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-wheel .pm-route,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-route{display:grid;grid-template-columns:minmax(0,1fr) .95em;align-items:center;column-gap:2px;padding:0 4px}
 #perspectivas .pm-route .pm-interval-name{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #perspectivas .pm-route .pm-arrow{text-align:center;line-height:1}
+#modalGame{margin:0}#modalGame .pista-tools{display:flex;justify-content:flex-end;margin:-6px 0 6px}#modalGame .pista-tools a{font-size:12px;font-weight:650;color:#57635c;text-decoration:none;padding:7px 0;text-align:right}#modalGameFrame{display:block;width:100%;height:clamp(610px,85svh,790px);min-height:610px;border:0;border-radius:12px;background:#f7f4ed}@media(max-width:760px){main nav #tabModalGame{grid-column:1/-1}#modalGameFrame{height:clamp(610px,86svh,740px)}#modalGame .pista-tools{margin:0 0 4px}}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
-<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
+<nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button><button id="tabModalGame">8. Perspectivas Modais (<em>Game</em>)</button></nav>
 <section id="map">
 <div class="mapControls"><label>Referência<select id="root"></select></label><label>Intervalo<select id="mapChoice"></select></label><button id="mapDir" aria-label="Alternar direção do intervalo">↑ Acima</button></div>
 <div class="selectionRow"><div id="mapNote" role="status"></div><button id="solo" aria-pressed="false" disabled>Isolar nota</button></div>
@@ -745,6 +746,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <button id="ciNew" class="ci-next">↻ Novo sorteio</button>
 </section>
 <section id="pistaSonora" hidden aria-label="Pista Intervalar (Game)"><div class="pista-tools"><a href="../salto-intervalar/?v=pista-intervalar" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div><iframe id="pistaFrame" title="Pista Intervalar (Game)" data-src="../salto-intervalar/?embed=1&amp;v=pista-intervalar" allow="autoplay" referrerpolicy="same-origin"></iframe></section>
+<section id="modalGame" hidden aria-label="Perspectivas Modais (Game)"><div class="pista-tools"><a href="../salto-intervalar/?mode=modal&amp;v=modal-game-1" target="_blank" rel="noopener">Abrir em tela cheia ↗</a></div><iframe id="modalGameFrame" title="Perspectivas Modais (Game)" data-src="../salto-intervalar/?mode=modal&amp;embed=1&amp;v=modal-game-1" allow="autoplay; microphone" referrerpolicy="same-origin"></iframe></section>
 <section id="perspectivas" hidden aria-label="Perspectivas Intervalares dos Modos">
  <div class="pm-heading"><h2>Perspectivas Modais</h2></div>
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
@@ -893,7 +895,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite"></p>
  </div>
 </section>
-<footer><span id="pmCredit" hidden>Perspectivas Intervalares dos Modos · Igor Morais</span><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
+<footer><span id="pmCredit" hidden>Perspectivas Intervalares dos Modos · Igor Morais</span><span id="ciCredit" hidden>Campo harmônico maior · Igor Morais</span><span id="earCredit" hidden>Internalização de intervalos · Igor Morais · Versões didáticas para piano<span hidden id="earSourceWrap"> · <a id="earSource" href="https://www.jazzbossa.com/intervalos-musicais/descendentes/" target="_blank" rel="noopener">JazzBossa ↗</a></span></span><span id="pistaCredit" hidden>Pista Intervalar (<em>Game</em>) · Igor Morais</span><span id="modalGameCredit" hidden>Perspectivas Modais (<em>Game</em>) · Igor Morais</span><span id="credits">Referência pedagógica: Sérgio Benevenuto · <span id="book">Clareando os Intervalos</span></span><details><summary>Sons do violão e do piano</summary>FluidR3 GM · Frank Wen · <a href="https://github.com/gleitz/midi-js-soundfonts">MIDI.js Soundfonts</a> · <a href="https://creativecommons.org/licenses/by/3.0/us/">CC BY 3.0</a> · Amostras ajustadas e comprimidas.</details></footer></main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, rand=n=>Math.floor(Math.random()*n);
@@ -923,7 +925,7 @@ function playFallback(items){stop();let token=run;const AC=window.AudioContext||
 const tuningMidi=[64,59,55,50,45,40];
 const roots=[];letters.forEach((l,i)=>[-1,0,1].forEach(a=>roots.push({name:l+(a<0?'♭':a>0?'♯':''),pc:mod(natural[i]+a,12)})));
 $('root').innerHTML=roots.map((r,i)=>'<option value="'+i+'">'+r.name+'</option>').join('');$('root').value=roots.findIndex(r=>r.name==='C');
-let pistaActive=false;
+let pistaActive=false,modalGameActive=false;
 function sendPistaState(){const frame=$('pistaFrame');if(frame.getAttribute('src')&&frame.contentWindow)frame.contentWindow.postMessage({type:'pista-sonora:active',active:pistaActive},location.origin)}
 function showPista(active){
  pistaActive=active;$('pistaSonora').hidden=!active;$('pistaCredit').hidden=!active;$('tabPista').classList.toggle('active',active);
@@ -933,8 +935,17 @@ function showPista(active){
  sendPistaState();
 }
 $('pistaFrame').addEventListener('load',sendPistaState);
-function tab(n){stop();if(n!==4&&$('ciJourney').dataset.phase==='depart')$('ciJourney').dataset.phase='ready';showPista(n===5);$('perspectivas').hidden=n!==6;$('pmCredit').hidden=n!==6;$('tabPerspectivas').classList.toggle('active',n===6);if(n===6&&location.hash!=='#perspectivas-modais')history.replaceState(null,'','#perspectivas-modais');else if(n!==6&&location.hash==='#perspectivas-modais')history.replaceState(null,'',location.pathname+location.search);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5||n===6;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
-$('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);$('tabPista').onclick=()=>tab(5);
+function sendModalGameState(){const f=$('modalGameFrame');if(f.getAttribute('src')&&f.contentWindow)f.contentWindow.postMessage({type:'pista-sonora:active',active:modalGameActive},location.origin)}
+function showModalGame(active){
+ modalGameActive=active;$('modalGame').hidden=!active;$('modalGameCredit').hidden=!active;$('tabModalGame').classList.toggle('active',active);
+ const f=$('modalGameFrame');if(active&&!f.getAttribute('src'))f.setAttribute('src',f.dataset.src);
+ if(active&&location.hash!=='#perspectivas-modais-game')history.replaceState(null,'','#perspectivas-modais-game');
+ else if(!active&&location.hash==='#perspectivas-modais-game')history.replaceState(null,'',location.pathname+location.search);
+ sendModalGameState();
+}
+$('modalGameFrame').addEventListener('load',sendModalGameState);
+function tab(n){stop();if(n!==4&&$('ciJourney').dataset.phase==='depart')$('ciJourney').dataset.phase='ready';showPista(n===5);showModalGame(n===7);$('perspectivas').hidden=n!==6;$('pmCredit').hidden=n!==6;$('tabPerspectivas').classList.toggle('active',n===6);if(n===6&&location.hash!=='#perspectivas-modais')history.replaceState(null,'','#perspectivas-modais');else if(n!==6&&location.hash==='#perspectivas-modais')history.replaceState(null,'',location.pathname+location.search);$('cadeI').hidden=n!==4;$('ciCredit').hidden=n!==4;$('tabCadeI').classList.toggle('active',n===4);$('ear').hidden=n!==3;$('earCredit').hidden=n!==3;$('credits').hidden=n===3||n===4||n===5||n===6||n===7;$('tabEar').classList.toggle('active',n===3);$('game').hidden=n!==2;$('tabGame').classList.toggle('active',n===2);$('book').textContent=n===2?'O Mapa dos Acordes · p. 33':'Clareando os Intervalos';$('map').hidden=n!==0;$('exercise').hidden=n!==1;$('tabMap').classList.toggle('active',n===0);$('tabEx').classList.toggle('active',n===1);syncDockSpace()}
+$('tabMap').onclick=()=>tab(0);$('tabEx').onclick=()=>tab(1);$('tabPista').onclick=()=>tab(5);$('tabModalGame').onclick=()=>tab(7);
 const acc=a=>a===-2?'♭♭':a===-1?'♭':a===1?'♯':a===2?'𝄪':'', pitch=n=>12*(Math.floor(n.d/7)+1)+natural[mod(n.d,7)]+n.a;
 const name=n=>pt[mod(n.d,7)]+acc(n.a)+(Math.floor(n.d/7)-1);
 function interval(a,b){let n=Math.abs(b.d-a.d)+1,st=Math.abs(pitch(b)-pitch(a)),base=natural[(n-1)%7]+12*Math.floor((n-1)/7),diff=st-base;return {n,st,dir:Math.sign(pitch(b)-pitch(a)),label:(diff<0?'♭'.repeat(-diff):'♯'.repeat(diff))+n}}
@@ -2889,6 +2900,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
 })();
 if(location.hash==='#pista-sonora')tab(5);
 if(location.hash==='#perspectivas-modais')tab(6);
+if(location.hash==='#perspectivas-modais-game')tab(7);
 </script><!-- Copyright © 2000-2002, 2008 Frank Wen
  Permission is hereby granted, free of charge, to any person
  obtaining a copy of this software and associated documentation
