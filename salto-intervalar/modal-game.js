@@ -118,6 +118,13 @@ function mgHarmonicPlan(d,root,previous=null,bassOverride=null){
  }
  visit(0,[],0);return best;
 }
+function mgReferenceMidi(){return mg.referenceMidi??48}
+function mgCalibrationTarget(p){
+ if(!p)return null;
+ if(mg.referenceMidi==null)return Math.round(p.midi);
+ // The singer chooses the octave, but not a different chromatic note.
+ return mg.referenceMidi+12*Math.round((p.midi-mg.referenceMidi)/12);
+}
 function mgCurrent(){return mg.targets?.[mg.index]||null}
 function mgStableReset(){mg.stableSince=0;mg.stableMidi=null;mg.goodFrames=0;mg.lastPitchGood=0;mg.pitchHistory=[]}
 function mgSetFeedback(t,k=''){const el=$('mgFeedback');if(el.textContent!==t)el.textContent=t;if(el.dataset.kind!==k)el.dataset.kind=k}
@@ -128,7 +135,7 @@ function mgRefresh(){
  const target=mgCurrent(),calibrating=state==='calibrating',n=mg.targets?.length||37,done=Math.min(mg.index||0,n);
  $('mgCount').textContent=(mg.completed||0)+'/'+((mg.route?.length||5)-1);
  $('mgNoteCount').textContent=done+'/'+n;
- $('mgTonic').textContent=mg.tonic?mgRealName(mg.tonic,true)+' maior':'Dó livre';
+ $('mgTonic').textContent=mg.tonic?mgRealName(mg.tonic,true)+' maior':mg.referenceMidi==null?'Dó livre':mgRealName(mgRootNote(mg.referenceMidi))+' maior';
  $('mgProgress').style.width=(100*done/n)+'%';
  $('progress').setAttribute('aria-valuenow',done);
  $('progress').setAttribute('aria-valuemax',n);
@@ -140,8 +147,9 @@ function mgRefresh(){
  }
  if(calibrating||!mg.tonic){
   $('mgStageName').textContent='Seu Dó de partida';
-  $('mgChord').textContent='Cante uma nota confortável';
-  $('mgTarget').textContent='Dó';$('mgTargetReal').textContent='A tonalidade será reconhecida';
+  const free=mg.referenceMidi==null,name=mgRealName(mgRootNote(mgReferenceMidi()));
+  $('mgChord').textContent=free?'Cante uma nota confortável':'Cante '+name+' na sua oitava';
+  $('mgTarget').textContent=mg.relative||free?'Dó':name;$('mgTargetReal').textContent=free?'A tonalidade será reconhecida':'Referência: '+mgRealName(mgRootNote(mgReferenceMidi()),true);
  }else if(target){
   const adapted=(target.d===0||target.d===3)&&target.i%7===0;
   $('mgStageName').textContent=target.bridge?'Salto · '+target.interval:target.returning?'Volta à fundamental · '+target.interval:MG_MODES[target.d]+' · ↑';
@@ -157,7 +165,7 @@ function mgRefresh(){
  $('mgListen').disabled=!(calibrating||target);
  $('mgReading').textContent=mg.relative?'Dó móvel':'Notas reais';
  $('mgReading').setAttribute('aria-pressed',String(mg.relative));
- $('mgHeadphones').checked=mg.headphones;if($('mgFull')){$('mgFull').checked=!!mg.complete;$('mgLengthChoice').hidden=state!=='ready'}
+ $('mgHeadphones').checked=mg.headphones;if($('mgFull')){$('mgFull').checked=!!mg.complete;$('mgLengthChoice').hidden=state!=='ready';$('mgKeyChoice').hidden=state!=='ready';$('mgKey').value=mg.referenceMidi==null?'free':String(mg.referenceMidi)}
 }
 function mgSetTuner(cents,heard){
  const v=Number.isFinite(cents)?clamp(cents,-100,100):0;
@@ -232,13 +240,15 @@ function mgPlayReference(){
  if(!sound){sound=true;$('sound').textContent='♪';$('sound').setAttribute('aria-pressed','true')}
  if(!ensureAudio())return;
  clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();
- const t=mgCurrent(),m=t?t.n.midi:48;
- mg.blockUntil=performance.now()+950;
- if(mg.tonic&&t)mgPlayHarmony(t.bridge&&mg.index?mg.targets[mg.index-1]:t,true);
- tone(m,0,.34,.13,true,.65);mgMix();
- // Do not score the reference key itself. Resume the continuous chord.
- mg.blockUntil=performance.now()+1000;
- if(!mg.tonic){mg.pulseTimer=setTimeout(mgSilenceForListen,700)}
+ const t=mgCurrent(),initial=!mg.tonic,m=initial?mgReferenceMidi():t?.n.midi??mgReferenceMidi();
+ const delay=initial?850:1000;
+ mg.blockUntil=performance.now()+delay;
+ if(!initial&&t)mgPlayHarmony(t.bridge&&mg.index?mg.targets[mg.index-1]:t,true);
+ // Dry, soft electric-key reference before the initial sung note; no long echo
+ // that could be mistaken for a voice. Later cues keep the established pad.
+ tone(m,0,initial?.40:.34,initial?.19:.13,!initial,.59);mgMix();
+ mg.blockUntil=performance.now()+delay;
+ if(initial){mg.pulseTimer=setTimeout(()=>{mgSilenceForListen();if(state==='calibrating')mgSetFeedback(mg.referenceMidi==null?'Sua vez! Cante seu Dó.':'Sua vez! Cante '+mgRealName(mgRootNote(m))+' na sua oitava.','ready')},delay)}
  mgSetFeedback('Ouça. Depois cante.','ready');
 }
 function mgVisualSetup(){
@@ -299,7 +309,7 @@ function mgAnalyze(time){
  }
  if(time<(mg.blockUntil||0)){return}
  const p=mgPitch(mg.buffer,ac.sampleRate);
- const target=state==='calibrating'?(p?Math.round(p.midi):null):mgCurrent()?.n.midi;
+ const target=state==='calibrating'?mgCalibrationTarget(p):mgCurrent()?.n.midi;
  if(target==null||!p||p.confidence<.72){
   if(time-(mg.lastPitchGood||0)>90)mgStableReset();
   if(time-(mg.lastTuner||0)>100){mg.lastTuner=time;mgSetTuner(null,null)}
@@ -318,7 +328,7 @@ function mgAnalyze(time){
  const vocal=(!chordPC||p.rms>=vocalFloor) && (!sounding||p.rms>=vocalFloor*.72);
  if(!vocal||Math.abs(cents)>tolerance||state==='calibrating'&&(target<32||target>76)){
   if(Math.abs(cents)>=50||time-(mg.lastPitchGood||0)>90)mgStableReset();
-  if(time-(mg.lastGood||0)>500&&vocal)mgSetFeedback(state==='calibrating'?'Sustente uma nota confortável.':Math.abs(cents)<100?(cents>0?'Um pouco mais grave.':'Um pouco mais agudo.'):'Siga a altura da próxima plataforma.','ready');
+  if(time-(mg.lastGood||0)>500&&vocal)mgSetFeedback(state==='calibrating'?(mg.referenceMidi==null?'Sustente uma nota confortável.':Math.abs(cents)<100?(cents>0?'Um pouco mais grave.':'Um pouco mais agudo.'):'Cante '+mgRealName(mgRootNote(mgReferenceMidi()))+' na sua oitava.'):Math.abs(cents)<100?(cents>0?'Um pouco mais grave.':'Um pouco mais agudo.'):'Siga a altura da próxima plataforma.','ready');
   return;
  }
  if(mg.stableMidi!==target||!mg.stableSince){mg.stableMidi=target;mg.stableSince=time;mg.goodFrames=1;mg.lastPitchGood=time;return}
@@ -343,13 +353,13 @@ async function mgBegin(){
   if(!ok)return;
   state=wasReady?'calibrating':'running';$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');
   mg.blockUntil=performance.now()+180;mgStableReset();
-  if(wasReady){mgStopAudio();mgSetFeedback('Cante e sustente seu Dó.','ready')}
+  if(wasReady){mgStopAudio();if(sound)mgPlayReference();else mgSetFeedback('Cante ou toque em Ouvir.','ready')}
   else{const t=mgCurrent();if(t?.bridge&&mg.index)mgPlayHarmony(mg.targets[mg.index-1]);else mgPlayHarmony(t);mgSetFeedback('Continue cantando.','ready')}
   mgRefresh();
  }catch(e){
   mgKillMic();mgStopAudio();state='paused';
   const denied=e?.name==='NotAllowedError';
-  $('mgLengthChoice').hidden=true;overlay('Microfone necessário',denied?'Permita o acesso ao microfone no Safari e tente outra vez.':e?.message||'Não foi possível ativar o microfone. Tente novamente.','Ativar microfone',mgBegin);
+  $('mgLengthChoice').hidden=true;$('mgKeyChoice').hidden=true;overlay('Microfone necessário',denied?'Permita o acesso ao microfone no Safari e tente outra vez.':e?.message||'Não foi possível ativar o microfone. Tente novamente.','Ativar microfone',mgBegin);
  }finally{mg.starting=false;$('overlayAction').disabled=false;if($('overlayAction').textContent==='Ativando…')$('overlayAction').textContent='Continuar'}
 }
 function modalPause(force=false,message=''){
@@ -361,14 +371,14 @@ function modalPause(force=false,message=''){
 function modalReset(){
  if(mg.starting)mg.micToken=(mg.micToken||0)+1;
  mgKillMic();mgStopAudio();
- const hp=!!mg.headphones,relative=mg.relative!==false,token=mg.micToken||0,complete=!!mg.complete;
- mg={route:mgShuffle(Math.random,complete),complete,targets:[],tonic:null,index:0,completed:0,pos:0,posFrom:0,posTo:0,posT:1,headphones:hp,relative,micToken:token,starting:false,blockUntil:0,visualShift:0,combo:0,echoFloor:0};
+ const hp=!!mg.headphones,relative=mg.relative!==false,token=mg.micToken||0,complete=!!mg.complete,referenceMidi=mg.referenceMidi===undefined?48:mg.referenceMidi;
+ mg={route:mgShuffle(Math.random,complete),complete,referenceMidi,targets:[],tonic:null,index:0,completed:0,pos:0,posFrom:0,posTo:0,posT:1,headphones:hp,relative,micToken:token,starting:false,blockUntil:0,visualShift:0,combo:0,echoFloor:0};
  // Draw a C-major preview while waiting for the singer's chosen starting note.
- mg.targets=mgJourney(mgRootNote(48),mg.route);mgVisualSetup();
+ mg.targets=mgJourney(mgRootNote(mgReferenceMidi()),mg.route);mgVisualSetup();
  state='ready';score=0;x=0;orchestrationLevel=0;sceneLevel=0;hairSize=1;hairTarget=1;burst=0;landBurst=0;angle=0;wheelSpin=0;victoryT=0;victoryShown=false;victorySilenced=false;lastHarmony=null;bedNotes=[];showHarmony('');
  $('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');
  mgRefresh();mgSetTuner(null,null);mgSetFeedback('Sua voz é o controle.','ready');
- overlay('Bora cantar?', 'Cante seu Dó e siga as plataformas. A harmonia vai mudar a cada novo modo.','Ativar microfone',mgBegin);$('mgLengthChoice').hidden=false;
+ overlay('Bora cantar?', 'Ouça a nota de partida, cante na sua oitava e siga as plataformas.','Ativar microfone',mgBegin);$('mgLengthChoice').hidden=false;$('mgKeyChoice').hidden=false;
 }
 function modalEmbedded(active){
  if(!active){if(state==='running'||state==='calibrating'||mg.starting)modalPause(true);else{mgKillMic();mgStopAudio()}}else drawModalScene();
@@ -387,7 +397,7 @@ function modalTick(dt){
  if(state==='victory'){
   victoryT+=dt;
   if(!victoryShown&&victoryT>VICTORY_REVEAL){
-   victoryShown=true;overlay('Você ganhou!',mg.completed+' modos cantados e uma cadência de volta ao I.','Nova partida',modalReset);$('mgLengthChoice').hidden=true;
+   victoryShown=true;overlay('Você ganhou!',mg.completed+' modos cantados e uma cadência de volta ao I.','Nova partida',modalReset);$('mgLengthChoice').hidden=true;$('mgKeyChoice').hidden=true;
   }
   if(!victorySilenced&&victoryT>6.7){victorySilenced=true;mgStopAudio()}
  }
@@ -456,8 +466,9 @@ function modalInit(){
  $('pause').onclick=()=>{if(state==='running'||state==='calibrating')modalPause();else if(state==='paused')mgBegin()};
  $('restart').onclick=modalReset;$('mgListen').onclick=mgPlayReference;
  $('mgReading').onclick=()=>{mg.relative=!mg.relative;mgRefresh()};
- $('mgHeadphones').onchange=e=>{mg.headphones=e.target.checked;clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();if(state==='running'&&mg.tonic){const t=mgCurrent();mgPlayHarmony(t?.bridge&&mg.index?mg.targets[mg.index-1]:t);mgMix()}mg.blockUntil=performance.now()+100};
- $('overlayAction').insertAdjacentHTML('beforebegin','<label id="mgLengthChoice" class="mg-length"><input type="checkbox" id="mgFull"> Jornada completa · 7 modos</label>');
- $('mgFull').onchange=e=>{if(state==='ready'){mg.complete=e.target.checked;modalReset()}};
+ $('mgHeadphones').onchange=e=>{mg.headphones=e.target.checked;if(state==='calibrating'){mgMix();return}clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();if(state==='running'&&mg.tonic){const t=mgCurrent();mgPlayHarmony(t?.bridge&&mg.index?mg.targets[mg.index-1]:t);mgMix()}mg.blockUntil=performance.now()+100};
+ $('overlayAction').insertAdjacentHTML('beforebegin','<label class="mg-key-choice" id="mgKeyChoice">Tom inicial <select id="mgKey" aria-label="Tom inicial">'+[48,49,50,51,52,53,54,43,44,45,46,47].map(m=>'<option value="'+m+'">'+mgRealName(mgRootNote(m))+' maior</option>').join('')+'<option value="free">Dó livre (pela voz)</option></select></label><label id="mgLengthChoice" class="mg-length"><input type="checkbox" id="mgFull"> Jornada completa · 7 modos</label>');
+ $('mgFull').onchange=e=>{if(state==='ready'&&!mg.starting){mg.complete=e.target.checked;modalReset()}};
+ $('mgKey').onchange=e=>{if(state==='ready'&&!mg.starting){mg.referenceMidi=e.target.value==='free'?null:Number(e.target.value);modalReset()}};
  modalReset();
 }
