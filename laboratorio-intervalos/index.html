@@ -519,6 +519,14 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-current-right #pmMelodyDirection{font-size:11px;line-height:1.15}
 #perspectivas .pm-note-guide{font-size:9px;line-height:1.25;justify-content:space-between}
 #perspectivas .pm-note-guide>span:first-child{flex:1}
+/* Smaller interval controls leave room for the direction of the actual branches. */
+#perspectivas .pm-wheel{max-width:550px}
+#perspectivas .pm-wheel .pm-spoke,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-spoke{width:clamp(41px,12%,65px);gap:7px}
+#perspectivas .pm-wheel .pm-route,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-route{height:clamp(24px,5.7vw,29px);padding:0 2px;gap:2px;font-size:clamp(11px,2.85vw,14px);box-shadow:none;border-color:color-mix(in srgb,var(--f) 85%,#d2cfc8)}
+#perspectivas .pm-wheel .pm-route[aria-pressed=true]{background:var(--f);color:var(--i);border-color:var(--f);box-shadow:0 0 0 1px #fffdf9}
+#perspectivas .pm-branch-path{animation:pmBranchReveal .48s ease-out both}
+@keyframes pmBranchReveal{from{stroke-dasharray:100 100;stroke-dashoffset:100;opacity:.55}to{stroke-dasharray:100 100;stroke-dashoffset:0;opacity:1}}
+@media(prefers-reduced-motion:reduce){#perspectivas .pm-branch-path{animation:none}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -2107,10 +2115,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return modalFunctions[d][i]==='6'?'ND':'NT';
  }
  // The applied voicing, not the selected extensions, determines the live chord symbol.
- function pmVerticalState(d,base,midi){
+ function pmVerticalState(d,base,midi,enabled=pmVertical){
    const added=pmExtensions[d],muted=new Set();
-   const rel=midi==null?null:mod(midi-base,12),sixth=pmVertical&&majorModal(d)&&rel===0;
-   if(pmVertical&&midi!=null)for(const i of added){
+   const rel=midi==null?null:mod(midi-base,12),sixth=enabled&&majorModal(d)&&rel===0;
+   if(enabled&&midi!=null)for(const i of added){
      const distance=mod(rel-pmOffset(d,i),12);
      if(distance===1||distance===11)muted.add(i);
    }
@@ -2180,10 +2188,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      if(i!==from){
        const ns='http://www.w3.org/2000/svg',id='pmEdgeArrow'+i;
        const marker=document.createElementNS(ns,'marker');
-       for(const [key,val] of Object.entries({id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:5,markerHeight:5,orient:'auto-start-reverse'}))marker.setAttribute(key,val);
+       for(const [key,val] of Object.entries({id,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:4.5,markerHeight:4.5,orient:'auto-start-reverse'}))marker.setAttribute(key,val);
        const head=document.createElementNS(ns,'path');head.setAttribute('d','M1 1 L9 5 L1 9 Z');head.setAttribute('fill',d.color);marker.append(head);lines.append(marker);
        const line=document.createElementNS(ns,'path');
-       for(const [key,val] of Object.entries({d:pmBranchPath(from,i),fill:'none',stroke:d.color,'stroke-opacity':.84,'stroke-width':2.8,'stroke-linecap':'round','stroke-linejoin':'round','marker-end':'url(#'+id+')'}))line.setAttribute(key,val);
+       for(const [key,val] of Object.entries({d:pmBranchPath(from,i),class:'pm-branch-path',pathLength:100,fill:'none',stroke:d.color,'stroke-opacity':.96,'stroke-width':3.3,'stroke-linecap':'round','stroke-linejoin':'round','marker-end':'url(#'+id+')'}))line.setAttribute(key,val);
        lines.append(line);
        const route=document.createElement('div');route.className='pm-spoke';
        route.style.setProperty('--f',d.color);route.style.setProperty('--i',d.ink);
@@ -2220,7 +2228,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      tile.querySelector('.modal-function').textContent=kind==='NE'?'('+fn+')':fn;
      tile.classList.toggle('incorporated',on);tile.classList.toggle('adapted-out',st.muted.has(i));
      tile.setAttribute('aria-pressed',String(on));
-     tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+pmKindName[kind]+(on?' · incorporada':'')+(st.muted.has(i)?' · retirada temporariamente pela adaptação vertical':'')+(pmIsAdded(i)?' · segure para '+(on?'retirar':'incorporar'):''));
+     tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+pmKindName[kind]+(on?' · incorporada':'')+(st.muted.has(i)?' · conduzida temporariamente pela adaptação vertical':'')+(pmIsAdded(i)?' · segure para '+(on?'retirar':'incorporar'):''));
    });
    const info=$('pmNoteInfo');info.hidden=pmFocusNote==null;
    if(pmFocusNote!=null){const kind=pmNoteKind(pmDegree,pmFocusNote),fn=modalFunctions[pmDegree][pmFocusNote];$('pmFocusKind').textContent=pmKindName[kind];$('pmFocusFn').textContent=kind==='NE'?'('+fn+')':fn;}
@@ -2346,8 +2354,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    });return out;
  }
  function pmOffset(d,i){return mod(pmScale[mod(d+i,7)]-pmScale[d],12)}
- function pmGateTarget(h,entry,midi){
-   const st=pmVerticalState(h.d,h.base,midi),kind=entry.kind;
+ function pmBaseGate(h,entry,midi,enabled=pmVertical){
+   const st=pmVerticalState(h.d,h.base,midi,enabled),kind=entry.kind;
    if(kind==='seventh'&&(st.sixth||st.minorSixth))return 0;
    if(kind==='third'&&st.sus4)return 0;
    if(kind==='sixth')return st.sixth||st.has(5)?1:0;
@@ -2356,6 +2364,62 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(kind==='root'&&st.has(1))return 0;
    if(kind==='extension')return st.has(entry.i)?1:0;
    return 1;
+ }
+ // Each adapted extension is treated as a voice, not merely as an omitted pitch.
+ function pmGateTarget(h,entry,midi){
+   const plan=pmVertical&&midi!=null?h.redirectPlans?.get(mod(midi-h.base,12)):null;
+   if(entry.kind==='redirect')return plan?.active.has(entry.key)?1:0;
+   if(plan?.suppressed.has(entry.kind))return 0;
+   return pmBaseGate(h,entry,midi);
+ }
+ function pmRedirectPlan(h){
+   const main=h.entries.filter(e=>e.kind!=='redirect'),plans=new Map(),wanted=new Map();
+   for(let j=0;j<7;j++){
+     const rel=pmOffset(h.d,j),melody=h.base+rel,st=pmVerticalState(h.d,h.base,melody,true);
+     const active=new Set(),suppressed=new Set(),moves=[];
+     const proposed=main.filter(e=>pmBaseGate(h,e,melody,true));
+     const sources=[...st.muted].map(i=>({i,source:main.find(e=>e.kind==='extension'&&e.i===i||i===5&&e.kind==='sixth'),
+       forced:i===1?'root':i===3&&modalFunctions[h.d][3]==='4'?'third':i===5&&h.d===1?'seventh':null}));
+     // If the sixth is already in the chosen voicing, the seventh must still
+     // lead somewhere rather than disappearing when the root is sung.
+     if(st.sixth&&st.has(5))sources.push({i:6,source:main.find(e=>e.kind==='seventh'),forced:null});
+     for(const {i,source,forced} of sources){
+       if(!source)continue;
+       const returning=forced?proposed.find(e=>e.kind===forced):null;
+       if(returning)proposed.splice(proposed.indexOf(returning),1);
+       const chordPCs=returning?[mod(returning.midi,12)]:[...new Set(proposed.filter(e=>['root','third','fifth','seventh','sixth'].includes(e.kind)).map(e=>mod(e.midi,12)))];
+       let best=null,cost=Infinity;
+       for(let n=Math.max(43,source.midi-24);n<=Math.min(90,source.midi+24);n++){
+         if(!chordPCs.includes(mod(n,12)))continue;
+         if(proposed.some(e=>{const delta=Math.abs(n-e.midi);return delta===0||delta%12===1}))continue;
+         const distance=mod(n-melody,12);
+         if(distance===1||distance===11)continue;
+         const score=Math.abs(n-source.midi)+(returning?0:distance===0?2.6:0)+Math.abs(n-64)*.012;
+         if(score<cost){best=n;cost=score}
+       }
+       if(best==null){if(returning)proposed.push(returning);continue}
+       moves.push({i,from:source.midi,to:best});
+       if(returning&&best===returning.midi){proposed.push(returning);continue}
+       if(returning)suppressed.add(returning.kind);
+       const key=i+':'+best,entry={key,kind:'redirect',i,midi:best};
+       active.add(key);proposed.push(entry);wanted.set(key,entry);
+     }
+     plans.set(rel,{active,suppressed,moves});
+   }
+   return {plans,wanted};
+ }
+ function pmBuildRedirects(h,at,initialMidi=null,scheduling=false){
+   const {plans,wanted}=pmRedirectPlan(h);
+   h.redirectPlans=plans;h.redirectEntries??=new Map();
+   for(const [key,entry] of h.redirectEntries){
+     if(wanted.has(key))continue;
+     pmRemovePad(h,entry,at);h.redirectEntries.delete(key);h.entries=h.entries.filter(e=>e!==entry);
+   }
+   for(const [key,entry] of wanted){
+     if(h.redirectEntries.has(key))continue;
+     entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
+     h.redirectEntries.set(key,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
+   }
  }
  function pmGateVoice(v,at,value){
    const gate=v.gate;if(!gate)return;
@@ -2404,7 +2468,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  const pmEntryRole=e=>e.kind==='extension'?'ext'+e.i:e.kind;
  function pmCreatePad(h,entry,at,initialMidi=null,forceGate=null){
-   const volume=entry.kind==='root'?.071:entry.kind==='extension'?.063:.066,
+   const volume=entry.kind==='root'?.071:(entry.kind==='extension'||entry.kind==='redirect')?.063:.066,
      pan=entry.kind==='root'?-.12:entry.kind==='fifth'?-.25:entry.kind==='seventh'||entry.kind==='sixth'?.22:entry.kind==='third'?.10:entry.i===1?-.17:entry.i===3?.16:.04;
    return keyVoice(entry.midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,gate:forceGate??pmGateTarget(h,entry,initialMidi)});
  }
@@ -2418,6 +2482,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }
    // Octave rebalancing is crossfaded instead of stopping the sustained harmony.
    for(const entry of h.entries){
+     if(entry.kind==='redirect')continue;
      const midi=plan[pmEntryRole(entry)];
      if(midi==null||entry.midi===midi)continue;
      pmRemovePad(h,entry,at);
@@ -2432,6 +2497,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
      h.ext.set(i,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
    }
+   pmBuildRedirects(h,at,initialMidi,scheduling);
  }
  function pmAccompany(base,d,at,events,bassShift=0){
    const adaptive=majorModal(d),plan=pmPlanVoicing(d,base);
