@@ -548,6 +548,10 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-wheel .pm-route[data-direction="down"] .pm-arrow,#perspectivas .pm-legend-down b{color:#9b3850}
 #perspectivas .pm-wheel .pm-route[aria-pressed="true"]{border-style:solid;background:var(--f);color:var(--i);border-color:var(--f)}
 #perspectivas .pm-wheel .pm-route[aria-pressed="true"] .pm-arrow{color:inherit}
+/* Align identical interval/direction columns in every branch pair. */
+#perspectivas .pm-wheel .pm-route,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-route{display:grid;grid-template-columns:minmax(0,1fr) .95em;align-items:center;column-gap:2px;padding:0 4px}
+#perspectivas .pm-route .pm-interval-name{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
+#perspectivas .pm-route .pm-arrow{text-align:center;line-height:1}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -757,7 +761,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <div id="pmField" class="pm-wheel-nodes" role="group" aria-label="Graus e intervalos do campo harmônico"></div>
     <svg class="pm-wheel-overlay" viewBox="0 0 460 460" aria-hidden="true"><circle id="pmTravelerHalo" cx="230" cy="230" r="10" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="230" cy="230" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/></svg>
   </div>
-  <div class="pm-wheel-legend"><span class="pm-legend-up"><b>↑</b> Acima</span><span class="pm-legend-down"><b>↓</b> Abaixo</span></div>
+  <div class="pm-wheel-legend"><span class="pm-legend-up">Acima <b>↑</b></span><span class="pm-legend-down">Abaixo <b>↓</b></span></div>
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
@@ -2289,8 +2293,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        for(const dir of [1,-1]){
          const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';b.dataset.direction=dir>0?'up':'down';
          b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(i)+' · '+modes[i]);b.setAttribute('aria-pressed','false');
-         const name=document.createElement('span');name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
-         b.append(arrow,name);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
+         const name=document.createElement('span');name.className='pm-interval-name';name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
+         b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
        }
        field.append(route);
      }
