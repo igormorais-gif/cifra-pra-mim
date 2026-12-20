@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101115"><title>Laboratório de Caixas — Mocidade Independente de Padre Miguel</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101115"><title>Laboratório de Caixas — Mocidade</title>
 <style>
-:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101115;color:#f3f2ed;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.shell{max-width:850px;margin:0 auto;padding:22px 14px 48px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#a9a9af;font-weight:700}h1{font-size:clamp(22px,4.6vw,32px);margin:7px 0 4px;letter-spacing:-.035em;font-weight:680}.sub{font-size:13px;color:#b5b5ba;margin:0 0 15px}.panel{background:#1a1b20;border:1px solid #37383d;border-radius:18px;overflow:hidden;box-shadow:0 16px 45px #0003}.stage{width:100%;display:block;overflow:hidden;aspect-ratio:690 / 620;background:#101116}.bar{display:flex;justify-content:flex-start;align-items:center;flex-wrap:wrap;gap:10px;padding:8px 0 12px;border-top:0}.btn{border:0;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:750;font-size:15px;padding:13px 20px;min-height:48px;background:#f2c453;color:#191919;min-width:145px}.btn.alt{background:#303138;color:#f3f3f3;min-width:48px;padding:13px 16px}.btn:disabled{opacity:.6}.status{text-align:center;color:#afabb0;font-size:12px;padding:0 14px 15px;min-height:32px}.err{color:#f3a7a7}.foot{color:#a4a4aa;font-size:12px;line-height:1.55;margin:13px 4px 0}.mark{font-size:11px;letter-spacing:.08em;fill:#aaa;font-weight:700}@media(max-width:500px){.shell{padding:11px 8px 32px}.bar{padding:12px}.stage{aspect-ratio:690 / 620}.btn{font-size:14px}}
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101115;color:#f3f2ed;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.shell{max-width:850px;margin:0 auto;padding:22px 14px 48px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#a9a9af;font-weight:700}h1{font-size:clamp(22px,4.6vw,32px);margin:7px 0 4px;letter-spacing:-.035em;font-weight:680}.sub{font-size:13px;color:#b5b5ba;margin:0 0 15px}.panel{background:#1a1b20;border:1px solid #37383d;border-radius:18px;overflow:hidden;box-shadow:0 16px 45px #0003}.stage{width:100%;display:block;overflow:hidden;aspect-ratio:690 / 620;background:#101116}.bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;border-top:1px solid #32343a}.btn{border:0;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:750;font-size:15px;padding:13px 20px;min-height:48px;background:#f2c453;color:#191919;min-width:145px}.btn.alt{background:#303138;color:#f3f3f3;min-width:48px;padding:13px 16px}.btn:disabled{opacity:.6}.status{text-align:center;color:#afabb0;font-size:12px;padding:0 14px 15px;min-height:32px}.err{color:#f3a7a7}.foot{color:#a4a4aa;font-size:12px;line-height:1.55;margin:13px 4px 0}.mark{font-size:11px;letter-spacing:.08em;fill:#aaa;font-weight:700}@media(max-width:500px){.shell{padding:11px 8px 32px}.bar{padding:12px}.stage{aspect-ratio:690 / 620}.btn{font-size:14px}}
 
 /* V16: sons amostrados e ataques sincronizados na mesma grade de áudio. */
 .tempo-board{background:#1c1d22;border-bottom:1px solid #36373c;padding:12px 14px 11px}
@@ -14,83 +14,15 @@
 #bpm{display:block;width:100%;height:16px;margin:0 0 7px;accent-color:#f2c453;touch-action:pan-x}
 .meter{display:flex;flex-direction:column;gap:6px}
 .measure{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:2px;padding:3px 0 5px;border-bottom:1px solid #34353a}
-.step{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;min-height:42px;border:0;border-bottom:3px solid transparent;background:transparent;transition:color .045s linear,border-color .045s linear}.step:nth-child(5){border-left:1px solid #575960}
-:root{--hit-strong:#ff4858;--hit-soft:#48a9ff}
-.step{border-radius:7px}
-.step .stroke{font-size:15px;line-height:19px;letter-spacing:-.03em;font-weight:650}
-.step.accent{background:#ff48582d;border-bottom-color:var(--hit-strong)}
-.step.accent .stroke{font-weight:900;font-size:17px;color:#ff8790}
-.step.accent::before{content:"●";position:absolute;top:1px;left:50%;transform:translateX(-50%);font-size:7px;color:var(--hit-strong)}
-.step.ghost{background:#48a9ff1c;border-bottom-color:#48a9ff77}
-.step.ghost .stroke{color:#93ccff;font-weight:650}
-.step.active.accent{background:var(--hit-strong);border-bottom-color:#ffd4d7;box-shadow:0 0 14px #ff485880,inset 0 0 0 1px #ffb9bf}
-.step.active.accent .stroke{color:white;text-shadow:0 0 8px #8c1726}
-.step.active.ghost{background:var(--hit-soft);border-bottom-color:#d0eaff;box-shadow:0 0 11px #48a9ff55}
-.step.active.ghost .stroke{color:#061827;text-shadow:none}
+.step{position:relative;min-width:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;min-height:50px;border:0;border-bottom:3px solid transparent;background:transparent;transition:color .045s linear,border-color .045s linear}.step:nth-child(5){border-left:1px solid #575960}
+.step .count{font-size:20px;line-height:21px;font-weight:790;color:#ebe9e3;font-variant-numeric:tabular-nums}
+.step .stroke{font-size:10px;line-height:11px;letter-spacing:-.03em;color:#a8a7ad;font-weight:650}
+.step.beat .count{color:#f2c453}
+.step.active{background:#f2c45318;border-bottom-color:#f2c453}.step.active .count,.step.active .stroke{color:#fff1c6;text-shadow:0 0 8px #f2c45355}
+.step.accent .stroke{font-weight:800;color:#f2d28a}.step.accent .stroke::before{content:"›";display:inline-block;margin-right:2px;color:#e8b654}
 .playhead-track{height:3px;background:#37383e;border-radius:3px;margin-top:9px;overflow:hidden}
-.playhead-fill{height:100%;width:0%;background:#f2c453;will-change:width}
-@media(max-width:450px){.tempo-board{padding:9px 8px 10px}.measure{gap:1px}.step{min-height:40px}.step .stroke{font-size:12px}.step.accent .stroke{font-size:15px}.bpm-box{gap:5px}}
-.option-row{display:flex;gap:8px 18px;flex-wrap:wrap;align-items:center;margin:4px 0 3px}
-.pulse-toggle{display:flex;align-items:center;gap:7px;width:max-content;max-width:100%;margin:0;color:#ceced1;font-size:12px;font-weight:650;cursor:pointer;user-select:none}
-.pulse-toggle input{width:17px;height:17px;margin:0;accent-color:#f2c453;cursor:pointer}
-.pulse-toggle .pulse-caption{color:#96969f;font-weight:500}
-.tempo-board.pulse-on .measure{margin-top:30px}
-.beat-number{position:absolute;top:-29px;left:50%;pointer-events:none;visibility:hidden;opacity:0;transform:translate(-50%,0) scale(1);border-radius:7px;min-width:28px;padding:1px 6px;text-align:center;background:#313239;color:#d7d7da;font-size:17px;line-height:23px;font-weight:850;transition:background .08s,color .08s,box-shadow .08s,transform .08s}
-.tempo-board.pulse-on .beat-number{visibility:visible;opacity:1}
-.tempo-board.pulse-on .beat-number.lit{background:#f2c453;color:#111217;box-shadow:0 0 14px #f2c4539c;transform:translate(-50%,0) scale(1.12)}
-.mixer{background:#14151a;border:1px solid #33353a;border-radius:12px;margin:11px 0 7px;padding:10px 12px 12px}
-.mixer-title{font-size:10px;font-weight:800;letter-spacing:.12em;color:#aaaab1;margin-bottom:9px}
-.mixer-channels{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
-.mixer-channel{min-width:0;display:flex;flex-direction:column;gap:7px}
-.mixer-label{display:flex;justify-content:space-between;gap:8px;color:#dddde2;font-size:12px;font-weight:700}
-.mixer-channel output{font-variant-numeric:tabular-nums;color:#b8b8c1;font-weight:600}
-.mixer-channel input{display:block;width:100%;height:18px;margin:0;touch-action:pan-x}
-#mixDrum{accent-color:#ff4858}#mixPulse{accent-color:#f2c453}
-@media(max-width:420px){.mixer{padding:9px 10px}.mixer-channels{gap:9px 12px}.mixer-label{font-size:11px}}
-
-/* Interface compacta: transporte acessível durante todo o exercício. */
-.shell{padding-top:10px;padding-bottom:24px}
-.shell .eyebrow{font-size:9px;letter-spacing:.1em}
-.shell h1{font-size:clamp(19px,4.2vw,27px);margin:4px 0 1px}
-.shell .sub{font-size:11px;margin:0 0 7px}
-.panel{overflow:visible;isolation:isolate}
-.transport{position:sticky;top:0;z-index:20;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:7px 9px;background:#202126;border-bottom:1px solid #414248;box-shadow:0 5px 12px #0005}
-.transport .btn{width:41px;height:39px;min-width:41px;min-height:39px;border-radius:8px;padding:0;font-size:19px;line-height:1;display:flex;justify-content:center;align-items:center}
-.transport .transport-reset{width:36px;min-width:36px;font-size:24px;font-weight:500}
-.bpm-compact{display:flex;align-items:center;gap:5px;flex:1 1 190px;min-width:172px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.bpm-compact .mini-label{font-size:10px;font-weight:750;color:#bbbcc3}
-.bpm-compact button{width:28px;height:32px;min-width:28px;border:1px solid #4c4d55;border-radius:7px;background:#2a2c32;color:#eee;font-size:19px;font-weight:600;touch-action:manipulation}
-.bpm-compact output{font-size:17px;font-weight:800;color:#f2c453;min-width:28px;text-align:center}
-.bpm-compact input{flex:1;min-width:45px;max-width:135px;width:100%;height:22px;margin:0;accent-color:#f2c453;touch-action:pan-x}
-.transport .pulse-toggle{padding:4px 6px;min-height:34px;border-radius:7px;color:#eee;font-size:12px;white-space:nowrap}
-.transport .pulse-toggle input{height:16px;width:16px}
-.mix-drawer[hidden]{display:none!important}
-.mix-drawer{position:relative;margin-left:auto;flex:0 0 auto}
-.mix-drawer>summary{display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;border:1px solid #53545b;border-radius:7px;padding:7px 11px;min-height:35px;color:#e5e5e9;font-size:12px;font-weight:750;background:#303139}
-.mix-drawer>summary::-webkit-details-marker{display:none}
-.mix-drawer[open]>summary{border-color:#f2c453;color:#f2c453}
-.mix-drawer .mixer{position:absolute;top:calc(100% + 7px);right:0;z-index:30;width:min(320px,calc(100vw - 26px));margin:0;padding:13px;background:#202127;border:1px solid #575962;box-shadow:0 15px 28px #0009}
-.mix-drawer .mixer-channels{gap:10px}
-.tempo-board{padding:8px 10px 7px}
-.tempo-board.pulse-on .measure{margin-top:29px}
-.measure{padding:1px 0 2px}
-.step{min-height:34px}
-.meter{gap:2px}
-.playhead-track{margin-top:5px}
-.status{padding:5px 8px 8px;min-height:0;font-size:11px}
-.foot{margin-top:7px;font-size:10px}
-@media(max-width:500px){
- .shell{padding:7px 6px 18px}
- .transport{gap:5px;padding:6px}
- .bpm-compact{flex:1 1 calc(100% - 93px);min-width:0}
- .bpm-compact input{max-width:none;min-width:40px}
- .transport .pulse-toggle{min-height:29px;padding:2px 5px}
- .mix-drawer>summary{min-height:30px;padding:5px 10px}
- .tempo-board{padding:6px 7px}
- .step{min-height:33px}
- .stage{aspect-ratio:690 / 620}
- .shell .sub{display:none}
-}
+.playhead-fill{height:100%;width:0%;background:#f2c453;will-change:width}.sync-adjust{margin-top:9px;color:#bcbcc2;font-size:11px}.sync-adjust summary{cursor:pointer;width:max-content;list-style:none;text-decoration:underline;text-decoration-color:#62636a;text-underline-offset:3px}.sync-adjust summary::-webkit-details-marker{display:none}.sync-controls{display:flex;align-items:center;gap:10px;margin-top:8px}.sync-controls input{flex:1;accent-color:#f2c453;min-width:80px}.sync-controls output{min-width:45px;text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:450px){.tempo-board{padding:9px 8px 10px}.measure{gap:1px}.step{min-height:43px}.step .count{font-size:17px}.step .stroke{font-size:8px}.bpm-box{gap:5px}}
 
 
 /* Microtiming integrado à caixa: compacto, sem ocultar a animação original. */
@@ -126,6 +58,7 @@
 .rhythm-buttons button{cursor:pointer;flex:1 1 165px;background:#303139;color:#e6e6e9;border:1px solid #595a62;border-radius:9px;min-height:42px;padding:9px 10px;font-size:12px;font-weight:800}
 .rhythm-buttons button[aria-pressed="true"]{background:#f2c453;color:#191919;border-color:#f2c453}
 .rhythm-caption{font-size:11px;line-height:1.5;color:#babbc2;margin:7px 0 0;overflow-wrap:anywhere}
+
 /* Visual de chegada: grade reta x microtiming, com cursor de pulso ligado ao audio. */
 .arrival-panel{padding:14px 12px 16px;background:#181a20;border-top:1px solid #44464e;border-bottom:1px solid #44464e;color:#f6f3ed}
 .arrival-heading{display:flex;flex-wrap:wrap;gap:9px;align-items:center;justify-content:space-between}
@@ -158,7 +91,7 @@
 .arrival-live{display:block;padding:6px 8px;margin-top:7px;color:#f2c453;background:#292b31;border-radius:7px;min-height:28px;font-size:11px;font-weight:750}
 @media(max-width:670px){.arrival-rows{grid-template-columns:1fr}.arrival-panel{padding:12px 8px}.arrival-row{padding:8px 6px}.arrival-rail{height:91px}.arrival-cell{height:91px}.arrival-timing{font-size:10px}}
 
- /* Bumbo de referência */
+/* Bumbo de referência */
 .micro-kick{display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap;margin:9px 0 5px;padding:9px 10px;background:#262930;border:1px solid #484b56;border-radius:10px;color:#e7e8ee;font-size:12px}
 .micro-kick label{display:flex;gap:7px;align-items:center;font-weight:750}
 .micro-kick input[type=checkbox]{width:18px;height:18px;accent-color:#f2c453}
@@ -198,7 +131,6 @@
 .hat-note{font-size:10px;color:#b2c8bf;line-height:1.45;margin:9px 0 0}
 @media(max-width:620px){.hat-grid,.hat-vol-sliders{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
-<style>
 .surdo-pattern{flex-basis:100%;width:100%;margin:10px 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
 .surdo-beat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;background:#222931;border:1px solid #474b52;border-radius:8px;padding:6px 4px}
 .surdo-cell{font-size:9px;text-align:center;display:grid;gap:4px;place-items:center;min-height:45px;color:#b8b8bf}
@@ -206,111 +138,74 @@
 .surdo-cell.off{opacity:.40}
 .surdo-caption{font-size:10px;line-height:1.45;color:#c3c3cb}
 @media(max-width:620px){.surdo-pattern{grid-template-columns:repeat(2,minmax(0,1fr))}}
-</style></head><body><main class="shell"><div class="eyebrow">LABORATÓRIO DE CAIXAS · MOCIDADE INDEPENDENTE DE PADRE MIGUEL</div><h1>Caixa da Mocidade Independente de Padre Miguel</h1><p class="sub">Pegada tradicional · samples de caixa acústica · 2/4</p><section class="panel">
-<div class="transport" role="group" aria-label="Controles do laboratório">
-  <button id="play" class="btn transport-play" type="button" aria-label="Reproduzir" title="Reproduzir">▶</button>
-  <button id="reset" class="btn alt transport-reset" type="button" aria-label="Reiniciar a frase" title="Reiniciar">↺</button>
-  <div class="bpm-compact" role="group" aria-label="Andamento">
-    <span class="mini-label">BPM</span>
-    <button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button>
-    <output id="bpmValue" for="bpm">70</output>
-    <button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button>
-    <input id="bpm" type="range" min="20" max="160" step="1" value="70" aria-label="Andamento em BPM">
-  </div>
-  <label class="pulse-toggle" for="pulseToggle"><input id="pulseToggle" type="checkbox"><span>Pulso</span></label>
-  <details class="mix-drawer" id="mixDrawer" hidden>
-    <summary aria-label="Abrir mixer de volumes">Mixer</summary>
-    <div class="mixer" role="group" aria-label="Mixer da batucada e do pulso">
-      <div class="mixer-title">VOLUMES</div>
-      <div class="mixer-channels">
-        <label class="mixer-channel" for="mixDrum"><span class="mixer-label"><span>Batucada</span><output id="mixDrumValue" for="mixDrum">100%</output></span><input id="mixDrum" aria-label="Volume da batucada" type="range" min="0" max="100" step="1" value="100"></label>
-        <label class="mixer-channel" for="mixPulse"><span class="mixer-label"><span>Pulso</span><output id="mixPulseValue" for="mixPulse">100%</output></span><input id="mixPulse" aria-label="Volume do pulso" type="range" min="0" max="100" step="1" value="100"></label>
-      </div>
-    </div>
-  </details>
-</div>
-<div class="tempo-board" id="tempoBoard"><div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div><div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div></div>
 
-<section class="rhythm-picker" aria-label="Escolher a levada de caixa">
- <div class="rhythm-picker-title">LEVADA DA CAIXA</div>
- <div class="rhythm-buttons" role="group" aria-label="Selecionar levada">
-  <button type="button" data-rhythm="mocidade" aria-pressed="true">Mocidade · original</button>
-  <button type="button" data-rhythm="reta" aria-pressed="false">Caixa reta · TA–QUI–TI–CA</button>
- </div>
- <p class="rhythm-caption" id="rhythmCaption">Mocidade: TA–QUI–TI–CA–TI–QUI–TA–QUI / TI–QUI–TA–QUI–TI–CA–TI–QUI</p>
-</section>
-<section class="microtools" aria-label="Microtiming aplicado às levadas de caixa">
-  <div class="microtop"><strong class="microlabel">MICROTIMING · LOOP CONTÍNUO</strong>
-    <div class="micromodes" role="group" aria-label="Comparar o ritmo">
-      <button type="button" data-micro="straight" aria-pressed="false">Reto</button>
-      <button type="button" data-micro="shifted" aria-pressed="true">Deslocado</button>
-      <button type="button" data-micro="ab" aria-pressed="false">A/B</button>
-    </div>
-  </div>
-
-
-<section class="hat-panel" aria-label="Hi-hat independente">
- <div class="hat-head"><strong>HI-HAT · 16 INTENSIDADES</strong><label for="hatToggle"><input id="hatToggle" type="checkbox" checked> Ouvir hi-hat</label></div>
- <div class="hat-volume"><label for="hatVolume">Volume</label><input type="range" min="0" max="100" value="55" id="hatVolume" aria-label="Volume do hi-hat"><output id="hatVolumeValue">55%</output></div>
- <p class="hat-pattern"><b>Reto:</b> 0 · 0 · 0 · 0 ms</p>
- <p class="hat-pattern"><b>Deslocado:</b> 0 · +12 · −17 · −17 ms</p>
- <div id="hatGrid" class="hat-grid" aria-label="Dezesseis ataques do hi-hat, dinâmica e microtiming"></div>
- <details class="hat-details"><summary>Editar a intensidade de cada nota</summary><div id="hatSliders" class="hat-vol-sliders"></div><button type="button" class="hat-reset" id="hatRestore">Restaurar as 16 intensidades</button></details>
- <p class="hat-note">As 16 intensidades documentadas são exclusivas do hi-hat. Alterá-las não interfere nos acentos da caixa; somente o microtiming é compartilhado. Timbre e curva de volume são próprios do laboratório.</p>
- 
-</section>
-
-  <div class="micro-kick" role="group" aria-label="Clique bumbo para acompanhar a levada">
-    <label for="kickToggle"><input type="checkbox" id="kickToggle" checked> 🥁 Clique / surdo</label>
-    <label for="kickVolume">Volume <output id="kickVolumeValue" for="kickVolume">45%</output></label>
-    <input type="range" min="0" max="100" value="45" step="1" id="kickVolume" aria-label="Volume do clique bumbo">
-    <label for="kickTimbre" class="timbre-label">Timbre
-      <select id="kickTimbre" aria-label="Timbre do clique de tempo">
-        <option value="both" selected>Grave + Madeira</option>
-        <option value="wood">Madeira (agudo)</option>
-        <option value="low">Bumbo grave</option>
-      </select>
-    </label>
-    <span class="microhint">8 ataques em 16 posições · mesma programação de tempo e dinâmica do surdo/bumbo documentado</span>
-         <div id="surdoPattern" class="surdo-pattern" aria-label="Oito ataques do surdo-bumbo distribuídos em 16 posições"></div>
-         <span class="surdo-caption">Intensidades relativas: 100, 30, 100, 30, 100, 60, 100 e 60%. Madeira e bumbo grave preservados.</span>
-  </div>
- <div class="micro-ruler"><span>Caixa + Hi-hat: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo (8 ataques): <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div>
-
-<div class="microlevel">
-    <label for="ghostLevel">Golpes leves da caixa: <output id="ghostLevelVal" for="ghostLevel">62%</output></label>
-    <input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes não acentuados da caixa">
-  </div>
-<p class="microhint">Caixa e hi-hat compartilham <b>somente os deslocamentos em milissegundos</b>. A caixa mantém sua dinâmica própria: TA mais forte que CA e golpes leves independentes. O clique segue os oito ataques do surdo/bumbo documentado. Reto zera os deslocamentos; A/B compara uma volta reta e outra deslocada.</p>
-  <details class="microdetails">
-    <summary>Conferir os 16 golpes da caixa · microtiming e acentos</summary>
-    <div class="microgrid" id="microSliders"></div>
-    <p class="microhint">Os deslocamentos da caixa acompanham o hi-hat. As intensidades da caixa preservam os acentos de cada levada; editar o hi-hat não muda a força da caixa.</p>
-  </details>
-</section>
-
-<section class="arrival-panel" aria-label="Visualização do microtiming em quatro tempos">
-  <div class="arrival-heading">
-    <strong>ONDE O GOLPE CHEGA?</strong>
-    <div class="arrival-scale" role="group" aria-label="Escala da visualização">
-      <button type="button" data-arrival-scale="real" aria-pressed="true">Escala real</button>
-      <button type="button" data-arrival-scale="zoom" aria-pressed="false">Visual ampliado ×3</button>
-    </div>
-  </div>
-  <p class="arrival-explain">Cada linha representa um tempo. O círculo pontilhado marca a posição reta; a bolinha colorida marca onde o golpe chega. As setas indicam o atraso ou o adiantamento.</p>
-  <div class="arrival-legend"><span><i class="arrival-key-ring"></i> Grade reta</span><span><i class="arrival-key-dot"></i> Ataque real</span><span>→ atrasa · ← adianta</span></div>
-  <div id="arrivalRows" class="arrival-rows"></div>
-  <div id="arrivalLive" class="arrival-live" aria-live="off">Toque em Reproduzir para acompanhar os golpes.</div>
-  <p id="arrivalCaption" class="arrival-caption">Escala real: deslocamentos proporcionais ao andamento. <strong>O áudio não é alterado pela escala visual.</strong></p>
-</section>
-
+/* Interface de prática: a animação e a grade vêm antes da configuração. */
+:root{--accent-note:#ff7479;--ghost-note:#78b9ff}
+.shell{max-width:740px;padding:12px 10px 26px}
+h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
+.panel{border-radius:15px}
+.stage{height:clamp(220px,42vh,360px);aspect-ratio:auto;background:#111216}
+.practice-player{display:flex;align-items:center;gap:14px;padding:10px 12px 5px;border-top:1px solid #303139}
+.transport{display:flex;gap:7px;align-items:center;flex-shrink:0}
+.transport .btn{padding:9px 13px;min-width:97px;min-height:42px;font-size:14px}
+.transport .btn.alt{min-width:41px;padding:8px 10px;font-size:19px}
+.tempo-controls{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+.bpm-box{gap:9px}.bpm-box button{width:35px;height:33px}
+.bpm-box output{font-size:20px}
+#bpm{margin:0;max-width:280px;height:24px;touch-action:pan-y}
+.status{min-height:0;padding:2px 12px 8px;font-size:11px;line-height:1.25}
+.tempo-board{padding:10px 12px 11px;background:#1a1b20}
+.grade-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#dcdcde;font-size:12px;margin-bottom:5px}
+.grade-heading>span{display:flex;align-items:center;gap:5px;font-size:10px;color:#babac2}
+.grade-heading i{display:inline-block;width:7px;height:7px;border-radius:50%;margin-left:4px}
+.legend-accent{background:var(--accent-note)}.legend-ghost{background:var(--ghost-note)}
+.meter{gap:4px}.measure{padding:3px 0 5px;gap:3px}
+.step{min-height:52px;gap:3px;border-radius:7px;background:#24252b;border-bottom:2px solid transparent}
+.step .stroke{font-size:clamp(13px,3.9vw,19px);line-height:1.2;font-weight:850;letter-spacing:-.035em}
+.step .count,.step.beat .count{font-size:10px;line-height:12px;color:#c5c5ce;font-weight:650}
+.step.accent{background:#ff747919}.step.accent .stroke,.step.accent.active .stroke{color:var(--accent-note)}
+.step.accent .stroke::before{content:none}
+.step.ghost{background:#78b9ff13}.step.ghost .stroke,.step.ghost.active .stroke{color:var(--ghost-note)}
+.step.secondary .stroke{color:#f6b080}
+.step.active{outline:1px solid #faf5e9;border-bottom-color:#f2c453;box-shadow:inset 0 0 0 1px #f2c45330;background:#f2c45320}
+.step.active .stroke,.step.active .count{text-shadow:none}
+.step .beat-number{display:none}
+.playhead-track{margin-top:7px;height:3px}
+.top-rhythm.rhythm-picker{padding:8px 12px 10px;border-bottom:1px solid #35363c}.practice-options{padding:10px 12px;display:grid;gap:9px;background:#17181d}
+.option-heading{font-size:12px;font-weight:700;color:#c8c8d1;white-space:nowrap}
+.rhythm-picker{padding:0;border:0;display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px}
+.rhythm-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.rhythm-buttons button,.micromodes button{font-size:12px;min-height:36px;padding:7px 5px;border-radius:7px;min-width:0}
+.microtop{display:grid;grid-template-columns:76px 1fr;gap:6px}
+.micromodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
+.quick-sound{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.quick-sound label{display:flex;align-items:center;gap:7px;flex:1 1 140px;font-size:12px;font-weight:700;background:#25262d;border:1px solid #393a43;border-radius:8px;padding:7px 9px;min-height:39px}
+.quick-sound label>span{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
+.quick-sound small{color:var(--ghost-note);font-size:10px;white-space:nowrap}
+.quick-sound input{accent-color:#f2c453;width:18px;height:18px;margin:0}
+.advanced{border-top:1px solid #35363c;background:#1b1c22}
+.advanced>summary{cursor:pointer;font-size:13px;font-weight:700;padding:12px 14px;min-height:42px;color:#dedee2}
+.advanced-content{padding:0 14px 10px;display:grid;gap:3px}
+.mix-row,.mix-select{display:grid;align-items:center;grid-template-columns:minmax(86px,1fr) minmax(85px,1.2fr) 45px;gap:8px;min-height:38px;font-size:12px}
+.mix-row input{width:100%;min-width:0;margin:0;accent-color:#f2c453;height:24px}
+.mix-row output{text-align:right;color:#f2c453;font-size:11px;font-variant-numeric:tabular-nums}
+.mix-select select{grid-column:2/4;min-width:0;font:inherit;background:#2b2c33;color:#f2f2ef;border:1px solid #62636b;border-radius:7px;padding:8px}
+.nested-details{border-top:1px solid #383941;margin-top:5px;padding-top:3px}
+.nested-details>summary{cursor:pointer;padding:9px 0;color:#d3d4dc;font-weight:650;font-size:12px;margin:0}
+.hat-grid{margin-top:2px}.hat-step.off{opacity:.4}.hat-step.off i{background:none;border:1px solid #72958b}
+.hat-vol-sliders{margin-top:8px}.hat-group label.inactive{opacity:.45}
+.arrival-panel{padding:10px 12px;border:0;border-bottom:1px solid #35363c}.arrival-panel .microtop{margin-top:8px}.arrival-heading strong{font-size:14px}.arrival-syllable{color:var(--note-color,#f4f4f6)}
+.foot{font-size:10px;margin:9px 3px 0}
+@media(max-width:450px){.shell{padding:9px 7px 18px}.stage{height:clamp(215px,35vh,290px)}.practice-player{gap:8px;padding:8px 8px 3px}.transport .btn{min-width:85px;padding:9px 8px;font-size:13px}.transport .btn.alt{min-width:35px}.bpm-box{gap:5px}.bpm-box button{width:31px}.tempo-board{padding:8px 8px 10px}.step{min-height:48px}.top-rhythm.rhythm-picker{padding:6px 9px 8px}.practice-options{padding:8px 9px}.rhythm-picker,.microtop{grid-template-columns:70px 1fr}.rhythm-buttons button,.micromodes button{font-size:11px}.grade-heading>span{font-size:9px}.quick-sound label{flex-basis:132px;padding:6px 8px}.advanced-content{padding:0 10px 10px}}
+</style></head><body><main class="shell"><h1>Laboratório de caixas</h1>
+<section class="panel" aria-label="Prática de caixa">
 <svg class="stage" viewBox="0 0 690 620" role="img" aria-label="Caixa vista de cima com duas baquetas tocadas em movimento independente">
 <defs><radialGradient id="skin" cx="48%" cy="41%" r="69%"><stop stop-color="#f8f6ee"/><stop offset=".73" stop-color="#e5e4de"/><stop offset="1" stop-color="#a7a9ad"/></radialGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9dca5"/><stop offset=".35" stop-color="#e0b973"/><stop offset=".78" stop-color="#bd8649"/><stop offset="1" stop-color="#8b5c30"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5e7e9"/><stop offset=".44" stop-color="#757c85"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#535963"/></linearGradient><filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter><filter id="stickShadow"><feGaussianBlur stdDeviation="3"/></filter></defs>
 <rect width="690" height="620" fill="#111216"/><ellipse cx="345" cy="315" rx="266" ry="263" fill="#050506" opacity=".72" filter="url(#drop)"/>
 <circle cx="345" cy="305" r="245" fill="#41464f"/><circle cx="345" cy="305" r="234" fill="url(#skin)"/><circle cx="345" cy="305" r="244" fill="none" stroke="url(#metal)" stroke-width="18"/><circle cx="345" cy="305" r="233" fill="none" stroke="#c9cdd0" stroke-width="4"/><circle cx="345" cy="305" r="254" fill="none" stroke="#555c64" stroke-width="5"/>
 <g fill="#c9ced1" stroke="#535a61" stroke-width="2.8"><circle cx="345" cy="51" r="9"/><circle cx="525" cy="125" r="9"/><circle cx="599" cy="305" r="9"/><circle cx="525" cy="485" r="9"/><circle cx="345" cy="559" r="9"/><circle cx="165" cy="485" r="9"/><circle cx="91" cy="305" r="9"/><circle cx="165" cy="125" r="9"/></g>
 <g opacity=".19" stroke="#6f7d84" stroke-width="2.6"><path d="M247 167L482 178"/><path d="M245 174L478 185"/><path d="M241 181L475 192"/><path d="M240 188L473 199"/></g>
-<text x="345" y="142" text-anchor="middle" class="mark">CAIXA · MOCIDADE</text>
+<text id="drumMark" x="345" y="142" text-anchor="middle" class="mark">CAIXA · MOCIDADE</text>
 <g id="leftHand"><path id="leftArm" d="M-48 569 C12 545 82 531 150 495 L156 535 C79 571 6 604 -38 654 Z" fill="#986447" stroke="#573d34" stroke-width="1.5"/><path d="M-46 574 Q12 553 48 542" fill="none" stroke="#b77e5e" stroke-width="7" opacity=".45"/></g>
 <g id="rightHand"><path id="rightArm" d="M738 569 C678 545 608 531 540 495 L534 535 C611 571 684 604 728 654 Z" fill="#986447" stroke="#573d34" stroke-width="1.5"/><path d="M736 574 Q678 553 642 542" fill="none" stroke="#b77e5e" stroke-width="7" opacity=".45"/></g>
 <g id="sticks"><path id="ls" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/><path id="rs" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/><path id="lStick" fill="none" stroke="url(#wood)" stroke-width="12" stroke-linecap="round"/><path id="rStick" fill="none" stroke="url(#wood)" stroke-width="12" stroke-linecap="round"/><circle id="lTip" r="6" fill="#f5db9d"/><circle id="rTip" r="6" fill="#f5db9d"/>
@@ -343,14 +238,63 @@
 <path d="M-33 4 C-29 9 -24 13 -19 14" fill="none" stroke="#865443" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
 </g></g></g>
 <g id="impactLeft" opacity="0" pointer-events="none">
-<circle id="impactLeftRing" cx="285" cy="326" r="10" fill="none" stroke="#ff4858" stroke-width="5"/>
-<circle id="impactLeftCore" cx="285" cy="326" r="9" fill="#ff4858"/>
+<circle id="impactLeftRing" cx="285" cy="326" r="10" fill="none" stroke="#ffe7aa" stroke-width="4"/>
+<circle cx="285" cy="326" r="7" fill="#fff1bd"/>
 </g>
 <g id="impactRight" opacity="0" pointer-events="none">
-<circle id="impactRightRing" cx="405" cy="326" r="10" fill="none" stroke="#ff4858" stroke-width="5"/>
-<circle id="impactRightCore" cx="405" cy="326" r="9" fill="#ff4858"/>
+<circle id="impactRightRing" cx="405" cy="326" r="10" fill="none" stroke="#ffe7aa" stroke-width="4"/>
+<circle cx="405" cy="326" r="7" fill="#fff1bd"/>
 </g>
-</svg><div id="status" class="status" aria-live="polite">Samples de caixa · cada batida corresponde a um contato da baqueta</div></section><p class="foot">Exercício com samples de caixa acústica: notas fracas e acentos em camadas distintas. Áudio, posições e baquetas seguem os mesmos 16 ataques. Microtiming experimental com loop sample-accurate sem silêncio no retorno do último ao primeiro golpe. Amostras: Virtuosity Drums (CC0).</p></main>
+</svg>
+<div class="practice-player" role="group" aria-label="Reprodução e andamento">
+ <div class="transport"><button id="play" class="btn">▶ Tocar</button><button id="reset" class="btn alt" aria-label="Voltar ao início" title="Voltar ao início">↺</button></div>
+ <div class="tempo-controls"><div class="bpm-box"><button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button><label for="bpm"><output id="bpmValue">70</output> BPM</label><button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button></div>
+ <input id="bpm" type="range" min="55" max="160" step="1" value="70" aria-label="Andamento em BPM"></div>
+</div>
+<div id="status" class="status" aria-live="polite">Pronto para tocar</div>
+<section class="rhythm-picker top-rhythm" aria-label="Escolher a levada de caixa">
+  <div class="option-heading">Levada</div>
+  <div class="rhythm-buttons" role="group" aria-label="Selecionar levada">
+   <button type="button" data-rhythm="mocidade" aria-pressed="true">Mocidade</button>
+   <button type="button" data-rhythm="reta" aria-pressed="false">Reta</button>
+  </div>
+ </section>
+<div class="tempo-board">
+ <div class="grade-heading"><strong>Grade · 2/4</strong><span><i class="legend-accent"></i> Acentos <i class="legend-ghost"></i> Golpes leves</span></div>
+ <div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div>
+ <div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div>
+</div>
+<section class="arrival-panel" aria-label="Visualização do microtiming em quatro tempos">
+  <div class="arrival-heading"><strong>Microtiming</strong><div class="arrival-scale" role="group" aria-label="Escala da visualização"><button type="button" data-arrival-scale="real" aria-pressed="true">Real</button><button type="button" data-arrival-scale="zoom" aria-pressed="false">Ampliado ×3</button></div></div>
+   <div class="microtop" role="group" aria-label="Microtiming"><strong class="option-heading">Modo</strong>
+  <div class="micromodes"><button type="button" data-micro="straight" aria-pressed="false">Reto</button><button type="button" data-micro="shifted" aria-pressed="true">Deslocado</button><button type="button" data-micro="ab" aria-pressed="false">A/B</button></div>
+ </div>
+  <div class="arrival-legend"><span><i class="arrival-key-ring"></i> Reto</span><span><i class="arrival-key-dot"></i> Ataque real</span></div>
+  <div id="arrivalRows" class="arrival-rows"></div><div id="arrivalLive" class="arrival-live" aria-live="off">Toque para acompanhar.</div><p id="arrivalCaption" class="arrival-caption"></p>
+  <details class="nested-details microdetails"><summary>Tempos e dinâmica dos 16 golpes</summary><div class="microgrid" id="microSliders"></div><div class="micro-ruler"><span>Caixa: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo: <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div></details>
+ </section>
+<div class="practice-options">
+
+
+ <div class="quick-sound" role="group" aria-label="Acompanhamento">
+  <label for="hatToggle"><input id="hatToggle" type="checkbox"> Hi-hat</label>
+  <label for="kickToggle"><input id="kickToggle" type="checkbox"> Clique / surdo</label>
+ </div>
+</div>
+<details class="advanced audio-settings">
+ <summary>Mixagem e ajustes de áudio</summary>
+ <div class="advanced-content">
+  <div class="mix-row"><label for="ghostLevel">Golpes leves da caixa</label><input id="ghostLevel" type="range" min="20" max="80" value="62" step="1" aria-label="Ganho dos golpes leves da caixa"><output id="ghostLevelVal" for="ghostLevel">62%</output></div>
+  <div class="mix-row"><label for="hatVolume">Hi-hat</label><input id="hatVolume" type="range" min="0" max="100" value="55" aria-label="Volume do hi-hat"><output id="hatVolumeValue">55%</output></div>
+  <div class="mix-row"><label for="kickVolume">Clique / surdo</label><input type="range" min="0" max="100" value="45" step="1" id="kickVolume" aria-label="Volume do clique bumbo"><output id="kickVolumeValue" for="kickVolume">45%</output></div>
+  <div class="mix-select"><label for="kickTimbre">Timbre do clique</label><select id="kickTimbre" aria-label="Timbre do clique de tempo"><option value="both" selected>Grave + madeira</option><option value="wood">Madeira (agudo)</option><option value="low">Bumbo grave</option></select></div>
+  <div class="mix-row"><label for="sync">Sincronia visual</label><input id="sync" aria-label="Ajuste visual de sincronia" type="range" min="-150" max="150" value="0" step="5"><output id="syncValue">0 ms</output></div>
+  <details class="nested-details hat-details"><summary>Intensidades do hi-hat</summary><div id="hatGrid" class="hat-grid" aria-label="Ataques do hi-hat"></div><div id="hatSliders" class="hat-vol-sliders"></div><button type="button" class="hat-reset" id="hatRestore">Restaurar intensidades</button></details>
+  <details class="nested-details"><summary>Programação do surdo</summary><div id="surdoPattern" class="surdo-pattern" aria-label="Oito ataques do surdo-bumbo em 16 posições"></div></details>
+ </div>
+</details>
+
+</section><p class="foot">Amostras de caixa: Virtuosity Drums (CC0).</p></main>
 <script src="../src/essencia-audio-boot.js?v=20261113-b"></script>
 <script>
 'use strict';
@@ -374,20 +318,20 @@ function accentGain(index){
  const syllable=STROKE[index%16];
  return syllable==='TA'?.80:syllable==='CA'?.74:ghostLevel;
 }
+const POSITIONS=['1','e','&','a','2','e','&','a'];
 const E=id=>document.getElementById(id);
 const play=E('play'), reset=E('reset'), status=E('status');
-const bpmSlider=E('bpm'),bpmValue=E('bpmValue');
-const drumSlider=E('mixDrum'),pulseSlider=E('mixPulse');
-let bpm=70,ctx=null,samples=null,running=false,loading=false,raf=0,timer=0;
-let pulseOn=false,drumLevel=1,pulseLevel=1,drumBus=null,pulseBus=null;
+const bpmSlider=E('bpm'), bpmValue=E('bpmValue'), syncSlider=E('sync'), syncValue=E('syncValue');
+const DEFAULT_BPM=70;
+let bpm=DEFAULT_BPM, syncMs=0, ctx=null, samples=null, running=false, loading=false, raf=0, timer=0;
 let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
 let microMode='shifted',loopParts=[];
 let ghostLevel=.62; // QUI/TI equilibrados
-let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
+let kickOn=false,kickLevel=.45,kickTone='both',kickBus=null;
 
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
-let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatLevel=.55,hatBus=null,hatHighlighted=-1;
+let hatLevels=HAT_SOURCE.slice(),hatOn=false,hatLevel=.55,hatBus=null,hatHighlighted=-1;
 const HAT_SHIFTS=[0,12,-17,-17];
 
 // Bumbo/surdo da matriz de referencia: apenas oito ataques em 16 passos.
@@ -450,13 +394,14 @@ function renderPatternMeter(){
   '<div class="measure" role="group" aria-label="Compasso '+(bar+1)+'">'+
   STROKE.slice(bar*8,bar*8+8).map((syllable,k)=>{
    const i=bar*8+k;
+
    const dynamic=DYNAMIC[i],cls=dynamic;
    const audibleText=syllable;
    return '<div class="step '+cls+'" id="step'+i+'" aria-label="'+audibleText+
     ' · '+(dynamic==='accent'?'acento principal':dynamic==='secondary'?'acento secundário':'toque leve')+'">'+
     (i%4===0?'<span class="beat-number" id="beat'+(i/4)+'" aria-hidden="true">'+(i/4+1)+'</span>':'')+
-    
-    '<span class="stroke">'+syllable+'</span></div>';
+    '<span class="count">'+['1','e','&','a','2','e','&','a'][k]+'</span>'+
+     '<span class="stroke">'+syllable+'</span></div>';
   }).join('')+'</div>'
  ).join('');
  currentActive=-1;
@@ -467,25 +412,22 @@ function bufferFromBase64(data){
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
   return bytes.buffer;
 }
-function trimOffset(buffer){
+function sampleAttack(buffer){
   const ch=buffer.getChannelData(0);
   const lim=Math.min(ch.length,Math.floor(buffer.sampleRate*.19));
   let peak=0;
   for(let i=0;i<lim;i++)peak=Math.max(peak,Math.abs(ch[i]));
   const threshold=Math.max(.0025,peak*.07);
   for(let i=0;i<lim;i++){
-    if(Math.abs(ch[i])>=threshold)return Math.max(0,(i-48)/buffer.sampleRate);
+    if(Math.abs(ch[i])>=threshold)return {offset:Math.max(0,(i-48)/buffer.sampleRate),onset:i/buffer.sampleRate};
   }
-  return 0;
+  return {offset:0,onset:0};
 }
 
 
 async function ensureAudio(){
   ctx??=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   if(ctx.state==='suspended')await ctx.resume();
-  // Canais separados para alterar volume em tempo real sem deslocar o ritmo.
-  if(!drumBus){drumBus=ctx.createGain();drumBus.gain.value=drumLevel;drumBus.connect(ctx.destination);}
-  if(!pulseBus){pulseBus=ctx.createGain();pulseBus.gain.value=pulseLevel;pulseBus.connect(ctx.destination);}
   if(!kickBus){kickBus=ctx.createGain();kickBus.gain.value=kickOn?kickLevel:0;kickBus.connect(ctx.destination);}
  if(!hatBus){hatBus=ctx.createGain();hatBus.gain.value=hatOn?hatLevel:0;hatBus.connect(ctx.destination);}
   if(samples)return;
@@ -493,7 +435,7 @@ async function ensureAudio(){
     ctx.decodeAudioData(bufferFromBase64(SAMPLE_GHOST_B64)),
     ctx.decodeAudioData(bufferFromBase64(SAMPLE_ACCENT_B64))
   ]);
-  samples={ghost:{buffer:ghost,offset:trimOffset(ghost)},accent:{buffer:accent,offset:trimOffset(accent)}};
+  samples={ghost:{buffer:ghost,...sampleAttack(ghost)},accent:{buffer:accent,...sampleAttack(accent)}};
 }
 function outputClock(){
   if(!ctx)return 0;
@@ -519,8 +461,8 @@ function phaseAt(clock){
  return ((local/step)%16+16)%16;
 }
 function phase(audible=false){
-  if(!running||!ctx)return phaseOnPause;
-  const clock=audible?outputClock():ctx.currentTime;
+  if(!running||!ctx)return ((phaseOnPause%16)+16)%16;
+  const clock=audible?outputClock()-syncMs/1000:ctx.currentTime;
   if(clock<origin)return 0;
   return phaseAt(clock);
 }
@@ -541,12 +483,17 @@ function renderLoopBuffers(){
  const click=ctx.createBuffer(1,frames,rate),pulse=click.getChannelData(0);
  const bass=ctx.createBuffer(1,frames,rate),kick=bass.getChannelData(0);
 
- // Hi-hat em PCM, independente das vozes de caixa e click-bumbo.
+ // Mesmos instantes e frames da caixa, sem um relógio ou sequência independentes.
+ const hitTimes=Array.from({length:steps},(_,i)=>i*unit+activeOffset(i));
+ const hitFrames=hitTimes.map(t=>Math.round(t*rate));
  const hiHat=ctx.createBuffer(1,frames,rate),hatData=hiHat.getChannelData(0);
  const hp=1-Math.exp(-2*Math.PI*2500/rate),lp=1-Math.exp(-2*Math.PI*11500/rate);
  for(let i=0;i<steps;i++){
   const v=hatLevels[i%16]/100;if(v===0)continue;
-  const base=Math.round((i*unit+hatTiming(i))*rate);
+  const kind=DYNAMIC[i%16],sample=kind==='accent'||kind==='secondary'?samples.accent:samples.ghost;
+  // Ancora o ataque à primeira transiente detectada do sample, após o preroll.
+   const sampleLead=Math.max(0,(sample.onset??sample.offset)-sample.offset);
+  const base=hitFrames[i]+Math.round(sampleLead*rate);
   const dur=Math.min(unit*.80,i%4===0?.069:.046);
   let seed=(0x152491+i*1037)|0,low=0,high=0;
   for(let p=0;p<Math.ceil(dur*rate);p++){
@@ -560,16 +507,17 @@ function renderLoopBuffers(){
   }
  }
 
+
  function addSample(which,startTime,vol,kind,cap){
   const input=which.buffer.getChannelData(0),inputRate=which.buffer.sampleRate;
   const trim=which.offset*inputRate,speed=1;
   const first=Math.round(startTime*rate);
   const strong=kind==='accent'||kind==='secondary';
-  const duration=Math.min(cap||.2,kind==='accent'?.195:kind==='secondary'?.171:kind==='roll'?.075:.150);
+   const duration=Math.min(cap||.2,kind==='accent'?.195:kind==='secondary'?.171:.150);
   const length=Math.min(Math.ceil(duration*rate),Math.floor((input.length-trim)/inputRate/speed*rate));
-  const hold=kind==='accent'?.098:kind==='secondary'?.084:kind==='roll'?.023:.066;
-  const decay=kind==='accent'?.023:kind==='secondary'?.025:kind==='roll'?.013:.030;
-  const attack=strong?.0023:kind==='roll'?.003:.001;
+   const hold=kind==='accent'?.098:kind==='secondary'?.084:.066;
+   const decay=kind==='accent'?.023:kind==='secondary'?.025:.030;
+   const attack=strong?.0023:.001;
   const cutoff=strong?7600:11000,alpha=1-Math.exp(-2*Math.PI*cutoff/rate);
   let smoothed=0;
   for(let p=0;p<length;p++){
@@ -585,7 +533,7 @@ function renderLoopBuffers(){
   }
  }
  for(let i=0;i<steps;i++){
-  const k=i%16,syllable=STROKE[k],start=i*unit+activeOffset(i);
+   const k=i%16,start=hitTimes[i];
   const kind=DYNAMIC[k],sample=(kind==='accent'||kind==='secondary')?samples.accent:samples.ghost;
   addSample(sample,start,accentGain(k),kind);
  }
@@ -674,10 +622,11 @@ function stopLoop(){
  loopParts=[];
 }
 
+
 /* Visual de microtiming com 4 tempos: referencia fixa, ataques deslocados e
    cursor movido pelo relogio real da saida de audio, sem alterar o som. */
 let arrivalScale='real',arrivalSignature='',arrivalLastHit=-1;
-const arrivalColors={TA:'#f2c453',QUI:'#59a7ff',TI:'#ff9766',CA:'#f47073'};
+const arrivalColors={TA:'#ff7479',CA:'#ff7479',QUI:'#78b9ff',TI:'#78b9ff'};
 function buildArrivalRows(){
  const root=E('arrivalRows');if(!root)return;
  root.textContent='';
@@ -708,7 +657,7 @@ function updateArrivalTimeline(){
  const phrase=Math.floor(elapsed/span);
  const shifted=microMode==='shifted'||(microMode==='ab'&&phrase%2!==0);
  const displayMode=shifted?'deslocado':'reto';
- const key=[rhythmKind,microMode,displayMode,arrivalScale,bpm,HAT_SHIFTS.join(','),hatLevels.join(',')].join('|');
+ const key=[rhythmKind,microMode,displayMode,arrivalScale,bpm,HAT_SHIFTS.join(',')].join('|');
  if(key!==arrivalSignature){
   const factor=arrivalScale==='zoom'?3:1;
   for(let i=0;i<16;i++){
@@ -726,6 +675,7 @@ function updateArrivalTimeline(){
    dot.style.left=left;dot.style.setProperty('--note-color',arrivalColors[syllable]);
    dot.title=syllable+' · '+(ms>=0?'+':'')+ms+' ms';
    E('arrivalSyllable'+i).textContent=syllable;
+   E('arrivalSyllable'+i).style.setProperty('--note-color',syllable==='PA'&&DYNAMIC[i]==='secondary'?'#f6b080':arrivalColors[syllable]);
   }
   E('arrivalCaption').innerHTML=(arrivalScale==='zoom'
    ? 'Visual ampliado ×3: apenas a separação das bolinhas foi aumentada. '
@@ -766,16 +716,15 @@ function setRhythm(kind){
  DYNAMIC=STROKE.map((s,i)=>ACCENT[i]?'accent':'ghost');
  renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
- E('rhythmCaption').textContent=kind==='reta'
-   ?'TA–QUI–TI–CA em cada um dos quatro tempos, dois compassos em 2/4. CA é menos acentuado que TA.'
-   :'Mocidade: TA–QUI–TI–CA–TI–QUI–TA–QUI / TI–QUI–TA–QUI–TI–CA–TI–QUI';
- if(kind!=='mocidade'){
-  microMode='straight';
-  document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro==='straight')));
+ E('drumMark').textContent=kind==='reta'?'CAIXA · RETA':'CAIXA · MOCIDADE';
+ if(kind==='reta'){
+  microMode='shifted';
+  document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro===microMode)));
   updateHatGrid();
  }
+ updateArrivalTimeline();renderSurdoPattern();
  if(running){launchLoop();microStatus();}
- else{status.textContent='Levada selecionada: '+(kind==='reta'?'TA–QUI–TI–CA':'Mocidade');render();}
+ else{status.textContent='Pronto para tocar';render();}
 }
 function setMicroMode(next){
  microMode=next;
@@ -787,7 +736,7 @@ function setMicroMode(next){
  microStatus();
 }
 function microStatus(){
- if(running)status.textContent='LOOP contínuo · '+({straight:'reto',shifted:'microtiming',ab:'comparação A/B'}[microMode])+' · 16 golpes sem pausa na virada';
+ if(running)status.textContent='Tocando · '+({straight:'reto',shifted:'deslocado',ab:'comparação A/B'}[microMode]);
 }
 function renderMicroControls(){
  const groups=E('microSliders');if(!groups)return;
@@ -834,43 +783,18 @@ function strike(i,when){
   gain.gain.linearRampToValueAtTime(volume,when+(strong?.0023:.0010));
   gain.gain.setTargetAtTime(.0001,when+(strong?.098:.066),strong?.023:.030);
   src.connect(gain);
-  gain.connect(drumBus);
+  gain.connect(ctx.destination);
   src.start(when,sample.offset);
   src.stop(when+.20);
   scheduled.push(src);
   src.onended=()=>{const k=scheduled.indexOf(src);if(k!==-1)scheduled.splice(k,1);src.disconnect();gain.disconnect();};
-}
-function pulseClick(index,when){
-  if(!pulseOn||!ctx)return;
-  // O mesmo instante do toque da caixa: sem temporizador visual para o áudio.
-  // A contagem 1,2,3,4 ocupa dois compassos de 2/4.
-  const beat=(Math.floor(index/4)%4+4)%4;
-  const first=beat===0;
-  const osc=ctx.createOscillator(),gain=ctx.createGain();
-  osc.type='sine';
-  osc.frequency.setValueAtTime(first?1320:940,when);
-  osc.frequency.exponentialRampToValueAtTime(first?900:690,when+.028);
-  gain.gain.setValueAtTime(0.0001,when);
-  gain.gain.exponentialRampToValueAtTime(first?.115:.072,when+.002);
-  gain.gain.exponentialRampToValueAtTime(.0001,when+.044);
-  osc.connect(gain);gain.connect(pulseBus);
-  osc.start(when);osc.stop(when+.048);
-  scheduled.push(osc);
-  osc.onended=()=>{
-    const idx=scheduled.indexOf(osc);
-    if(idx!==-1)scheduled.splice(idx,1);
-    osc.disconnect();gain.disconnect();
-  };
 }
 function schedule(){
   if(!running||!samples)return;
   const horizon=ctx.currentTime+.17;
   while(origin+nextIndex*tick()<horizon){
     const when=origin+nextIndex*tick();
-    if(when>=ctx.currentTime+.004){
-      strike(nextIndex,when);
-      if(pulseOn&&nextIndex%4===0)pulseClick(nextIndex,when);
-    }
+    if(when>=ctx.currentTime+.004)strike(nextIndex,when);
     nextIndex++;
   }
 }
@@ -880,35 +804,20 @@ function stopClock(){
   stopVoices();
 }
 function setBpm(value){
-  const next=clamp(Math.round(Number(value)||70),20,160);
+  const next=clamp(Math.round(Number(value)||DEFAULT_BPM),55,160);
   if(next===bpm)return;
   const oldTick=tick(),phaseBefore=running&&ctx?(ctx.currentTime-origin)/oldTick:phaseOnPause;
   bpm=next;bpmSlider.value=String(bpm);bpmValue.textContent=String(bpm);
   if(running&&ctx){origin=ctx.currentTime-phaseBefore*tick();launchLoop();microStatus();}
-  else status.textContent='Andamento atualizado · pronto para tocar';
+  else status.textContent='Pronto para tocar';
   render();
 }
 bpmSlider.addEventListener('input',()=>setBpm(bpmSlider.value));
 E('bpmDown').addEventListener('click',()=>setBpm(bpm-5));
 E('bpmUp').addEventListener('click',()=>setBpm(bpm+5));
-for(const [slider,output,channel] of [
-  [drumSlider,E('mixDrumValue'),'drum'],
-  [pulseSlider,E('mixPulseValue'),'pulse']
-]){
-  slider.addEventListener('input',()=>{
-    const percent=clamp(Number(slider.value)||0,0,100);
-    output.value=percent+'%';
-    const level=percent/100;
-    if(channel==='drum')drumLevel=level;else pulseLevel=level;
-    const bus=channel==='drum'?drumBus:pulseBus;
-    if(bus&&ctx)bus.gain.setTargetAtTime(level,ctx.currentTime,.01);
-  });
-}
-E('pulseToggle').addEventListener('change',event=>{
-  pulseOn=event.target.checked;
-  E('tempoBoard').classList.toggle('pulse-on',pulseOn);
-  const mixer=E('mixDrawer');mixer.hidden=!pulseOn;if(!pulseOn)mixer.open=false;
-  if(running)launchLoop();
+syncSlider.addEventListener('input',()=>{
+  syncMs=Number(syncSlider.value)||0;
+  syncValue.textContent=(syncMs>0?'+':'')+syncMs+' ms';
   render();
 });
 function point(side,ph){
@@ -946,44 +855,19 @@ function highlight(ph){
   E('playhead').style.width=(ph/16*100).toFixed(2)+'%';
 }
 function render(){
+  if(raf){cancelAnimationFrame(raf);raf=0;}
   const ph=phase(true);
   highlight(ph);
   updateArrivalTimeline();
-  // Com o pulso habilitado, todos os números permanecem na cabeça dos tempos.
-  // Apenas o número correspondente recebe iluminação no instante do clique.
-  const beatStep=Math.floor(ph);
-  const pulseAudible=pulseOn&&running&&ctx&&outputClock()>=origin;
-  const lit=pulseAudible&&beatStep%4===0&&(ph-beatStep)<1.1;
-  for(let i=0;i<4;i++){
-    E('beat'+i).classList.toggle('lit',!!lit&&beatStep===i*4);
-  }
   drawStick('L',point('L',ph));
   drawStick('R',point('R',ph));
   const k=Math.floor(ph), frac=ph-k;
   for(const side of ['L','R']){
-    const active=running&&SIDE[k]===side&&frac<.34&&(!ctx||outputClock()>=origin);
-    const strong=ACCENT[k];
-    const color=strong?'#ff4858':'#48a9ff';
+    const active=running&&SIDE[k]===side&&frac<.30&&(!ctx||outputClock()>=origin);
     const group=E(side==='L'?'impactLeft':'impactRight');
     const ring=E(side==='L'?'impactLeftRing':'impactRightRing');
-    const core=E(side==='L'?'impactLeftCore':'impactRightCore');
-    // O círculo nasce no contato, se expande e desaparece antes da próxima nota.
-    const t=Math.min(1,frac/.34);
-    // A nota fraca tem marca menor, mais baixa na pele e menos luminosa.
-    // O azul da mão esquerda é deslocado para longe da baqueta/sombra,
-    // preservando a separação leve (azul) x acentuado (vermelho).
-    const cx=strong?(side==='L'?285:405):(side==='L'?315:375);
-    const cy=strong?326:349;
-    group.setAttribute('opacity',active?String((1-t)*(strong?1:.48)):'0');
-    ring.setAttribute('cx',String(cx));
-    ring.setAttribute('cy',String(cy));
-    ring.setAttribute('stroke',color);
-    ring.setAttribute('stroke-width',strong?'5':'2.3');
-    ring.setAttribute('r',String((strong?10:5)+(strong?45:18)*t));
-    core.setAttribute('cx',String(cx));
-    core.setAttribute('cy',String(cy));
-    core.setAttribute('fill',color);
-    core.setAttribute('r',String((strong?11:4)+(strong?12:4)*t));
+    group.setAttribute('opacity',active?String((1-frac/.30)*(ACCENT[k]?1:.55)):'0');
+    ring.setAttribute('r',String(10+32*frac/.30));
   }
   updateHatGrid();
   renderSurdoPattern();
@@ -999,8 +883,8 @@ async function start(){
     origin=ctx.currentTime+.075-phaseOnPause*tick();
     nextIndex=Math.ceil(phaseOnPause-.000001);
     launchLoop(true);
-    play.textContent='❚❚';play.setAttribute('aria-label','Pausar');play.title='Pausar';
-    status.textContent='Sample de caixa · 16 ataques sincronizados';
+    play.textContent='❚❚ Pausar';
+    microStatus();
     render();
   }catch(err){
     running=false;status.textContent='Não foi possível carregar o sample neste navegador.';
@@ -1011,14 +895,14 @@ play.addEventListener('click',()=>{
   if(!running){start();return;}
   phaseOnPause=loopAbsolutePhase();
   running=false;stopClock();
-  play.textContent='▶';play.setAttribute('aria-label','Reproduzir');play.title='Reproduzir';
-  status.textContent='Pausado · samples de caixa';
+  play.textContent='▶ Tocar';
+  status.textContent='Pausado';
   render();
 });
 reset.addEventListener('click',()=>{
   running=false;phaseOnPause=0;stopClock();
-  play.textContent='▶';play.setAttribute('aria-label','Reproduzir');play.title='Reproduzir';
-  status.textContent='Reiniciado · pronto para reproduzir';
+  play.textContent='▶ Tocar';
+  status.textContent='Pronto para tocar';
   render();
 });
 
