@@ -133,8 +133,9 @@ function mgPitchName(m){return mgRealName(mgRootNote(Math.round(m)),true)}
 function mgTargetLabel(t){return mg.relative?MG_SYLLABLES[t.d][t.i]:mgRealName(t.n)}
 function mgGrade(d,adapted){return d===0||d===3?MG_GRADES[d]+(adapted?'6':'7M'):MG_GRADES[d]}
 
+const MG_EAR_BEAT_MS=550;
 function mgIsEar(){return mg.gameType!=='voice'}
-function mgEarHidden(){return mgIsEar()&&['listen-source','listen-target','question'].includes(mg.earPhase)}
+function mgEarHidden(){return mgIsEar()&&['listen-source','listen-target','listen-harmony','question'].includes(mg.earPhase)}
 function mgEarTonic(){return mg.tonic||mgRootNote(mgReferenceMidi())}
 function mgEarSymbol(d){return mgChord(mgModeRoot(mgEarTonic(),d),MG_SUFFIX[d])}
 function mgEarVoice(m,dur=.32,volume=.10,bass=false,delay=0){
@@ -170,11 +171,11 @@ function mgEarRefresh(){
  $('mgMic').hidden=true;$('mgTuner').hidden=true;$('mgHeard').hidden=true;
  $('mgChoices').hidden=!hidden;
  $('mgTargetReal').hidden=hidden;$('mgListen').hidden=!hidden;
- $('mgListen').disabled=mg.earPhase!=='question';$('mgListen').textContent='♫ Ouvir de novo';
+ $('mgListen').disabled=mg.earPhase!=='question';$('mgListen').textContent='♫ Ouvir de novo';$('mgListen').setAttribute('aria-label','Ouvir novamente os baixos e a harmonia');
  if(hidden){
   $('mgStageName').textContent='Partindo de '+mgEarSymbol(currentDegree);
   $('mgChord').textContent='Qual grau você ouviu?';
-  $('mgTarget').textContent=mg.earPhase==='question'?'Escolha o acorde':'Escute…';
+  $('mgTarget').textContent=mg.earPhase==='question'?'Escolha o acorde':mg.earPhase==='listen-harmony'?'Harmonia':'Baixos';
   $('mgChoices').replaceChildren();
   for(let d=0;d<7;d++){
    const b=document.createElement('button');b.type='button';b.className='mg-choice'+([1,3].includes(d)?' light':'')+(mg.earWrong?.includes(d)?' tried':'');b.style.setProperty('--gc',MG_COLORS[d]);
@@ -204,11 +205,16 @@ function mgEarSettings(){
 }
 function mgEarQuestion(replay=false){
  if(!mgCurrent()?.bridge)return;
- mg.earPhase='listen-source';if(!replay){mg.earWrong=[];mg.earAttempts=0;mg.earSourceHarmony=null;mg.earTargetHarmony=null}
+ mg.earPhase='listen-source';
+ if(!replay){mg.earWrong=[];mg.earAttempts=0;mg.earSourceHarmony=mg.harmony;mg.earTargetHarmony=null}
  const prev=mg.targets[mg.index-1];
+ // First isolate the fundamentals, in the same octaves as the modal
+ // circle and the actual staff. Quarter note + dotted half note.
+ // Keep the previous plan for voice leading, but silence the pad itself.
+ mgStopAudio();showHarmony('');mg.harmonyKey=null;
  if(mg.earSourceHarmony)mg.harmony=mg.earSourceHarmony;
- mgPlayHarmony({...prev,i:1},true);mg.earSourceHarmony=mg.harmony;mgEarBass();
- mg.earAt=performance.now()+740;mgEarRefresh();mgSetFeedback('Ouça o acorde de partida…','ready');
+ mgMix();mgEarVoice(prev.n.midi,MG_EAR_BEAT_MS/1000-.035,.113,true);
+ mg.earAt=performance.now()+MG_EAR_BEAT_MS;mgEarRefresh();mgSetFeedback('Ouça o baixo de partida…','ready');
 }
 function mgEarChoose(d){
  if(!mgIsEar()||state!=='running'||mg.earPhase!=='question')return;
@@ -241,8 +247,17 @@ function mgEarTick(time){
  if(mg.earPhase==='scale')mgEarAdvance(time);
  else if(mg.earPhase==='reveal'){mg.earPhase='scale';mgEarAdvance(time)}
  else if(mg.earPhase==='listen-source'){
-  const t=mgCurrent();mg.earPhase='listen-target';if(mg.earTargetHarmony)mg.harmony=mg.earTargetHarmony;mgPlayHarmony({...t,i:1},true);mg.earTargetHarmony=mg.harmony;mgEarBass();mg.earAt=time+720;mgEarRefresh();mgSetFeedback('Escute a nova harmonia…','ready');
- }else if(mg.earPhase==='listen-target'){mg.earPhase='question';mg.earAt=Infinity;mgEarRefresh();mgSetFeedback('Escolha o grau que soou.','ready')}
+  const t=mgCurrent();mg.earPhase='listen-target';
+  mgEarVoice(t.n.midi,3*MG_EAR_BEAT_MS/1000-.035,.116,true);
+  mg.earAt=time+3*MG_EAR_BEAT_MS;mgEarRefresh();mgSetFeedback('Ouça a distância entre os baixos…','ready');
+ }else if(mg.earPhase==='listen-target'){
+  const t=mgCurrent();mg.earPhase='listen-harmony';
+  if(mg.earTargetHarmony)mg.harmony=mg.earTargetHarmony;
+  mgPlayHarmony({...t,i:1},true);mg.earTargetHarmony=mg.harmony;
+  mg.earAt=time+780;mgEarRefresh();mgSetFeedback('Agora, ouça a harmonia.','ready');
+ }else if(mg.earPhase==='listen-harmony'){
+  mg.earPhase='question';mg.earAt=Infinity;mgEarRefresh();mgSetFeedback('Escolha o grau que soou.','ready')
+ }
 }
 function mgEarBegin(){
  if(!sound){sound=true;$('sound').textContent='♪';$('sound').setAttribute('aria-pressed','true')}
@@ -255,7 +270,7 @@ function mgEarBegin(){
 }
 function mgRefresh(){
  if(mgIsEar())return mgEarRefresh();
- mgEarSettings();$('mgListen').hidden=false;$('mgListen').textContent='♫ Ouvir';$('mgTargetReal').hidden=false;
+ mgEarSettings();$('mgListen').hidden=false;$('mgListen').textContent='♫ Ouvir';$('mgListen').setAttribute('aria-label','Ouvir a nota de referência');$('mgTargetReal').hidden=false;
  const target=mgCurrent(),calibrating=state==='calibrating',n=mg.targets?.length||61,done=Math.min(mg.index||0,n);
  $('mgCount').textContent=(mg.completed||0)+'/'+((mg.route?.length||5)-1);
  $('mgNoteCount').textContent=done+'/'+n;
@@ -508,7 +523,7 @@ function modalReset(){
  state='ready';score=0;x=0;orchestrationLevel=0;sceneLevel=0;hairSize=1;hairTarget=1;burst=0;landBurst=0;angle=0;wheelSpin=0;victoryT=0;victoryShown=false;victorySilenced=false;lastHarmony=null;bedNotes=[];showHarmony('');
  $('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');
  mgRefresh();mgSetTuner(null,null);mgSetFeedback(mgIsEar()?'Sua escuta é o controle.':'Sua voz é o controle.','ready');
- if(mgIsEar())overlay('Descubra o caminho','Ouça a mudança harmônica, escolha o grau e percorra o modo.','Jogar',mgBegin);
+ if(mgIsEar())overlay('Descubra o caminho','Ouça os dois baixos, depois a harmonia. Escolha o grau e percorra o modo.','Jogar',mgBegin);
  else overlay('Bora cantar?', 'Ouça a primeira nota. Cante cada modo subindo e descendo; depois, salte para o próximo grau.','Ativar microfone',mgBegin);
  $('mgLengthChoice').hidden=false;$('mgKeyChoice').hidden=false;$('mgModeChoice').hidden=false;
 }
