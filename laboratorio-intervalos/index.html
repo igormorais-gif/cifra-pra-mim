@@ -527,6 +527,11 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-branch-path{animation:pmBranchReveal .48s ease-out both}
 @keyframes pmBranchReveal{from{stroke-dasharray:100 100;stroke-dashoffset:100;opacity:.55}to{stroke-dasharray:100 100;stroke-dashoffset:0;opacity:1}}
 @media(prefers-reduced-motion:reduce){#perspectivas .pm-branch-path{animation:none}}
+/* Clear only the chord shown in the current card. */
+#perspectivas #pmClearChord{min-height:34px;max-width:100%;padding:5px 9px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;font-size:12px;font-weight:750;line-height:1.15;white-space:nowrap;box-shadow:none;margin-top:3px;cursor:pointer}
+#perspectivas #pmClearChord:disabled{opacity:.48;cursor:default}
+#perspectivas #pmClearChord:not(:disabled):active{background:color-mix(in srgb,currentColor 13%,transparent)}
+#perspectivas #pmClearChord:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -859,7 +864,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <text class="ci-area" x="463" y="253" fill="#A02E47" text-anchor="middle">Longe de casa</text>
   </svg>
    </div>
-   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
+   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="false">Dó móvel</button><button id="pmReadReal" aria-pressed="true">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
    <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
@@ -2240,6 +2245,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const relative=modalReading==='relative',added=pmExtensions[pmDegree];
    const st=pmVerticalState(pmDegree,pmMidi(pmCenter),pmMelodyMidi),changed=st.sixth||st.muted.size>0;
    $('pmChord').textContent=pmChordSymbol(pmDegree,relative,true);
+   $('pmClearChord').disabled=added.size===0;
    $('pmMode').textContent=modes[pmDegree];$('pmMode').hidden=false;
    pmTiles.forEach((tile,i)=>{
      paintModalTile(tile);const on=added.has(i),kind=pmNoteKind(pmDegree,i),fn=tile.dataset.fn;
@@ -2570,6 +2576,25 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmMelodyDirection').textContent='Acorde sustentado';
    pmFeedback(modalFunctions[d][i]+(adding?' incorporada':' retirada')+(adding&&pmNoteKind(d,i)==='NE'?' · nota evitada (experimente a sonoridade)':''));
  }
+ // Do not reset the field, the degree, or any other chord's chosen extensions.
+ async function pmClearCurrentChord(){
+   const d=pmDegree,set=pmExtensions[d];
+   if(!set.size)return;
+   if(!pmPlaying){
+     set.clear();pmFocusNote=null;pmMelodyMidi=null;pmSixth=false;
+     pmPaintReading();pmFeedback('Acorde original restaurado');return;
+   }
+   // Reuse the existing sustained harmony, as with an individual extension edit.
+   const token=await pmBeginManual();
+   if(token===null||token!==pmGeneration||d!==pmDegree||set!==pmExtensions[d]||!pmActiveHarmony||!set.size)return;
+   ++pmManualSerial;clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);
+   pmTiles.forEach(t=>t.classList.remove('playing'));
+   set.clear();pmFocusNote=null;
+   const at=audio.currentTime+.018;
+   pmSyncExtensions(pmActiveHarmony,at);pmManualGate(false,at);
+   $('pmMelodyDirection').textContent='Acorde sustentado';
+   pmFeedback('Acorde original restaurado');
+ }
  function pmBeginManual(initialMidi=null){
    if(pmManual&&pmPlaying&&pmManualReady)return pmManualReady;
    const d=pmDegree,center=pmCenter,base=pmMidi(center);
@@ -2671,6 +2696,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmStop();pmRow=harmony.find(row=>row[0]===$('pmKey').value)||harmony[0];pmBase=modalRoot(pmRow[0]);pmReset();
  };
  $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else pmPlayPhrase()};
+ $('pmClearChord').onclick=pmClearCurrentChord;
  $('pmChordHold').onclick=()=>{if(pmManual&&pmPlaying)pmStop();else pmBeginManual()};
  $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter);
  $('pmVertical').onchange=()=>{
