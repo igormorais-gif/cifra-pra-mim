@@ -263,19 +263,6 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #cadeI .ci-dominant.playing .ci-beacon-beam{fill:#ffcf77;opacity:.74;transition:fill .4s,opacity .4s}
 #cadeI .ci-dominant.playing .ci-beacon-halo{fill:#ffd88d;opacity:.6}
 #cadeI .ci-door .ci-scene-degree{font-size:18px;font-weight:900}
-#cadeI .ci-tritone{margin:7px 4px 5px;border-radius:9px;background:#fbf0ed;border:1px solid #eddbd7;padding:5px 8px 6px;color:#943343}
-#cadeI .ci-tritone-label{font-size:10.5px;font-weight:750;margin-bottom:4px}
-#cadeI .ci-tritone-pairs{display:flex;gap:12px;justify-content:center}
-#cadeI .ci-tritone-pair{display:flex;align-items:center;gap:7px}
-#cadeI .ci-tritone-pair+.ci-tritone-pair{border-left:1px solid #e7d3cd;padding-left:12px}
-#cadeI .ci-tritone-from,#cadeI .ci-tritone-to{display:flex;flex-direction:column;align-items:center;min-width:34px;border-radius:5px;padding:3px 5px}
-#cadeI .ci-tritone-from{background:#e8bac0;color:#8c263b}
-#cadeI .ci-tritone-to{background:#e4e8f6;color:#303E92}
-#cadeI .ci-tritone-pair strong{font-size:14px;line-height:1.05}
-#cadeI .ci-tritone-pair small{font-size:9px;font-weight:650;line-height:1.2;white-space:nowrap}
-#cadeI .ci-tritone-arrow{font-size:19px;color:#806057;font-weight:700}
-#cadeI .ci-journey[data-phase="depart"] .ci-tritone-from{background:#bc3042;color:#fff;transition:background .35s,color .35s}
-#cadeI .ci-journey[data-phase="arrive"] .ci-tritone-to{background:#303E92;color:#fff;transition:background .4s,color .4s}
 #cadeI .ci-mode-panel{border:1px solid #e0ddd4;border-radius:13px;background:#fffdf8;margin:0 0 13px;padding:9px 7px 10px;box-shadow:0 3px 0 #292b2410;animation:ciReveal .3s ease-out}
 #cadeI .ci-mode-panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;padding:0 2px 8px}
 #cadeI .ci-mode-panel-head strong{font-size:14px;letter-spacing:-.025em;color:#303E92}
@@ -545,6 +532,12 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-house-scene .pm-scene-hit:active{fill:#303e9212;stroke:#303e9255}
 #perspectivas .pm-house-scene .pm-scene-hit.pending{stroke:var(--pm-destination,#303e92);stroke-dasharray:4 3}
 #perspectivas .pm-house-scene #pmSceneReturn,#perspectivas .pm-house-scene #pmSceneRouteShadow,#perspectivas .pm-house-scene #pmSceneTraveller{pointer-events:none}
+/* Make the existing chord symbol the control; no extra card or panel. */
+#perspectivas .pm-base-toggle{display:flex;align-items:center;gap:6px;text-align:left;max-width:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:6px;background:transparent;color:inherit;box-shadow:none;cursor:pointer;line-height:1.12}
+#perspectivas .pm-base-toggle:disabled{opacity:1;cursor:default}
+#perspectivas .pm-base-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+#perspectivas .pm-base-toggle #pmBaseSwitchMark{font-size:11px;font-weight:750;white-space:nowrap;border:1px solid currentColor;border-radius:7px;padding:4px 6px;line-height:1.15}
+#perspectivas #pmBaseSwitchMark[hidden]{display:none}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -610,13 +603,6 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <div id="ciJourney" class="ci-journey" data-phase="ready" hidden>
       <h3 id="ciTonality" class="ci-tonality"></h3>
       <div id="ciField" class="ci-field" aria-label="Campo harmônico maior"></div>
-      <div id="ciTritone" class="ci-tritone" hidden aria-label="Resolução do trítono do dominante">
-        <div class="ci-tritone-label">Trítono: V7 → I7M</div>
-        <div class="ci-tritone-pairs">
-          <div class="ci-tritone-pair"><span class="ci-tritone-from"><strong id="ciTritoneThird"></strong><small>3ª</small></span><span class="ci-tritone-arrow">↗</span><span class="ci-tritone-to"><strong id="ciTonicRoot"></strong><small>1</small></span></div>
-          <div class="ci-tritone-pair"><span class="ci-tritone-from"><strong id="ciTritoneSeventh"></strong><small>7ª menor</small></span><span class="ci-tritone-arrow">↘</span><span class="ci-tritone-to"><strong id="ciTonicThird"></strong><small>3ª</small></span></div>
-        </div>
-      </div>
       <svg class="ci-scene" viewBox="0 0 540 262" role="img" id="ciScene" aria-label="Casa da tônica, jardim da subdominante e caminho da dominante">
     <defs>
       <linearGradient id="ciSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf8ef"/><stop offset=".85" stop-color="#fffdf8"/></linearGradient>
@@ -886,7 +872,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     </g>
   </svg>
    </div>
-   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
+   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><button type="button" id="pmBaseToggle" class="pm-base-toggle" aria-label="Trocar o acorde de base entre sétima maior e sexta"><strong id="pmChord">C7M</strong><span id="pmBaseSwitchMark" aria-hidden="true">⇄ 6</span></button><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="false">Dó móvel</button><button id="pmReadReal" aria-pressed="true">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
    <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmAutoScale" type="checkbox" checked> Ouvir escala</label><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
@@ -1709,7 +1695,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  function resetJourney(){
    $('ciCard').classList.remove('ci-solved');
    $('ciQuestion').hidden=false;$('ciJourney').hidden=true;resetTravel();
-   $('ciAnswers').hidden=false;$('ciModePanel').hidden=true;$('ciModeTiles').replaceChildren();$('ciTritone').hidden=true;
+   $('ciAnswers').hidden=false;$('ciModePanel').hidden=true;$('ciModeTiles').replaceChildren();
    for(let i=0;i<7;i++){$('ciPlace'+i).classList.remove('ci-origin','playing');$('ciSceneChord'+i).textContent=''}
  }
  function showJourney(){
@@ -1724,13 +1710,6 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      const chord=document.createElement('strong');chord.textContent=n+degree.suffix;
      cell.append(label,chord);$('ciField').append(cell);
    });
-   $('ciTritone').hidden=d!==4;
-   if(d===4){
-     $('ciTritoneThird').textContent=noteName(current.row[6]);
-     $('ciTritoneSeventh').textContent=noteName(current.row[3]);
-     $('ciTonicRoot').textContent=noteName(current.row[0]);
-     $('ciTonicThird').textContent=noteName(current.row[2]);
-   }
    $('ciModePanel').hidden=true;
    $('ciPlace'+d).classList.add('ci-origin');
    $('ciSceneChord'+d).textContent=current.root+current.degree.suffix;
@@ -2146,14 +2125,20 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
  let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
- let pmExtensions=Array.from({length:7},()=>new Set()),pmVertical=true,pmStack=false,pmAutoScale=true,pmMelodyMidi=null,pmFocusNote=null;
+ let pmExtensions=Array.from({length:7},()=>new Set()),pmFixedSixths=new Set(),pmVertical=true,pmStack=false,pmAutoScale=true,pmMelodyMidi=null,pmFocusNote=null;
  const pmAvoided=[[3],[5],[1,5],[],[3],[5],[1]];
  const pmIsAdded=i=>i===1||i===3||i===5;
+ const pmFixedSixth=d=>majorModal(d)&&pmFixedSixths.has(d);
+ const pmBaseSuffix=d=>pmFixedSixth(d)?'6':pmAllDegrees[d].suffix;
+ const pmDegreeLabel=d=>pmFixedSixth(d)?(d===0?'I6':'IV6'):pmAllDegrees[d].label;
+ const pmCanIncorporate=(d,i)=>pmIsAdded(i)&&!(i===5&&pmFixedSixth(d));
+ const pmEffectiveExtensions=d=>pmFixedSixth(d)?new Set([...pmExtensions[d]].filter(i=>i!==5)):pmExtensions[d];
  const pmKindName={NA:'Nota do acorde',NT:'Nota de tensão',ND:'Nota disponível',NE:'Nota evitada'};
  // Keep the pedagogical classification relative to the chosen chord, even while
  // its accompaniment is momentarily corrected for an avoided melodic note.
  function pmNoteKind(d,i){
-   const added=pmExtensions[d],sus=modalFunctions[d][3]==='4'&&added.has(3),minorSixth=d===1&&added.has(5);
+   const added=pmEffectiveExtensions(d),sus=modalFunctions[d][3]==='4'&&added.has(3),minorSixth=d===1&&added.has(5);
+   if(pmFixedSixth(d)){if(i===5)return 'NA';if(i===6)return 'ND'}
    if(sus){if(i===2)return 'NE';if(i===3)return 'NA'}
    if(minorSixth){if(i===6)return 'NE';if(i===5)return 'NA'}
    if(!pmIsAdded(i))return 'NA';
@@ -2162,14 +2147,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  // The applied voicing, not the selected extensions, determines the live chord symbol.
  function pmVerticalState(d,base,midi,enabled=pmVertical){
-   const added=pmExtensions[d],muted=new Set();
-   const rel=midi==null?null:mod(midi-base,12),sixth=enabled&&majorModal(d)&&rel===0;
+   const added=pmEffectiveExtensions(d),muted=new Set();
+   const fixedSixth=pmFixedSixth(d),rel=midi==null?null:mod(midi-base,12);
+   const adaptiveSixth=enabled&&majorModal(d)&&!fixedSixth&&rel===0,sixth=fixedSixth||adaptiveSixth;
    if(enabled&&midi!=null)for(const i of added){
      const distance=mod(rel-pmOffset(d,i),12);
      if(distance===1||distance===11)muted.add(i);
    }
    const has=i=>added.has(i)&&!muted.has(i),sus4=modalFunctions[d][3]==='4'&&has(3),minorSixth=d===1&&has(5);
-   return {sixth,muted,has,sus4,minorSixth};
+   return {sixth,fixedSixth,adaptiveSixth,muted,has,sus4,minorSixth};
  }
  function pmChordSymbol(d,relative=false,adapted=false){
    const st=pmVerticalState(d,pmMidi(pmCenter),adapted?pmMelodyMidi:null);
@@ -2193,7 +2179,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return pos;
  }
  function pmPaintBassRegister(){
-   $('pmWheelHint').textContent='A partir de '+pmAllDegrees[pmDegree].label+' · '+modes[pmDegree]+' · Baixo '+pmBassName(pmCenter,pmDegree);
+   $('pmWheelHint').textContent='A partir de '+pmDegreeLabel(pmDegree)+' · '+modes[pmDegree]+' · Baixo '+pmBassName(pmCenter,pmDegree);
    $('pmRecenterBass').hidden=pmCenter===pmCanonicalCenter(pmDegree);
  }
  function pmRecenterBass(){
@@ -2271,7 +2257,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      const el=document.createElement('button');el.type='button';el.className='pm-wheel-node';el.dataset.degree=i;el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
      const [x,y]=pmOrbit[i];
      el.style.setProperty('--x',x/460*100+'%');el.style.setProperty('--y',y/460*100+'%');
-     for(const [cl,val] of [['pm-wheel-grade',d.label],['pm-wheel-chord',pmRow[i]+d.suffix],['pm-wheel-mode',modes[i]]]){
+     for(const [cl,val] of [['pm-wheel-grade',pmDegreeLabel(i)],['pm-wheel-chord',pmRow[i]+pmBaseSuffix(i)],['pm-wheel-mode',modes[i]]]){
        const span=document.createElement('span');span.className=cl;span.textContent=val;el.append(span);
      }
      el.onclick=()=>pmSelectNode(i);field.append(el);
@@ -2289,7 +2275,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        route.style.setProperty('--x',rx/460*100+'%');route.style.setProperty('--y',ry/460*100+'%');
        for(const dir of [1,-1]){
          const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';
-         b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+d.label+' · '+modes[i]);b.setAttribute('aria-pressed','false');
+         b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(i)+' · '+modes[i]);b.setAttribute('aria-pressed','false');
          const name=document.createElement('span');name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
          b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
        }
@@ -2303,14 +2289,23 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmFieldItems.forEach((el,i)=>{
      const d=pmAllDegrees[i],relative=modalReading==='relative';
      el.dataset.relative=String(relative);el.querySelector('.pm-wheel-chord').hidden=relative;
-     el.setAttribute('aria-label',d.label+' · '+(relative?'C'+d.suffix+' · '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':pmAutoScale?' · ouvir modo':' · ouvir acorde'));
+     el.querySelector('.pm-wheel-grade').textContent=pmDegreeLabel(i);
+     el.querySelector('.pm-wheel-chord').textContent=pmRow[i]+pmBaseSuffix(i);
+     el.setAttribute('aria-label',pmDegreeLabel(i)+' · '+(relative?'C'+pmBaseSuffix(i)+' · '+modes[i]:pmRow[i]+pmBaseSuffix(i)+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':pmAutoScale?' · ouvir modo':' · ouvir acorde'));
    });
+   pmRouteItems.forEach(({from,d,dir,b})=>b.setAttribute('aria-label',pmIntervalName(pmInterval(from,d,dir))+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(d)+' · '+modes[d]));
  }
  function pmPaintReading(){
    const data=pmAllDegrees[pmDegree];
-   const relative=modalReading==='relative',added=pmExtensions[pmDegree];
-   const st=pmVerticalState(pmDegree,pmMidi(pmCenter),pmMelodyMidi),changed=st.sixth||st.muted.size>0;
+   const relative=modalReading==='relative',added=pmEffectiveExtensions(pmDegree);
+   const st=pmVerticalState(pmDegree,pmMidi(pmCenter),pmMelodyMidi),changed=st.adaptiveSixth||st.muted.size>0;
    $('pmChord').textContent=pmChordSymbol(pmDegree,relative,true);
+   $('pmDegree').textContent=pmDegreeLabel(pmDegree);
+   const baseToggle=$('pmBaseToggle'),switchMark=$('pmBaseSwitchMark');
+   baseToggle.disabled=!majorModal(pmDegree);switchMark.hidden=!majorModal(pmDegree);
+   switchMark.textContent=st.fixedSixth?'⇄ 7M':'⇄ 6';
+   baseToggle.setAttribute('aria-label',majorModal(pmDegree)?pmChordSymbol(pmDegree,relative,false)+' · Trocar para '+(st.fixedSixth?'sétima maior':'sexta maior'):pmChordSymbol(pmDegree,relative,true));
+   if(majorModal(pmDegree))baseToggle.setAttribute('aria-pressed',String(st.fixedSixth));else baseToggle.removeAttribute('aria-pressed');
    $('pmClearChord').disabled=added.size===0;
    $('pmMode').textContent=modes[pmDegree];$('pmMode').hidden=false;
    pmTiles.forEach((tile,i)=>{
@@ -2319,18 +2314,18 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      tile.querySelector('.modal-function').textContent=kind==='NE'?'('+fn+')':fn;
      tile.classList.toggle('incorporated',on);tile.classList.toggle('adapted-out',st.muted.has(i));
      tile.setAttribute('aria-pressed',String(on));
-     tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+pmKindName[kind]+(on?' · incorporada':'')+(st.muted.has(i)?' · conduzida temporariamente pela adaptação vertical':'')+(pmIsAdded(i)?' · segure para '+(on?'retirar':'incorporar'):''));
+     tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+pmKindName[kind]+(on?' · incorporada':'')+(st.muted.has(i)?' · conduzida temporariamente pela adaptação vertical':'')+(pmCanIncorporate(pmDegree,i)?' · segure para '+(on?'retirar':'incorporar'):''));
    });
    const info=$('pmNoteInfo');info.hidden=pmFocusNote==null;
    if(pmFocusNote!=null){const kind=pmNoteKind(pmDegree,pmFocusNote),fn=modalFunctions[pmDegree][pmFocusNote];$('pmFocusKind').textContent=pmKindName[kind];$('pmFocusFn').textContent=kind==='NE'?'('+fn+')':fn;}
-   pmPaintWheel();pmPaintScene();
+   pmPaintBassRegister();pmPaintWheel();pmPaintScene();
    $('pmAccomp').textContent=changed?'Adaptação vertical':'';
    $('pmCurrent').classList.toggle('vertical-active',changed);
  }
  function pmRenderMode(){
    const data=pmAllDegrees[pmDegree],section=$('perspectivas');
    section.style.setProperty('--pm-color',data.color);section.style.setProperty('--pm-ink',data.ink);
-   $('pmDegree').textContent=data.label;
+   $('pmDegree').textContent=pmDegreeLabel(pmDegree);
    pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===pmDegree));
    const notes=$('pmNotes');notes.replaceChildren();notes.dataset.stack=String(pmStack);
    pmTiles=Array(8);(pmStack?pmStackOrder:[0,1,2,3,4,5,6,7]).forEach(i=>{
@@ -2339,12 +2334,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      tile.dataset.kind=kind;if(kind==='NE')tile.querySelector('.modal-function').textContent='('+tile.dataset.fn+')';
      let holdTimer=0,held=false,startX=0,startY=0;
      const cancel=()=>{clearTimeout(holdTimer);holdTimer=0};
-     tile.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;cancel();if(pmIsAdded(i))holdTimer=setTimeout(()=>{held=true;pmToggleExtension(i)},460)});
+     tile.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;cancel();if(pmCanIncorporate(pmDegree,i))holdTimer=setTimeout(()=>{held=true;pmToggleExtension(i)},460)});
      tile.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)cancel()});
      for(const evt of ['pointerup','pointercancel','pointerleave'])tile.addEventListener(evt,cancel);
      tile.addEventListener('contextmenu',e=>e.preventDefault());
      tile.onclick=()=>{if(held){held=false;return}pmTapNote(i)};
-     tile.onkeydown=e=>{if(e.shiftKey&&e.key==='Enter'&&pmIsAdded(i)){e.preventDefault();pmToggleExtension(i)}};
+     tile.onkeydown=e=>{if(e.shiftKey&&e.key==='Enter'&&pmCanIncorporate(pmDegree,i)){e.preventDefault();pmToggleExtension(i)}};
      notes.append(tile);pmTiles[i]=tile;
    });pmPaintReading();
  }
@@ -2359,10 +2354,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  function pmPaintScene(){
    for(let i=0;i<7;i++){
      $('pmScenePlace'+i).classList.toggle('playing',i===pmDegree&&pmPlaying);
+     $('pmScenePlace'+i).querySelector('.ci-scene-degree').textContent=pmDegreeLabel(i);
      $('pmSceneSceneChord'+i).textContent=i===pmDegree&&modalReading==='real'?pmChordSymbol(i,false,true):'';
      const hit=$('pmSceneHit'+i),active=i===pmDegree,pending=pmBridge&&pmSelection?.d===i&&!active;
      const chord=pmChordSymbol(i,modalReading==='relative',false);
-     hit.setAttribute('aria-label',pmAllDegrees[i].label+' · '+chord+' · '+modes[i]+(active?(pmAutoScale?' · ouvir modo':' · ouvir acorde'):' · ir pelo intervalo mais curto'));
+     hit.setAttribute('aria-label',pmDegreeLabel(i)+' · '+chord+' · '+modes[i]+(active?(pmAutoScale?' · ouvir modo':' · ouvir acorde'):' · ir pelo intervalo mais curto'));
      hit.setAttribute('aria-pressed',String(active));
      hit.classList.toggle('pending',pending);
      hit.style.setProperty('--pm-destination',pmAllDegrees[i].color);
@@ -2430,7 +2426,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  pmStopAudio=pmStop;
  function pmReset(){
-   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());
+   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());pmFixedSixths.clear();
    pmClearTravel();pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
  }
  function pmPhraseEvents(center,at,d){
@@ -2479,7 +2475,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        forced:i===1?'root':i===3&&modalFunctions[h.d][3]==='4'?'third':i===5&&h.d===1?'seventh':null}));
      // If the sixth is already in the chosen voicing, the seventh must still
      // lead somewhere rather than disappearing when the root is sung.
-     if(st.sixth&&st.has(5))sources.push({i:6,source:main.find(e=>e.kind==='seventh'),forced:null});
+     if(st.adaptiveSixth&&st.has(5))sources.push({i:6,source:main.find(e=>e.kind==='seventh'),forced:null});
      for(const {i,source,forced} of sources){
        if(!source)continue;
        const returning=forced?proposed.find(e=>e.kind===forced):null;
@@ -2514,7 +2510,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  // Build a coherent pitch disposition before applying the melodic correction.
  // All notes retain their pitch classes; only their octave changes. A fifth and
  // #11 can coexist as C–B (major seventh) rather than B–C (minor second/ninth).
- function pmPlanVoicing(d,base,selected=pmExtensions[d]){
+ function pmPlanVoicing(d,base,selected=pmEffectiveExtensions(d)){
+   if(pmFixedSixth(d)&&selected.has(5))selected=new Set([...selected].filter(i=>i!==5));
    const tones=pmAllDegrees[d].tones||[0,4,7,11],anchor=60+mod(base-60,12);
    // Keep upper voicings interlaced in the same comfortable register,
    // regardless of the octave reached by the independent bass.
@@ -2583,11 +2580,18 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return keyVoice(midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,legato:true});
  }
  function pmSyncExtensions(h,at,initialMidi=null,scheduling=false){
-   const plan=pmPlanVoicing(h.d,h.base,pmExtensions[h.d]);
+   const plan=pmPlanVoicing(h.d,h.base,pmEffectiveExtensions(h.d));
    h.entries=Object.entries(plan).map(([role,midi])=>role.startsWith('ext')?{midi,kind:'extension',i:+role.slice(3)}:{midi,kind:role});
    pmBuildRedirects(h);
    const {nominal,pitches}=pmPitchAssignments(h,initialMidi),needed=new Set(nominal.map(pmEntryRole));
    h.slots??=new Map();
+   // When 7M and 6 replace one another, retain the same sounding voice.
+   // If both were independently present, remove only the redundant voice.
+   if(majorModal(h.d))for(const [oldKey,newKey] of [['seventh','sixth'],['sixth','seventh']]){
+     if(h.slots.has(oldKey)&&!needed.has(oldKey)&&needed.has(newKey)&&!h.slots.has(newKey)){
+       const slot=h.slots.get(oldKey);h.slots.delete(oldKey);h.slots.set(newKey,slot);
+     }
+   }
    for(const [key,slot] of h.slots){
      if(needed.has(key))continue;
      slot.v.release(at);h.group=h.group.filter(v=>v!==slot.v);pmVoices=pmVoices.filter(v=>v!==slot.v);h.slots.delete(key);
@@ -2639,9 +2643,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmPaintReading();
  }
  async function pmToggleExtension(i){
-   if(!pmIsAdded(i))return;
+   if(!pmCanIncorporate(pmDegree,i))return;
    const d=pmDegree,token=await pmBeginManual();
-   if(token===null||token!==pmGeneration||d!==pmDegree||!pmActiveHarmony)return;
+   if(token===null||token!==pmGeneration||d!==pmDegree||!pmActiveHarmony||!pmCanIncorporate(d,i))return;
    ++pmManualSerial;clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);pmTiles.forEach(t=>t.classList.remove('playing'));
    const set=pmExtensions[d],adding=!set.has(i);
    if(adding)set.add(i);else set.delete(i);
@@ -2649,6 +2653,24 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const at=audio.currentTime+.018;pmSyncExtensions(pmActiveHarmony,at);pmManualGate(false,at);
    $('pmMelodyDirection').textContent='Acorde sustentado';
    pmFeedback(modalFunctions[d][i]+(adding?' incorporada':' retirada')+(adding&&pmNoteKind(d,i)==='NE'?' · nota evitada (experimente a sonoridade)':''));
+ }
+ async function pmToggleMajorSixth(){
+   const d=pmDegree;if(!majorModal(d))return;
+   const apply=()=>{
+     if(pmFixedSixth(d))pmFixedSixths.delete(d);
+     else{pmFixedSixths.add(d);pmExtensions[d].delete(5)}
+   };
+   if(!pmPlaying){
+     apply();pmFocusNote=null;pmMelodyMidi=null;pmPaintReading();
+     await pmBeginManual();return;
+   }
+   const token=await pmBeginManual(pmMelodyMidi);
+   if(token===null||token!==pmGeneration||d!==pmDegree||!pmActiveHarmony)return;
+   ++pmManualSerial;clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);pmTiles.forEach(t=>t.classList.remove('playing'));
+   apply();pmFocusNote=null;
+   const at=audio.currentTime+.018;pmSyncExtensions(pmActiveHarmony,at);pmManualGate(false,at);
+   $('pmMelodyDirection').textContent='Acorde sustentado';
+   pmFeedback(pmChordSymbol(d,modalReading==='relative',false));
  }
  // Do not reset the field, the degree, or any other chord's chosen extensions.
  async function pmClearCurrentChord(){
@@ -2791,6 +2813,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  };
  $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else pmPlayPhrase()};
  $('pmClearChord').onclick=pmClearCurrentChord;
+ $('pmBaseToggle').onclick=pmToggleMajorSixth;
  $('pmRecenterBass').onclick=pmRecenterBass;
  for(let i=0;i<7;i++){
    const hit=$('pmSceneHit'+i);hit.addEventListener('click',()=>pmSelectScene(i));
