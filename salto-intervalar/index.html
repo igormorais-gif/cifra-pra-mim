@@ -46,6 +46,7 @@ html.modal-game{--mg-active:#303e92}
 @media(max-width:350px){.mg-panel{padding:7px;gap:4px}.mg-mic{font-size:8px}.mg-meta strong{font-size:11px}.mg-target-row small,.mg-settings label{font-size:9px}.mg-target-row b{font-size:23px}}
 .mg-length{display:flex;align-items:center;justify-content:center;gap:7px;font:600 13px/1.4 system-ui;color:#425b51;margin:10px auto 14px;cursor:pointer}.mg-length[hidden]{display:none!important}.mg-length input{accent-color:#20866e;width:16px;height:16px;margin:0}
 .mg-key-choice{display:flex;align-items:center;justify-content:center;gap:8px;font:600 13px/1.4 system-ui;color:#425b51;margin:8px auto}.mg-key-choice[hidden]{display:none!important}.mg-key-choice select{background:#fffef6;color:#30483a;border:1px solid #c5d0bd;padding:6px 5px;border-radius:8px;font:600 13px system-ui;max-width:100%}
+.modal-game .mg-hud{gap:6px}.modal-game .mg-hud b.hot{color:#16856f;text-shadow:0 0 9px #72c7a56c}.modal-game .mg-panel{gap:4px;padding:7px 10px 9px}.modal-game .mg-meta small{font-size:10px;line-height:1.25}.modal-game main>.mg-settings{margin:9px 3px 4px;padding:0 2px}.modal-game .mg-route i{line-height:17px;transition:background .20s,outline-color .20s}.modal-game .mg-route i.active{box-shadow:0 0 7px color-mix(in srgb,var(--mg-degree) 35%,transparent)}.modal-game #mgFeedback[data-kind="good"]{font-weight:800}.modal-game #mgTarget{font-size:22px}.modal-game .mg-mini-progress i{background:linear-gradient(90deg,#306d62,#45a98b,#f0bc64)}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>Pista Intervalar (<em>Game</em>)</h1></div><div class="actions"><button id="sound" aria-label="Desligar som" aria-pressed="true" title="Som">♪</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button><button id="restart" aria-label="Reiniciar" title="Reiniciar">↻</button></div></header>
@@ -59,7 +60,7 @@ html.modal-game{--mg-active:#303e92}
 <div class="harmony-label" id="harmonyLabel" aria-live="polite"></div><div class="overlay" id="overlay"><div class="dialog"><h2 id="overlayTitle">Bora de skate?</h2><p id="overlayText">Acerte o intervalo e escute a harmonia ao atravessar a rampa.</p><button class="primary" id="overlayAction">Jogar</button></div></div>
 </section>
 <div class="bottom"><span>Laboratório de Intervalos · Igor Morais</span><span id="clefLabel">Clave de Sol · 2ª — 8ª</span></div></main>
-<script src="modal-game.js?v=3"></script>
+<script src="modal-game.js?v=4"></script>
 <script>
 'use strict';
 const modalMode=new URLSearchParams(location.search).get('mode')==='modal';
