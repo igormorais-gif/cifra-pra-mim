@@ -1841,7 +1841,26 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(!sustain){env.gain.setTargetAtTime(0,at+length,isPad?.24:options.quickRelease?.072:.145);oscs.forEach(o=>o.stop(at+length+(isPad?1.25:.83)))}
    let released=false;
    osc.onended=()=>{for(const n of [...oscs,...layerNodes,depth,bodyLevel,tineLevel,tone,env,voiceGate,panner])try{n?.disconnect()}catch(e){}};
-   return {gate:voiceGate.gain,release(when){
+   // Perspectivas Modais: uma voz de pad conserva fase, envelope e posição
+   // estéreo durante a condução. Só a afinação de seus parciais se altera.
+   const pitchOrigins=options.legato?oscs.map(o=>o.detune.value):null;
+   let pitchTrack=[{at:-Infinity,midi}];
+   function retune(next,when,replace=false){
+     if(!pitchOrigins||released)return;
+     const t=Math.max(ctx.currentTime,when??ctx.currentTime);
+     if(replace&&pitchTrack.some(e=>e.at>=t)){
+       pitchTrack=pitchTrack.filter(e=>e.at<t);
+       for(const o of oscs)o.detune.cancelScheduledValues(t);
+     }
+     const last=pitchTrack.at(-1);
+     if(last.midi===next)return; // nenhuma automação nas vozes que não mudaram.
+     const cents=(next-midi)*100;
+     // A fase dos osciladores é contínua: uma troca de altura sem novo ataque,
+     // sem portamento audível e sem reiniciar a amplitude ou o filtro.
+     oscs.forEach((o,i)=>o.detune.setValueAtTime(pitchOrigins[i]+cents,t));
+     pitchTrack.push({at:t,midi:next});
+   }
+   return {gate:voiceGate.gain,retune,release(when){
      if(released)return;released=true;const now=Math.max(ctx.currentTime,when??ctx.currentTime);
      if(sample){try{if(now<at){sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setValueAtTime(0,now);sample.stop(now+.015)}else{if(sampleLevel.gain.cancelAndHoldAtTime)sampleLevel.gain.cancelAndHoldAtTime(now);else sampleLevel.gain.cancelScheduledValues(now);sampleLevel.gain.setTargetAtTime(0,now,.075);sample.stop(now+.4)}}catch(e){}}
      try{if(now<at){env.gain.cancelScheduledValues(now);env.gain.setValueAtTime(0,now);oscs.forEach(o=>o.stop(now+.015))}
@@ -2408,22 +2427,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    }
    return {plans,wanted};
  }
- function pmBuildRedirects(h,at,initialMidi=null,scheduling=false){
+ // Redirects are pitch destinations, never independent pad voices.
+ function pmBuildRedirects(h){
    const {plans,wanted}=pmRedirectPlan(h);
-   h.redirectPlans=plans;h.redirectEntries??=new Map();
-   for(const [key,entry] of h.redirectEntries){
-     if(wanted.has(key))continue;
-     pmRemovePad(h,entry,at);h.redirectEntries.delete(key);h.entries=h.entries.filter(e=>e!==entry);
-   }
-   for(const [key,entry] of wanted){
-     if(h.redirectEntries.has(key))continue;
-     entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
-     h.redirectEntries.set(key,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
-   }
- }
- function pmGateVoice(v,at,value){
-   const gate=v.gate;if(!gate)return;
-   try{if(gate.cancelAndHoldAtTime)gate.cancelAndHoldAtTime(at);else{const old=gate.value;gate.cancelScheduledValues(at);gate.setValueAtTime(old,at)}gate.linearRampToValueAtTime(value,at+.055)}catch(e){}
+   h.redirectPlans=plans;
+   h.entries=[...h.entries.filter(e=>e.kind!=='redirect'),...wanted.values()];
  }
  // Build a coherent pitch disposition before applying the melodic correction.
  // All notes retain their pitch classes; only their octave changes. A fifth and
@@ -2467,63 +2475,70 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return Object.fromEntries(slots.map((e,i)=>[e.role,anchor+(solution?solution[i]:e.pref)]));
  }
  const pmEntryRole=e=>e.kind==='extension'?'ext'+e.i:e.kind;
- function pmCreatePad(h,entry,at,initialMidi=null,forceGate=null){
-   const volume=entry.kind==='root'?.071:(entry.kind==='extension'||entry.kind==='redirect')?.063:.066,
-     pan=entry.kind==='root'?-.12:entry.kind==='fifth'?-.25:entry.kind==='seventh'||entry.kind==='sixth'?.22:entry.kind==='third'?.10:entry.i===1?-.17:entry.i===3?.16:.04;
-   return keyVoice(entry.midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,gate:forceGate??pmGateTarget(h,entry,initialMidi)});
+ // One permanent sound generator per nominal voice. Resolve the actual notes
+ // against those slots, keeping all common tones completely untouched.
+ function pmPitchAssignments(h,midi){
+   const nominal=h.entries.filter(e=>e.kind!=='redirect'&&pmGateTarget(h,e,null));
+   const target=h.entries.filter(e=>pmGateTarget(h,e,midi));
+   const remaining=new Set(target),pitches=new Map();
+   const place=(src,dst)=>{pitches.set(pmEntryRole(src),dst.midi);remaining.delete(dst)};
+   for(const e of nominal)if(remaining.has(e))place(e,e);
+   const moves=pmVertical&&midi!=null?h.redirectPlans?.get(mod(midi-h.base,12))?.moves||[]:[];
+   for(const e of nominal){
+     if(pitches.has(pmEntryRole(e)))continue;
+     const move=moves.find(m=>m.from===e.midi);
+     const dst=move&&[...remaining].find(x=>x.midi===move.to);
+     if(dst)place(e,dst);
+   }
+   for(const e of nominal){
+     if(pitches.has(pmEntryRole(e)))continue;
+     const dst=[...remaining].sort((a,b)=>Math.abs(a.midi-e.midi)-Math.abs(b.midi-e.midi))[0];
+     if(dst)place(e,dst);
+   }
+   return {nominal,pitches};
  }
- function pmRemovePad(h,entry,at){
-   const old=entry.v;pmGateVoice(old,at,0);old.release(at+.055);h.group=h.group.filter(v=>v!==old);pmVoices=pmVoices.filter(v=>v!==old);
+ function pmCreatePad(entry,midi,at){
+   const volume=entry.kind==='root'?.071:entry.kind==='extension'?.063:.066,
+     pan=entry.kind==='root'?-.12:entry.kind==='fifth'?-.25:entry.kind==='seventh'||entry.kind==='sixth'?.22:entry.kind==='third'?.10:entry.i===1?-.17:entry.i===3?.16:.04;
+   return keyVoice(midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,legato:true});
  }
  function pmSyncExtensions(h,at,initialMidi=null,scheduling=false){
-   const selected=pmExtensions[h.d],plan=pmPlanVoicing(h.d,h.base,selected);
-   for(const [i,entry] of h.ext){
-     if(!selected.has(i)){pmRemovePad(h,entry,at);h.ext.delete(i);h.entries=h.entries.filter(x=>x!==entry)}
+   const plan=pmPlanVoicing(h.d,h.base,pmExtensions[h.d]);
+   h.entries=Object.entries(plan).map(([role,midi])=>role.startsWith('ext')?{midi,kind:'extension',i:+role.slice(3)}:{midi,kind:role});
+   pmBuildRedirects(h);
+   const {nominal,pitches}=pmPitchAssignments(h,initialMidi),needed=new Set(nominal.map(pmEntryRole));
+   h.slots??=new Map();
+   for(const [key,slot] of h.slots){
+     if(needed.has(key))continue;
+     slot.v.release(at);h.group=h.group.filter(v=>v!==slot.v);pmVoices=pmVoices.filter(v=>v!==slot.v);h.slots.delete(key);
    }
-   // Octave rebalancing is crossfaded instead of stopping the sustained harmony.
-   for(const entry of h.entries){
-     if(entry.kind==='redirect')continue;
-     const midi=plan[pmEntryRole(entry)];
-     if(midi==null||entry.midi===midi)continue;
-     pmRemovePad(h,entry,at);
-     entry.midi=midi;entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
-     h.group.push(entry.v);pmVoices.push(entry.v);
-     if(entry.kind==='sixth')h.sixth=entry.v;
-     if(entry.kind==='seventh')h.seventh=entry.v;
+   nominal.forEach((entry,i)=>{
+     const key=pmEntryRole(entry),midi=pitches.get(key)??entry.midi,slot=h.slots.get(key);
+     if(slot){slot.v.retune(midi,at,true);return}
+     const v=pmCreatePad(entry,midi,at+(scheduling?i*.009:0));
+     h.slots.set(key,{v});h.group.push(v);pmVoices.push(v);
+   });
+ }
+ function pmApplyState(h,midi,at,replace=false){
+   const {pitches}=pmPitchAssignments(h,midi);
+   for(const [key,slot] of h.slots){
+     const pitch=pitches.get(key);
+     if(pitch!=null)slot.v.retune(pitch,at,replace);
    }
-   for(const i of selected){
-     if(h.ext.has(i)||(i===5&&h.sixth))continue;
-     const entry={midi:plan['ext'+i],kind:'extension',i};
-     entry.v=pmCreatePad(h,entry,at,initialMidi,scheduling?null:0);
-     h.ext.set(i,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
-   }
-   pmBuildRedirects(h,at,initialMidi,scheduling);
+ }
+ function pmScheduleHarmony(h,at,events,reuse=false){
+   if(!events.length)return;
+   pmApplyState(h,events[0].midi,at,reuse);
+   for(const e of events.slice(1))pmApplyState(h,e.midi,Math.max(at,e.at-.018));
  }
  function pmAccompany(base,d,at,events,bassShift=0){
    const adaptive=majorModal(d),plan=pmPlanVoicing(d,base);
    let bass=base-24+bassShift;
    while(bass<28)bass+=12;
    while(bass>=plan.root)bass-=12;
-   const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],ext:new Map(),sixth:null,seventh:null,d,base};
-   const first=events[0];
-   const roles=['root','fifth','seventh','third',...(adaptive?['sixth']:[])];
-   roles.forEach((kind,i)=>{
-     const entry={midi:plan[kind],kind};
-     entry.v=pmCreatePad(h,entry,at+i*.009,first?.midi);
-     h.group.push(entry.v);h.entries.push(entry);
-     if(kind==='sixth')h.sixth=entry.v;if(kind==='seventh')h.seventh=entry.v;
-   });
-   pmVoices.push(...group);pmSyncExtensions(h,at,first?.midi,true);
-   // Schedule the actual alternative voicing at each melody attack.
-   for(const entry of h.entries){
-     const gate=entry.v.gate;let value=pmGateTarget(h,entry,first?.midi),cursor=at;
-     gate.setValueAtTime(value,at);
-     for(const e of events){
-       const target=pmGateTarget(h,entry,e.midi);
-       if(target===value)continue;
-       const t=Math.max(cursor,e.at-.065,at);gate.setValueAtTime(value,t);gate.linearRampToValueAtTime(target,t+.06);cursor=t+.06;value=target;
-     }
-   }
+   const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],slots:new Map(),d,base};
+   pmVoices.push(...group);pmSyncExtensions(h,at,events[0]?.midi,true);
+   pmScheduleHarmony(h,at,events);
    return h;
  }
  function pmHighlight(idx,d,at,windows,label){
@@ -2539,7 +2554,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  function pmManualGate(sixth,when,midi=null){
    const h=pmActiveHarmony;if(!h||!audio)return;
    const t=Math.max(audio.currentTime,when??audio.currentTime);
-   for(const entry of h.entries)pmGateVoice(entry.v,t,pmGateTarget(h,entry,midi));
+   pmApplyState(h,midi,t,true);
    pmMelodyMidi=midi;pmSixth=pmVerticalState(h.d,h.base,midi).sixth;
    pmPaintReading();
  }
@@ -2555,7 +2570,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmMelodyDirection').textContent='Acorde sustentado';
    pmFeedback(modalFunctions[d][i]+(adding?' incorporada':' retirada')+(adding&&pmNoteKind(d,i)==='NE'?' · nota evitada (experimente a sonoridade)':''));
  }
- function pmBeginManual(){
+ function pmBeginManual(initialMidi=null){
    if(pmManual&&pmPlaying&&pmManualReady)return pmManualReady;
    const d=pmDegree,center=pmCenter,base=pmMidi(center);
    const keep=pmActiveHarmony?.d===d&&pmActiveHarmony?.base===base?pmActiveHarmony:null;
@@ -2571,7 +2586,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
          const at=audio.currentTime+.035;
          pmActiveHarmony=pmAccompany(base,d,at,[],base-24<28?12:0);
        }
-       pmManualGate(false);
+       pmManualGate(false,undefined,initialMidi);
        return token;
      }catch(e){if(token===pmGeneration){pmStop();pmFeedback('Não foi possível iniciar o som. Tente novamente.','wrong')}return null}
    })();
@@ -2579,13 +2594,13 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  async function pmTapNote(i){
    const serial=++pmManualSerial,d=pmDegree,center=pmCenter,midi=pmMidi(center+pmNotePos(i));
-   const token=await pmBeginManual();
+   const token=await pmBeginManual(midi);
    if(token===null||token!==pmGeneration||serial!==pmManualSerial)return;
    await prepareModalSamples([midi]);
    if(token!==pmGeneration||serial!==pmManualSerial)return;
    clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);
    const at=audio.currentTime+.050,sixth=pmVertical&&majorModal(d)&&(i===0||i===7);
-   pmFocusNote=i;pmManualGate(sixth,undefined,midi);pmManualNotes.push(keyVoice(midi,at,.78,.115,'melody',-.075+.15*i/7,{quickRelease:sixth}));
+   pmFocusNote=i;pmManualGate(sixth,at-.018,midi);pmManualNotes.push(keyVoice(midi,at,.78,.115,'melody',-.075+.15*i/7,{quickRelease:sixth}));
    pmTiles.forEach((tile,j)=>tile.classList.toggle('playing',i===j));
    $('pmMelodyDirection').textContent=modalReading==='relative'?relativeSolfege[d][i]:noteName(pmRow[mod(d+i,7)]);
    pmManualNoteTimer=setTimeout(()=>{
@@ -2595,7 +2610,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null){
    const origin={d:pmDegree,center:transition?.origin??pmCenter};
-   stop();pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
+   const keep=!transition&&pmManual&&pmActiveHarmony?.d===d&&pmActiveHarmony?.base===pmMidi(center)?pmActiveHarmony:null;
+   if(keep){pmKeepHarmony(keep);pmVoices=[]}
+   stop();if(keep){pmVoices=[...keep.group];pmActiveHarmony=keep}
+   pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
    const token=++pmGeneration;
    pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
    try{
@@ -2628,7 +2646,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
          if(!live())return;pmBridge=false;
          pmRenderControls();
        });
-     }else{harmony=pmAccompany(pmMidi(center),d,at,events);cue(pmUiTimers,at,()=>{if(live())pmActiveHarmony=harmony})}
+     }else{harmony=keep||pmAccompany(pmMidi(center),d,at,events);if(keep){harmony.windows=majorModal(d)?pmMergeWindows(events):[];pmScheduleHarmony(harmony,at,events,true)}cue(pmUiTimers,at,()=>{if(live())pmActiveHarmony=harmony})}
      events.forEach(e=>{
        pmVoices.push(keyVoice(e.midi,e.at,e.length,e.velocity,'melody',-.075+.15*e.idx/7,{quickRelease:pmVertical&&majorModal(d)&&e.idx%7===0}));
        cue(pmUiTimers,e.at,()=>{
