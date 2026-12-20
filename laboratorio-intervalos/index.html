@@ -481,6 +481,21 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-notes-caption{justify-content:space-between}
 @media(max-width:460px){#perspectivas .pm-wheel-node .pm-wheel-grade{white-space:nowrap}#perspectivas .pm-landscape{margin-left:3px;margin-right:3px}#perspectivas .pm-play-tools{margin-left:4px;margin-right:4px}}
 @media(max-width:340px){#perspectivas .pm-route{font-size:11px;height:24px}}
+/* Perspectivas Modais: categorias e incorporação livre. */
+#perspectivas .pm-route-home{font-size:.68em;color:var(--f);font-weight:850;margin-right:1px}
+#perspectivas .pm-note{min-height:66px;grid-template-rows:12px 15px 23px;align-content:center;justify-items:center;gap:2px;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#perspectivas .pm-note-kind{font-weight:800;font-size:9px;line-height:1;opacity:.76;letter-spacing:.015em}
+#perspectivas .pm-note[data-kind="NE"] .pm-note-kind{color:#a43b46}
+#perspectivas .pm-note[data-kind="NT"] .pm-note-kind{color:#276b53}
+#perspectivas .pm-note.incorporated:not(.playing){background:color-mix(in srgb,var(--pm-color) 21%,#fffdf9);border-color:var(--pm-color);box-shadow:inset 0 -3px var(--pm-color)}
+#perspectivas .pm-note.incorporated.playing{box-shadow:inset 0 -3px var(--pm-ink)}
+#perspectivas .pm-note.playing .pm-note-kind{color:inherit}
+#perspectivas .pm-note[data-kind="NE"] .modal-function{font-size:clamp(9px,2.65vw,12px)}
+#perspectivas .pm-note-guide{margin:6px 0 3px;gap:5px;font-size:9px;flex-wrap:wrap}
+#perspectivas .pm-gesture-hint{text-align:center;font-size:11px;color:#696960;margin-bottom:9px;line-height:1.35}
+#perspectivas .pm-current-left{min-width:0;flex:1}
+#perspectivas .pm-current-left strong{overflow-wrap:anywhere;line-height:1.12}
+#perspectivas .pm-current-right{flex-shrink:1;min-width:0}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -685,7 +700,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-heading"><h2>Perspectivas Modais</h2></div>
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
  <div class="pm-board">
-  <p class="pm-wheel-hint">Toque no intervalo para ouvir o modo.</p>
+  <p id="pmWheelHint" class="pm-wheel-hint">A partir de I7M · Jônio</p>
   <div class="pm-wheel" id="pmWheel" aria-label="Roda de escuta do campo harmônico">
     <svg class="pm-wheel-svg" viewBox="0 0 460 460" aria-hidden="true">
      <defs><linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="230" y1="230" x2="230" y2="42"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient></defs>
@@ -816,7 +831,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
    <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="true">Dó móvel</button><button id="pmReadReal" aria-pressed="false">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
-   <div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption"><span>Toque nas notas</span><span>• Nota característica</span></div>
+   <div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
   <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite"></p>
  </div>
 </section>
@@ -2042,25 +2057,35 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
  let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
+ let pmExtensions=Array.from({length:7},()=>new Set());
+ const pmAvoided=[[3],[],[1,5],[],[3],[5],[1]];
+ const pmIsAdded=i=>i===1||i===3||i===5;
+ const pmNoteKind=(d,i)=>!pmIsAdded(i)?'NA':pmAvoided[d].includes(i)?'NE':'NT';
+ const pmChordSymbol=(d,relative=false)=>{const ext=[...pmExtensions[d]].sort((a,b)=>a-b).map(i=>modalFunctions[d][i]);return (relative?'Dó':pmRow[d])+pmAllDegrees[d].suffix+(ext.length?'('+ext.join(',')+')':'')};
  let pmActiveHarmony=null,pmManual=false,pmManualReady=null,pmManualNotes=[],pmManualNoteTimer=0,pmManualSerial=0;
  const pmMidi=pos=>pmBase+12*Math.floor(pos/7)+pmScale[mod(pos,7)];
- function pmInterval(to,dir){
-   const n=mod(dir*to,7)+1,st=mod(dir*pmScale[to],12),delta=st-pmScale[n-1];
+ function pmInterval(from,to,dir){
+   const n=mod(dir*(to-from),7)+1,st=mod(dir*(pmScale[to]-pmScale[from]),12),delta=st-pmScale[n-1];
    return n+(n===4||n===5||n===1?(delta===0?'J':delta===1?'A':'D'):(delta===0?'M':delta===-1?'m':delta===1?'A':'D'));
  }
  function pmFeedback(msg,kind=''){const el=$('pmFeedback');el.textContent=msg;el.className='pm-feedback'+(kind?' '+kind:'')}
  const pmIntervalName=label=>({2:'Segunda',3:'Terça',4:'Quarta',5:'Quinta',6:'Sexta',7:'Sétima'}[label[0]]||'Intervalo')+' '+({M:'maior',m:'menor',J:'justa',A:'aumentada',D:'diminuta'}[label[1]]||'');
  function pmSelectRoute(d,dir){
-   pmSelection={d,dir};const label=pmInterval(d,dir);
-   pmPlayPhrase(d,dir===1?d:d-7,{label,dir,fromTonic:true});
+   const from=pmDegree;if(d===from)return pmPlayPhrase();
+   const label=pmInterval(from,d,dir),step=dir*mod(dir*(d-from),7);
+   let origin=pmCenter,center=origin+step;
+   // Keep the chosen direction and size intact; octave-fold both endpoints only at register limits.
+   while(pmMidi(center)>76||pmMidi(origin)>82){center-=7;origin-=7}
+   while(pmMidi(center)<42||pmMidi(origin)<36){center+=7;origin+=7}
+   pmSelection={from,d,dir,label};
+   pmPlayPhrase(d,center,{label,dir,origin});
  }
- function pmSelectNode(i){
-   if(i===0){pmSelection=null;pmPlayPhrase(0,0);return}
-   pmSelectRoute(i,1);
- }
+ function pmSelectNode(i){if(i===pmDegree)pmPlayPhrase();else pmSelectRoute(i,1)}
  function pmRenderField(){
    const field=$('pmField');field.replaceChildren();
    const lines=$('pmSpokeLines');lines.replaceChildren();pmRouteItems=[];
+   const from=pmDegree,[sx,sy]=pmOrbit[from];
+   $('pmWheelHint').textContent='A partir de '+pmAllDegrees[from].label+' · '+modes[from];
    pmFieldItems=pmAllDegrees.map((d,i)=>{
      const el=document.createElement('button');el.type='button';el.className='pm-wheel-node';el.dataset.degree=i;el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
      const [x,y]=pmOrbit[i];
@@ -2069,18 +2094,22 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        const span=document.createElement('span');span.className=cl;span.textContent=val;el.append(span);
      }
      el.onclick=()=>pmSelectNode(i);field.append(el);
-     if(i){
+     if(i!==from){
        const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-       for(const [key,val] of Object.entries({x1:230,y1:230,x2:x,y2:y,stroke:d.color,'stroke-opacity':.57,'stroke-width':1.8,'stroke-dasharray':'2 5','stroke-linecap':'round'}))line.setAttribute(key,val);
+       for(const [key,val] of Object.entries({x1:sx,y1:sy,x2:x,y2:y,stroke:d.color,'stroke-opacity':from===0?.57:.32,'stroke-width':1.7,'stroke-dasharray':'2 5','stroke-linecap':'round'}))line.setAttribute(key,val);
        lines.append(line);
        const route=document.createElement('div');route.className='pm-spoke';
        route.style.setProperty('--f',d.color);route.style.setProperty('--i',d.ink);
-       route.style.setProperty('--x',(230+(x-230)*.53)/460*100+'%');route.style.setProperty('--y',(230+(y-230)*.53)/460*100+'%');
+       // The six compact route controls keep their radial slots: the empty slot of the active
+       // peripheral node holds the route returning to I, explicitly marked I.
+       const [rx,ry]=pmOrbit[i===0?from:i];
+       route.style.setProperty('--x',(230+(rx-230)*.53)/460*100+'%');route.style.setProperty('--y',(230+(ry-230)*.53)/460*100+'%');
        for(const dir of [1,-1]){
-         const label=pmInterval(i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';
+         const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';
          b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+d.label+' · '+modes[i]);b.setAttribute('aria-pressed','false');
+         if(i===0){const mark=document.createElement('small');mark.className='pm-route-home';mark.textContent='I';b.append(mark)}
          const name=document.createElement('span');name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
-         b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({d:i,dir,b});
+         b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
        }
        field.append(route);
      }
@@ -2092,15 +2121,17 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmFieldItems.forEach((el,i)=>{
      const d=pmAllDegrees[i],relative=modalReading==='relative';
      el.dataset.relative=String(relative);el.querySelector('.pm-wheel-chord').hidden=relative;
-     el.setAttribute('aria-label',d.label+' · '+(relative?'Dó '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i?' · ouvir intervalo ascendente':' · ouvir modo'));
+     el.setAttribute('aria-label',d.label+' · '+(relative?'Dó '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':' · ouvir modo'));
    });
  }
  function pmPaintReading(){
    const data=pmAllDegrees[pmDegree];
-   $('pmChord').textContent=modalReading==='relative'?'Dó '+modes[pmDegree]:pmRow[pmDegree]+data.suffix;
-   $('pmMode').textContent=modes[pmDegree];$('pmMode').hidden=modalReading==='relative';
-   pmTiles.forEach(paintModalTile);pmPaintWheel();pmPaintScene();
-   $('pmAccomp').textContent=pmSixth?(modalReading==='real'?pmRow[pmDegree]+'6':'Acorde de 6ª'):'';
+   const relative=modalReading==='relative',added=pmExtensions[pmDegree];
+   $('pmChord').textContent=relative&&!added.size?'Dó '+modes[pmDegree]:pmChordSymbol(pmDegree,relative);
+   $('pmMode').textContent=modes[pmDegree];$('pmMode').hidden=relative&&!added.size;
+   pmTiles.forEach((tile,i)=>{paintModalTile(tile);const on=added.has(i),kind=pmNoteKind(pmDegree,i);tile.classList.toggle('incorporated',on);tile.setAttribute('aria-pressed',String(on));tile.setAttribute('aria-label',tile.getAttribute('aria-label')+' · '+kind+(on?' · incorporada':'')+(pmIsAdded(i)?' · segure para '+(on?'retirar':'incorporar'):''));});
+   pmPaintWheel();pmPaintScene();
+   $('pmAccomp').textContent=pmSixth?(relative?'Acorde de 6ª':pmRow[pmDegree]+'6'):'';
  }
  function pmRenderMode(){
    const data=pmAllDegrees[pmDegree],section=$('perspectivas');
@@ -2109,12 +2140,23 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===pmDegree));
    const notes=$('pmNotes');notes.replaceChildren();
    pmTiles=Array.from({length:8},(_,i)=>{
-     const tile=makeModalTile('pm-note',pmDegree,pmRow,i,'characteristic');tile.onclick=()=>pmTapNote(i);notes.append(tile);return tile;
+     const tile=makeModalTile('pm-note',pmDegree,pmRow,i,'characteristic'),kind=pmNoteKind(pmDegree,i);
+     const type=document.createElement('span');type.className='pm-note-kind';type.textContent=kind;tile.prepend(type);
+     tile.dataset.kind=kind;if(kind==='NE')tile.querySelector('.modal-function').textContent='('+tile.dataset.fn+')';
+     let holdTimer=0,held=false,startX=0,startY=0;
+     const cancel=()=>{clearTimeout(holdTimer);holdTimer=0};
+     tile.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;startX=e.clientX;startY=e.clientY;cancel();if(pmIsAdded(i))holdTimer=setTimeout(()=>{held=true;pmToggleExtension(i)},460)});
+     tile.addEventListener('pointermove',e=>{if(Math.hypot(e.clientX-startX,e.clientY-startY)>10)cancel()});
+     for(const evt of ['pointerup','pointercancel','pointerleave'])tile.addEventListener(evt,cancel);
+     tile.addEventListener('contextmenu',e=>e.preventDefault());
+     tile.onclick=()=>{if(held){held=false;return}pmTapNote(i)};
+     tile.onkeydown=e=>{if(e.shiftKey&&e.key==='Enter'&&pmIsAdded(i)){e.preventDefault();pmToggleExtension(i)}};
+     notes.append(tile);return tile;
    });pmPaintReading();
  }
  function pmRenderControls(){
    pmFieldItems.forEach((f,i)=>{f.setAttribute('aria-pressed',String(i===pmDegree))});
-   pmRouteItems.forEach(({d,dir,b})=>b.setAttribute('aria-pressed',String(pmSelection?.d===d&&pmSelection?.dir===dir)));
+   pmRouteItems.forEach(({from,d,dir,b})=>b.setAttribute('aria-pressed',String(pmSelection?.from===from&&pmSelection?.d===d&&pmSelection?.dir===dir)));
    $('pmStart').textContent=pmPlaying?'■ Parar':'▶ Ouvir '+modes[pmDegree];
    $('pmStart').setAttribute('aria-pressed',String(pmPlaying));
    $('pmChordHold').textContent=pmManual&&pmPlaying?'■ Parar acorde':pmPlaying?'♪ Só acorde':'♪ Ouvir acorde';
@@ -2126,28 +2168,26 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      $('pmSceneSceneChord'+i).textContent=i===pmDegree&&modalReading==='real'?pmRow[i]+pmAllDegrees[i].suffix:'';
    }
    $('pmSceneCaption').textContent=pmDegree===0?'Casa · Jônio':(pmDegree===2||pmDegree===5?'Casa':pmDegree===1||pmDegree===3?'Jardim':'Longe de casa')+' · '+modes[pmDegree];
-   $('pmSceneInterval').textContent=pmSelection?pmIntervalName(pmInterval(pmSelection.d,pmSelection.dir))+(pmSelection.dir>0?' acima':' abaixo'):'';
+   $('pmSceneInterval').textContent=pmSelection?pmIntervalName(pmSelection.label)+(pmSelection.dir>0?' acima':' abaixo'):'';
  }
  function pmSceneClear(){
    $('pmSceneReturn').style.opacity='0';$('pmSceneRouteShadow').style.opacity='0';$('pmSceneTraveller').setAttribute('opacity','0');
  }
- function pmSceneStart(to,label,dir){
-   const path=$('pmSceneReturn'),shadow=$('pmSceneRouteShadow'),pos=placePositions[to],gradient=$('pmSceneTravelGradient');
-   if(!pos)return;
-   path.setAttribute('d',returnPaths[to]);shadow.setAttribute('d',returnPaths[to]);
-   for(const [k,v] of [['x1',pos[0]],['y1',pos[1]],['x2',98],['y2',219]])gradient.setAttribute(k,v);
-   gradient.replaceChildren(...travelColors[to].map(([offset,idx])=>{
-      const el=document.createElementNS('http://www.w3.org/2000/svg','stop');el.setAttribute('offset',offset);el.setAttribute('stop-color',regionColors[idx]);return el;
-   }));
+ function pmSceneStart(from,to,label,dir){
+   const path=$('pmSceneReturn'),shadow=$('pmSceneRouteShadow'),a=placePositions[from]||[98,219],b=placePositions[to]||[98,219],gradient=$('pmSceneTravelGradient');
+   const [sx,sy]=a,[tx,ty]=b,ground=223;
+   const route='M'+sx+' '+sy+' Q'+sx+' '+ground+' '+(sx+(tx-sx)*.15)+' '+ground+' H'+(tx+(sx-tx)*.15)+' Q'+tx+' '+ground+' '+tx+' '+ty;
+   path.setAttribute('d',route);shadow.setAttribute('d',route);
+   for(const [k,v] of [['x1',sx],['y1',sy],['x2',tx],['y2',ty]])gradient.setAttribute(k,v);
+   gradient.replaceChildren(...[from,to].map((idx,i)=>{const el=document.createElementNS('http://www.w3.org/2000/svg','stop');el.setAttribute('offset',i);el.setAttribute('stop-color',pmAllDegrees[idx].color);return el}));
    $('pmSceneTravellerChord').textContent=label+(dir>0?' ↑':' ↓');
-   path.style.opacity='1';shadow.style.opacity='1';pmSceneFrame(to,0);
+   path.style.opacity='1';shadow.style.opacity='1';pmSceneFrame(from,to,0);
  }
- function pmSceneFrame(to,p){
+ function pmSceneFrame(from,to,p){
    const path=$('pmSceneReturn'),shadow=$('pmSceneRouteShadow'),marker=$('pmSceneTraveller');
-   if(!placePositions[to])return;
-   path.style.strokeDashoffset=shadow.style.strokeDashoffset=String(-100*(1-p));
+   path.style.strokeDashoffset=shadow.style.strokeDashoffset=String(100*(1-p));
    if(p<=0||p>=1){marker.setAttribute('opacity','0');return}
-   const point=path.getPointAtLength(path.getTotalLength()*(1-p)),color=mixColor(pmAllDegrees[0].color,pmAllDegrees[to].color,p);
+   const point=path.getPointAtLength(path.getTotalLength()*p),color=mixColor(pmAllDegrees[from].color,pmAllDegrees[to].color,p);
    marker.setAttribute('transform','translate('+point.x+' '+point.y+')');marker.setAttribute('opacity','1');
    $('pmSceneTravellerDot').setAttribute('stroke',color);$('pmSceneTravellerHalo').setAttribute('fill',color);
    $('pmSceneTravellerBox').setAttribute('stroke',color);$('pmSceneTravellerTail').setAttribute('stroke',color);
@@ -2162,7 +2202,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const nx=x+(tx-x)*eased,ny=y+(ty-y)*eased;
    const line=$('pmTravelLine');line.setAttribute('x2',nx);line.setAttribute('y2',ny);
    for(const id of ['pmTraveler','pmTravelerHalo']){const ball=$(id);ball.setAttribute('cx',nx);ball.setAttribute('cy',ny)}
-   pmSceneFrame(to,eased);
+   pmSceneFrame(from,to,eased);
    const opacity=Math.min(1,p*12,(1-p)*12);$('pmTraveler').setAttribute('opacity',opacity);$('pmTravelerHalo').setAttribute('opacity',opacity*.7);
  }
  function pmAnimateTravel(from,to,at,token,label,dir){
@@ -2172,7 +2212,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmTrailFrom').setAttribute('stop-color',pmAllDegrees[from].color);$('pmTrailTo').setAttribute('stop-color',pmAllDegrees[to].color);
    $('pmTraveler').setAttribute('fill',pmAllDegrees[from].color);
    const line=$('pmTravelLine');line.setAttribute('x1',x);line.setAttribute('y1',y);line.setAttribute('opacity','1');
-   pmFieldItems[to]?.classList.add('arriving');pmSceneStart(to,label,dir);
+   pmFieldItems[to]?.classList.add('arriving');pmSceneStart(from,to,label,dir);
    const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    function frame(){
      if(token!==pmGeneration||!pmPlaying){pmTravelRAF=0;return}
@@ -2190,7 +2230,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  pmStopAudio=pmStop;
  function pmReset(){
-   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmBridge=false;
+   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());
    pmClearTravel();pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
  }
  function pmPhraseEvents(center,at,d){
@@ -2210,27 +2250,62 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      if(previous&&w.start<=previous.end)previous.end=Math.max(previous.end,w.end);else out.push({...w});
    });return out;
  }
+ function pmOffset(d,i){return mod(pmScale[mod(d+i,7)]-pmScale[d],12)}
+ function pmGateTarget(h,entry,midi,sixth){
+   const added=pmExtensions[h.d],kind=entry.kind,offset=midi==null?null:mod(midi-entry.midi,12);
+   if(kind==='seventh'&&h.sixth&&sixth)return 0;
+   if(kind==='sixth'){
+     if(!sixth&&!added.has(5))return 0;
+     if(added.has(5)&&(offset===1||offset===11))return .025;
+   }
+   // 9 replaces the upper root; 11/#11 takes the spot of the ordinary fifth.
+   // The bass always preserves the root; the Lócrio's diminished fifth remains structural.
+   if(kind==='root'&&added.has(1))return 0;
+   if(kind==='fifth'&&h.d!==6&&added.has(3))return 0;
+   if(kind==='extension'&&(offset===1||offset===11))return .025;
+   return 1;
+ }
+ function pmGateVoice(v,at,value){
+   const gate=v.gate;if(!gate)return;
+   try{if(gate.cancelAndHoldAtTime)gate.cancelAndHoldAtTime(at);else{const old=gate.value;gate.cancelScheduledValues(at);gate.setValueAtTime(old,at)}gate.linearRampToValueAtTime(value,at+.055)}catch(e){}
+ }
+ function pmSyncExtensions(h,at){
+   const selected=pmExtensions[h.d];
+   for(const [i,entry] of h.ext){
+     if(!selected.has(i)){entry.v.release();h.ext.delete(i);h.entries=h.entries.filter(x=>x!==entry);h.group=h.group.filter(x=>x!==entry.v);pmVoices=pmVoices.filter(v=>v!==entry.v)}
+   }
+   for(const i of selected){
+     if(h.ext.has(i)||(i===5&&h.sixth))continue;
+     const midi=h.base+pmOffset(h.d,i)-12,entry={midi,kind:'extension',i};
+     entry.v=keyVoice(midi,at,null,.053,'pad',i===1?-.17:i===3?.16:.04,{presence:true,gate:0});
+     h.ext.set(i,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
+   }
+ }
  function pmAccompany(base,d,at,events,bassShift=0){
-   const data=pmAllDegrees[d],tones=data.tones||[0,4,7,11],adaptive=majorModal(d),initialSixth=adaptive&&events.length>0;
+   const data=pmAllDegrees[d],tones=data.tones||[0,4,7,11],adaptive=majorModal(d);
    const voicing=[base-12,base+tones[2]-12,base+tones[3]-12,base+tones[1]],pan=[-.12,-.25,.22,.10];
-   const group=[bassVoice(base-24+bassShift,at)];
-   let seventh=null,sixth=null;
+   const group=[bassVoice(Math.max(25,base-24+bassShift),at)];
+   const h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],ext:new Map(),sixth:null,seventh:null,d,base};
+   const first=events[0],firstSixth=adaptive&&!!first&&first.idx%7===0;
    voicing.forEach((midi,i)=>{
-     const v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:initialSixth&&i===2?0:1});group.push(v);
-     if(adaptive&&i===2){seventh=v;sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:initialSixth?1:0});group.push(sixth)}
+     const entry={midi,kind:['root','fifth','seventh','third'][i]};
+     if(adaptive&&i===2){h.sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:firstSixth||pmExtensions[d].has(5)?1:0});group.push(h.sixth);h.entries.push({midi:base-3,kind:'sixth',v:h.sixth})}
+     const initial=pmGateTarget(h,entry,first?.midi,firstSixth),v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:initial});group.push(v);
+     entry.v=v;h.entries.push(entry);if(adaptive&&i===2)h.seventh=v;
    });
-   pmVoices.push(...group);
-   const windows=adaptive?pmMergeWindows(events):[];
-   if(adaptive&&events.length)[sixth,seventh].forEach((v,i)=>{
-     const gate=v.gate,invert=!!i,level=x=>invert?1-x:x;
-     let last=1,cursor=at;
-     const move=(time,value)=>{
-       if(last===value)return;
-       const t=Math.max(cursor,time,at);gate.setValueAtTime(level(last),t);gate.linearRampToValueAtTime(level(value),t+.06);cursor=t+.06;last=value;
-     };
-     windows.forEach((w,j)=>{move(w.start,1);if(j<windows.length-1)move(w.end,0)});
-   });
-   return {windows,group,sixth,seventh,d,base};
+   pmVoices.push(...group);pmSyncExtensions(h,at);
+   // The selected tensions remain part of the harmony but step back momentarily
+   // if a melodic note forms a semitone / virtual minor ninth against them.
+   for(const entry of h.entries){
+     const gate=entry.v.gate;let value=pmGateTarget(h,entry,first?.midi,firstSixth),cursor=at;
+     gate.setValueAtTime(value,at);
+     for(const e of events){
+       const target=pmGateTarget(h,entry,e.midi,adaptive&&e.idx%7===0);
+       if(target===value)continue;
+       const t=Math.max(cursor,e.at-.065,at);gate.setValueAtTime(value,t);gate.linearRampToValueAtTime(target,t+.06);cursor=t+.06;value=target;
+     }
+   }
+   return h;
  }
  function pmHighlight(idx,d,at,windows,label){
    pmTiles.forEach((t,i)=>t.classList.toggle('playing',i===idx));
@@ -2242,23 +2317,30 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    for(const v of pmVoices)if(!keep.has(v)){try{v.release()}catch(e){}}
    pmVoices=[...keep];
  }
- function pmManualGate(sixth,when){
+ function pmManualGate(sixth,when,midi=null){
    const h=pmActiveHarmony;if(!h||!audio)return;
    const t=Math.max(audio.currentTime,when??audio.currentTime);
-   if(h.sixth&&h.seventh){
-     for(const [gate,value] of [[h.sixth.gate,sixth?1:0],[h.seventh.gate,sixth?0:1]]){
-       try{if(gate.cancelAndHoldAtTime)gate.cancelAndHoldAtTime(t);else{const old=gate.value;gate.cancelScheduledValues(t);gate.setValueAtTime(old,t)}gate.linearRampToValueAtTime(value,t+.055)}catch(e){}
-     }
-     pmSixth=sixth;
-   }else pmSixth=false;
+   for(const entry of h.entries)pmGateVoice(entry.v,t,pmGateTarget(h,entry,midi,sixth));
+   pmSixth=!!h.sixth&&sixth;
    pmPaintReading();
+ }
+ async function pmToggleExtension(i){
+   if(!pmIsAdded(i))return;
+   const d=pmDegree,token=await pmBeginManual();
+   if(token===null||token!==pmGeneration||d!==pmDegree||!pmActiveHarmony)return;
+   ++pmManualSerial;clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);pmTiles.forEach(t=>t.classList.remove('playing'));
+   const set=pmExtensions[d],adding=!set.has(i);
+   if(adding)set.add(i);else set.delete(i);
+   const at=audio.currentTime+.018;pmSyncExtensions(pmActiveHarmony,at);pmManualGate(false,at);
+   $('pmMelodyDirection').textContent='Acorde sustentado';
+   pmFeedback(modalFunctions[d][i]+(adding?' incorporada':' retirada')+(adding&&pmNoteKind(d,i)==='NE'?' · nota evitada (experimente a sonoridade)':''));
  }
  function pmBeginManual(){
    if(pmManual&&pmPlaying&&pmManualReady)return pmManualReady;
    const d=pmDegree,center=pmCenter,base=pmMidi(center);
    const keep=pmActiveHarmony?.d===d&&pmActiveHarmony?.base===base?pmActiveHarmony:null;
    ++pmGeneration;const token=pmGeneration;clearCues(pmUiTimers);clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);pmKeepHarmony(keep);
-   if(pmBridge&&d===0){pmSelection=null;pmClearTravel()}
+   if(pmBridge&&pmSelection?.d!==d){pmSelection=null;pmClearTravel()}
    if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
    pmBridge=false;pmManual=true;pmPlaying=true;pmActiveHarmony=keep;pmSixth=false;
    pmTiles.forEach(t=>t.classList.remove('playing'));$('pmMelodyDirection').textContent='Acorde sustentado';pmPaintReading();pmRenderControls();
@@ -2283,7 +2365,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(token!==pmGeneration||serial!==pmManualSerial)return;
    clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);
    const at=audio.currentTime+.050,sixth=majorModal(d)&&(i===0||i===7);
-   pmManualGate(sixth);pmManualNotes.push(keyVoice(midi,at,.78,.115,'melody',-.075+.15*i/7,{quickRelease:sixth}));
+   pmManualGate(sixth,undefined,midi);pmManualNotes.push(keyVoice(midi,at,.78,.115,'melody',-.075+.15*i/7,{quickRelease:sixth}));
    pmTiles.forEach((tile,j)=>tile.classList.toggle('playing',i===j));
    $('pmMelodyDirection').textContent=modalReading==='relative'?relativeSolfege[d][i]:noteName(pmRow[mod(d+i,7)]);
    pmManualNoteTimer=setTimeout(()=>{
@@ -2292,10 +2374,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    },1080);
  }
  async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null){
-   const origin=transition?.fromTonic?{d:0,center:0}:{d:pmDegree,center:pmCenter};
+   const origin={d:pmDegree,center:transition?.origin??pmCenter};
    stop();pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
    const token=++pmGeneration;
-   pmRenderMode();pmRenderControls();pmFeedback('');
+   pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
    try{
      if(!await keysContext())throw Error('audio');
      const midi=Array.from({length:8},(_,i)=>pmMidi(center+i));
@@ -2308,7 +2390,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      let harmony;
      if(transition){
        const originMidi=pmMidi(origin.center),destMidi=pmMidi(center),bassShift=Math.min(originMidi,destMidi)-24<28?12:0;
-       const sourceEvent={index:0,at,length:pmBeat-.055},arrivalEvent={index:0,at:arrival,length:3*pmBeat-.075};
+       const sourceEvent={index:0,idx:0,midi:originMidi,at,length:pmBeat-.055},arrivalEvent={index:0,idx:0,midi:destMidi,at:arrival,length:3*pmBeat-.075};
        const source=pmAccompany(originMidi,origin.d,at,[sourceEvent],bassShift);
        harmony=pmAccompany(destMidi,d,arrival,[arrivalEvent,...events],bassShift);
        // Semínima de partida + mínima pontuada de chegada; retomada da fundamental no próximo compasso.
@@ -2318,7 +2400,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        cue(pmUiTimers,arrival,()=>{
          if(!live())return;
          releaseList(source.group);pmActiveHarmony=harmony;pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
-         pmDegree=d;pmCenter=center;pmFieldItems[d]?.classList.remove('arriving');pmRenderMode();
+         pmDegree=d;pmCenter=center;pmRenderField();pmRenderMode();
          pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
          pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]);pmRenderControls();
        });
@@ -2350,7 +2432,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('pmKey').value='C';$('pmKey').onchange=()=>{
    pmStop();pmRow=harmony.find(row=>row[0]===$('pmKey').value)||harmony[0];pmBase=modalRoot(pmRow[0]);pmReset();
  };
- $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else if(pmSelection)pmSelectRoute(pmSelection.d,pmSelection.dir);else pmPlayPhrase()};
+ $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else pmPlayPhrase()};
  $('pmChordHold').onclick=()=>{if(pmManual&&pmPlaying)pmStop();else pmBeginManual()};
  $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter);
  $('tabPerspectivas').onclick=()=>tab(6);
