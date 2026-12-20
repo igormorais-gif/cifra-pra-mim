@@ -889,7 +889,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
    <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="false">Dó móvel</button><button id="pmReadReal" aria-pressed="true">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
-   <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
+   <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmAutoScale" type="checkbox" checked> Ouvir escala</label><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
   <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite"></p>
  </div>
 </section>
@@ -2146,7 +2146,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
  let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
- let pmExtensions=Array.from({length:7},()=>new Set()),pmVertical=true,pmStack=false,pmMelodyMidi=null,pmFocusNote=null;
+ let pmExtensions=Array.from({length:7},()=>new Set()),pmVertical=true,pmStack=false,pmAutoScale=true,pmMelodyMidi=null,pmFocusNote=null;
  const pmAvoided=[[3],[5],[1,5],[],[3],[5],[1]];
  const pmIsAdded=i=>i===1||i===3||i===5;
  const pmKindName={NA:'Nota do acorde',NT:'Nota de tensão',ND:'Nota disponível',NE:'Nota evitada'};
@@ -2303,7 +2303,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmFieldItems.forEach((el,i)=>{
      const d=pmAllDegrees[i],relative=modalReading==='relative';
      el.dataset.relative=String(relative);el.querySelector('.pm-wheel-chord').hidden=relative;
-     el.setAttribute('aria-label',d.label+' · '+(relative?'C'+d.suffix+' · '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':' · ouvir modo'));
+     el.setAttribute('aria-label',d.label+' · '+(relative?'C'+d.suffix+' · '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':pmAutoScale?' · ouvir modo':' · ouvir acorde'));
    });
  }
  function pmPaintReading(){
@@ -2351,7 +2351,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  function pmRenderControls(){
    pmFieldItems.forEach((f,i)=>{f.setAttribute('aria-pressed',String(i===pmDegree))});
    pmRouteItems.forEach(({from,d,dir,b})=>b.setAttribute('aria-pressed',String(pmSelection?.from===from&&pmSelection?.d===d&&pmSelection?.dir===dir)));
-   $('pmStart').textContent=pmPlaying?'■ Parar':'▶ Ouvir '+modes[pmDegree];
+   $('pmStart').textContent=pmPlaying?'■ Parar':pmAutoScale?'▶ Ouvir '+modes[pmDegree]:'▶ Ouvir acorde';
    $('pmStart').setAttribute('aria-pressed',String(pmPlaying));
    $('pmChordHold').textContent=pmManual&&pmPlaying?'■ Parar acorde':pmPlaying?'♪ Só acorde':'♪ Ouvir acorde';
    $('pmChordHold').setAttribute('aria-pressed',String(pmManual&&pmPlaying));
@@ -2362,7 +2362,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      $('pmSceneSceneChord'+i).textContent=i===pmDegree&&modalReading==='real'?pmChordSymbol(i,false,true):'';
      const hit=$('pmSceneHit'+i),active=i===pmDegree,pending=pmBridge&&pmSelection?.d===i&&!active;
      const chord=pmChordSymbol(i,modalReading==='relative',false);
-     hit.setAttribute('aria-label',pmAllDegrees[i].label+' · '+chord+' · '+modes[i]+(active?' · ouvir modo':' · ir pelo intervalo mais curto'));
+     hit.setAttribute('aria-label',pmAllDegrees[i].label+' · '+chord+' · '+modes[i]+(active?(pmAutoScale?' · ouvir modo':' · ouvir acorde'):' · ir pelo intervalo mais curto'));
      hit.setAttribute('aria-pressed',String(active));
      hit.classList.toggle('pending',pending);
      hit.style.setProperty('--pm-destination',pmAllDegrees[i].color);
@@ -2707,9 +2707,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      pmTiles.forEach(t=>t.classList.remove('playing'));pmManualGate(false);$('pmMelodyDirection').textContent='Acorde sustentado';
    },1080);
  }
- async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null){
+ async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null,withScale=pmAutoScale){
+   if(!withScale&&!transition)return pmBeginManual();
    const origin={d:pmDegree,center:transition?.origin??pmCenter};
-   const keep=!transition&&pmManual&&pmActiveHarmony?.d===d&&pmActiveHarmony?.base===pmMidi(center)?pmActiveHarmony:null;
+   const retain=!transition||!withScale,holdCenter=transition?origin.center:center,holdDegree=transition?origin.d:d;
+   const keep=retain&&pmManual&&pmActiveHarmony?.d===holdDegree&&pmActiveHarmony?.base===pmMidi(holdCenter)?pmActiveHarmony:null;
    if(keep){pmKeepHarmony(keep);pmVoices=[]}
    stop();if(keep){pmVoices=[...keep.group];pmActiveHarmony=keep}
    pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
@@ -2718,35 +2720,52 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    if(transition)pmFieldItems[d]?.classList.add('arriving');
    try{
      if(!await keysContext())throw Error('audio');
-     const midi=(pmStack?pmStackOrder:[0,1,2,3,4,5,6,7]).map(i=>pmMidi(center+pmNotePos(i)));
-     if(transition)midi.push(pmMidi(origin.center));
-     await prepareModalSamples(midi);
+     if(withScale){
+       const midi=(pmStack?pmStackOrder:[0,1,2,3,4,5,6,7]).map(i=>pmMidi(center+pmNotePos(i)));
+       if(transition)midi.push(pmMidi(origin.center));
+       await prepareModalSamples(midi);
+     }
      if(token!==pmGeneration||!pmPlaying||$('perspectivas').hidden)return;
-     const at=audio.currentTime+.14,scaleAt=at+(transition?4*pmBeat:0),events=pmPhraseEvents(center,scaleAt,d);
+     const at=audio.currentTime+.14,scaleAt=at+(transition?4*pmBeat:0),events=withScale?pmPhraseEvents(center,scaleAt,d):[];
      const arrival=at+pmBeat;
      const live=()=>token===pmGeneration&&pmPlaying;
      let harmony;
      if(transition){
        const originMidi=pmMidi(origin.center),destMidi=pmMidi(center);
        const sourceEvent={index:0,idx:0,midi:originMidi,at,length:pmBeat-.055},arrivalEvent={index:0,idx:0,midi:destMidi,at:arrival,length:3*pmBeat-.075};
-       const source=pmAccompany(originMidi,origin.d,at,[sourceEvent]);
-       harmony=pmAccompany(destMidi,d,arrival,[arrivalEvent,...events]);
-       // Semínima de partida + mínima pontuada de chegada; retomada da fundamental no próximo compasso.
-       pmVoices.push(keyVoice(originMidi,at,sourceEvent.length,.116,'melody',-.035,{quickRelease:true}));
-       pmVoices.push(keyVoice(destMidi,arrival,arrivalEvent.length,.116,'melody',.035,{quickRelease:true}));
-       cue(pmUiTimers,at,()=>{if(live()){pmActiveHarmony=source;pmAnimateTravel(origin.d,d,at,token,transition.label,transition.dir);pmHighlight(0,origin.d,at,source.windows,'Partida · 1 tempo')}});
+       const source=keep||pmAccompany(originMidi,origin.d,at,withScale?[sourceEvent]:[]);
+       if(keep)pmApplyState(source,null,at,true);
+       harmony=pmAccompany(destMidi,d,arrival,withScale?[arrivalEvent,...events]:[]);
+       // In automatic-scale mode retain the complete rhythmic presentation.
+       // In chord-only mode no melody voice is made, including on the bridge.
+       if(withScale){
+         pmVoices.push(keyVoice(originMidi,at,sourceEvent.length,.116,'melody',-.035,{quickRelease:true}));
+         pmVoices.push(keyVoice(destMidi,arrival,arrivalEvent.length,.116,'melody',.035,{quickRelease:true}));
+       }
+       cue(pmUiTimers,at,()=>{if(live()){
+         pmActiveHarmony=source;pmAnimateTravel(origin.d,d,at,token,transition.label,transition.dir);
+         if(withScale)pmHighlight(0,origin.d,at,source.windows,'Partida · 1 tempo');
+         else $('pmMelodyDirection').textContent='Acorde de partida';
+       }});
        cue(pmUiTimers,arrival,()=>{
          if(!live())return;
          releaseList(source.group);pmActiveHarmony=harmony;pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
-         pmDegree=d;pmCenter=center;pmFocusNote=0;pmMelodyMidi=destMidi;$('pmTravelLine').setAttribute('opacity','0');pmRenderField();pmRenderMode();
-         pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
+         pmDegree=d;pmCenter=center;pmFocusNote=withScale?0:null;pmMelodyMidi=withScale?destMidi:null;
+         if(!withScale)pmBridge=false;
+         $('pmTravelLine').setAttribute('opacity','0');pmRenderField();pmRenderMode();
+         if(withScale)pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
+         else{
+           pmKeepHarmony(harmony);clearCues(pmUiTimers);pmManual=true;pmManualReady=Promise.resolve(token);
+           $('pmMelodyDirection').textContent='Acorde sustentado';pmPaintReading();
+         }
          pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]+(transition.rebased?' · registro recentrado':''));pmRenderControls();
        });
-       cue(pmUiTimers,scaleAt,()=>{
+       if(withScale)cue(pmUiTimers,scaleAt,()=>{
          if(!live())return;pmBridge=false;
          pmRenderControls();
        });
      }else{harmony=keep||pmAccompany(pmMidi(center),d,at,events);if(keep){harmony.windows=majorModal(d)?pmMergeWindows(events):[];pmScheduleHarmony(harmony,at,events,true)}cue(pmUiTimers,at,()=>{if(live())pmActiveHarmony=harmony})}
+     if(!withScale)return;
      events.forEach(e=>{
        pmVoices.push(keyVoice(e.midi,e.at,e.length,e.velocity,'melody',-.075+.15*e.idx/7,{quickRelease:pmVertical&&majorModal(d)&&e.idx%7===0}));
        cue(pmUiTimers,e.at,()=>{
@@ -2778,7 +2797,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pmSelectScene(i)}});
  }
  $('pmChordHold').onclick=()=>{if(pmManual&&pmPlaying)pmStop();else pmBeginManual()};
- $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter);
+ $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter,null,true);
+ $('pmAutoScale').onchange=()=>{
+   pmAutoScale=$('pmAutoScale').checked;
+   if(!pmAutoScale&&pmPlaying&&!pmManual){
+     if(pmBridge&&pmSelection&&pmSelection.d!==pmDegree){pmSelectRoute(pmSelection.d,pmSelection.dir);return}
+     pmBeginManual();return;
+   }
+   pmPaintReading();pmRenderControls();
+ };
  $('pmVertical').onchange=()=>{
    pmVertical=$('pmVertical').checked;
    if(pmPlaying&&!pmManual){pmBeginManual();return}
