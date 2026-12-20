@@ -12,7 +12,7 @@ const MG_PCS=[0,2,4,5,7,9,11],
  MG_COLORS=['#303E92','#F3BE83','#7089D3','#FF9C24','#C82C3C','#555A85','#792E48'],
  MG_SYLLABLES=[['Dó','Ré','Mi','Fá','Sol','Lá','Ti','Dó'],['Dó','Ré','Me','Fá','Sol','Lá','Te','Dó'],['Dó','Ra','Me','Fá','Sol','Le','Te','Dó'],['Dó','Ré','Mi','Fi','Sol','Lá','Ti','Dó'],['Dó','Ré','Mi','Fá','Sol','Lá','Te','Dó'],['Dó','Ré','Me','Fá','Sol','Le','Te','Dó'],['Dó','Ra','Me','Fá','Se','Le','Te','Dó']],
  MG_KEY_NAMES=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],
- MG_CENTS=35,MG_HOLD_MS=175;
+ MG_CENTS=42,MG_HOLD_MS=74;
 let mg={};
 function mgRootNote(midi){
  const pc=mod(midi,12),spelling=MG_KEY_NAMES[pc],letter=CIFRAS.indexOf(spelling[0]),acc=spelling[1]==='#'?1:spelling[1]==='b'?-1:0;
@@ -37,20 +37,21 @@ function mgInterval(a,b){
  const q=perfect?(delta===0?'J':delta>0?'aum':'dim'):(delta===0?'M':delta===-1?'m':delta>0?'aum':'dim');
  return n+q+' '+(b.midi>a.midi?'↑':'↓');
 }
-function mgShuffle(rng=Math.random){
+function mgShuffle(rng=Math.random,complete=false){
  const order=[1,2,3,5,6];
  for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
- return [0,...order,4,0];
+ return [0,...(complete?order:order.slice(0,2)),4,0];
 }
 function mgJourney(tonic,route=mgShuffle()){
  const targets=[];
  for(let stage=0;stage<route.length;stage++){
   const d=route[stage],last=stage===route.length-1;
-  const order=last?[0]:[0,1,2,3,4,5,6,7,6,5,4,3,2,1,0];
+  const order=last?[0]:[0,1,2,3,4,5,6,7,0];
   for(let k=0;k<order.length;k++){
    const i=order[k],n=mgModeNote(tonic,d,i);
-   targets.push({n,d,stage,i,k,bridge:stage>0&&k===0,final:last,modeEnd:k===order.length-1&&!last,
-    interval:stage>0&&k===0?mgInterval(targets.at(-1).n,n):null});
+   const bridge=stage>0&&k===0,returning=!last&&k===8;
+   targets.push({n,d,stage,i,k,bridge,returning,final:last,modeEnd:returning,
+    interval:bridge||returning?mgInterval(targets.at(-1).n,n):null});
   }
  }
  return targets;
@@ -58,7 +59,7 @@ function mgJourney(tonic,route=mgShuffle()){
 // Efficient monophonic fundamental-frequency estimator, using a decimated
 // YIN cumulative normalized difference. A confidence gate rejects noise.
 function mgPitch(samples,sampleRate){
- const stride=Math.max(1,Math.floor(sampleRate/12000)),fs=sampleRate/stride,N=Math.floor(samples.length/stride);
+ const stride=Math.max(1,Math.round(sampleRate/10000)),fs=sampleRate/stride,N=Math.floor(samples.length/stride);
  if(N<256)return null;
  const x=new Float32Array(N);
  let mean=0;
@@ -66,7 +67,7 @@ function mgPitch(samples,sampleRate){
  mean/=N;let power=0;
  for(let i=0;i<N;i++){x[i]-=mean;power+=x[i]*x[i]}
  const rms=Math.sqrt(power/N);
- if(rms<.0035)return null;
+ if(rms<.0028)return null;
  const min=Math.max(3,Math.floor(fs/1850)),max=Math.min(Math.floor(fs/28),Math.floor(N*.47)),win=N-max;
  const diff=new Float32Array(max+1);diff[0]=1;
  let sum=0;
@@ -76,13 +77,13 @@ function mgPitch(samples,sampleRate){
  }
  let t=-1,minima=1;
  for(let tau=min;tau<max;tau++){
-  if(diff[tau]<.16&&diff[tau]<=diff[tau-1]){
+  if(diff[tau]<.19&&diff[tau]<=diff[tau-1]){
    while(tau<max-1&&diff[tau+1]<diff[tau])tau++;
    t=tau;break;
   }
   if(diff[tau]<minima){minima=diff[tau];t=tau}
  }
- if(t<min||t>=max||diff[t]>.23)return null;
+ if(t<min||t>=max||diff[t]>.28)return null;
  const y0=diff[t-1],y1=diff[t],y2=diff[t+1],den=y0-2*y1+y2;
  const delta=Math.abs(den)>1e-7?clamp(.5*(y0-y2)/den,-.5,.5):0;
  const frequency=fs/(t+delta);
@@ -118,20 +119,20 @@ function mgHarmonicPlan(d,root,previous=null,bassOverride=null){
  visit(0,[],0);return best;
 }
 function mgCurrent(){return mg.targets?.[mg.index]||null}
-function mgStableReset(){mg.stableSince=0;mg.stableMidi=null;mg.pitchHistory=[]}
-function mgSetFeedback(t,k=''){const el=$('mgFeedback');el.textContent=t;el.dataset.kind=k}
+function mgStableReset(){mg.stableSince=0;mg.stableMidi=null;mg.goodFrames=0;mg.lastPitchGood=0;mg.pitchHistory=[]}
+function mgSetFeedback(t,k=''){const el=$('mgFeedback');if(el.textContent!==t)el.textContent=t;if(el.dataset.kind!==k)el.dataset.kind=k}
 function mgPitchName(m){return mgRealName(mgRootNote(Math.round(m)),true)}
 function mgTargetLabel(t){return mg.relative?MG_SYLLABLES[t.d][t.i]:mgRealName(t.n)}
 function mgGrade(d,adapted){return d===0||d===3?MG_GRADES[d]+(adapted?'6':'7M'):MG_GRADES[d]}
 function mgRefresh(){
- const target=mgCurrent(),calibrating=state==='calibrating',n=mg.targets?.length||106,done=Math.min(mg.index||0,n);
- $('mgCount').textContent=(mg.completed||0)+'/7';
+ const target=mgCurrent(),calibrating=state==='calibrating',n=mg.targets?.length||37,done=Math.min(mg.index||0,n);
+ $('mgCount').textContent=(mg.completed||0)+'/'+((mg.route?.length||5)-1);
  $('mgNoteCount').textContent=done+'/'+n;
  $('mgTonic').textContent=mg.tonic?mgRealName(mg.tonic,true)+' maior':'Dó livre';
  $('mgProgress').style.width=(100*done/n)+'%';
  $('progress').setAttribute('aria-valuenow',done);
  $('progress').setAttribute('aria-valuemax',n);
- $('mgRoute').replaceChildren();
+ $('mgRoute').replaceChildren();$('mgRoute').style.gridTemplateColumns='repeat('+mg.route.length+',1fr)';
  for(let i=0;i<(mg.route||[]).length;i++){
   const d=mg.route[i],p=document.createElement('i');p.style.setProperty('--mg-degree',MG_COLORS[d]);
   p.className=(target&&i===target.stage?'active ': '')+(target&&i<target.stage||state==='victory'?'done':'');
@@ -143,7 +144,7 @@ function mgRefresh(){
   $('mgTarget').textContent='Dó';$('mgTargetReal').textContent='A tonalidade será reconhecida';
  }else if(target){
   const adapted=(target.d===0||target.d===3)&&target.i%7===0;
-  $('mgStageName').textContent=target.bridge?'Salto · '+target.interval:MG_MODES[target.d]+' · '+(target.k<=7?'↑':'↓');
+  $('mgStageName').textContent=target.bridge?'Salto · '+target.interval:target.returning?'Volta à fundamental · '+target.interval:MG_MODES[target.d]+' · ↑';
   $('mgChord').textContent=mgGrade(target.d,adapted)+' · '+mgChord(mgModeRoot(mg.tonic,target.d),adapted?'6':MG_SUFFIX[target.d])+' · '+MG_MODES[target.d];
   $('mgTarget').textContent=mgTargetLabel(target);
   $('mgTargetReal').textContent=mg.relative?'Nota real: '+mgRealName(target.n,true):'Dó móvel: '+MG_SYLLABLES[target.d][target.i];
@@ -156,7 +157,7 @@ function mgRefresh(){
  $('mgListen').disabled=!(calibrating||target);
  $('mgReading').textContent=mg.relative?'Dó móvel':'Notas reais';
  $('mgReading').setAttribute('aria-pressed',String(mg.relative));
- $('mgHeadphones').checked=mg.headphones;
+ $('mgHeadphones').checked=mg.headphones;if($('mgFull')){$('mgFull').checked=!!mg.complete;$('mgLengthChoice').hidden=state!=='ready'}
 }
 function mgSetTuner(cents,heard){
  const v=Number.isFinite(cents)?clamp(cents,-100,100):0;
@@ -188,7 +189,7 @@ async function mgMicStart(){
  mg.silent=ac.createGain();mg.silent.gain.value=0;mg.source.connect(mg.analyser);mg.analyser.connect(mg.silent);mg.silent.connect(ac.destination);
  mg.buffer=new Float32Array(mg.analyser.fftSize);
  stream.getAudioTracks().forEach(track=>{track.onended=()=>{if(mg.stream===stream&&['running','calibrating'].includes(state))modalPause(true,'O acesso ao microfone foi interrompido.')}});
- mg.lastSample=0;mgStableReset();mgRefresh();return true;
+ mg.lastSample=0;mg.lastTuner=0;mgStableReset();mgRefresh();return true;
 }
 function mgSilenceForListen(){
  if(!ac||!master)return;master.gain.cancelScheduledValues(ac.currentTime);master.gain.setTargetAtTime(.0001,ac.currentTime,.014);
@@ -204,28 +205,40 @@ function mgChordFor(t){
  mg.harmony.notes=notes;
  return {notes,symbol:mgChord(root,adapt?'6':MG_SUFFIX[t.d])};
 }
-function mgPlayHarmony(t,pulse=false){
+function mgMix(){
+ if(!ac||!master||!sound)return;
+ // With the phone speaker, keep the pad clearly audible but lower than the
+ // headphones mix so the live mic / browser echo canceller can separate it.
+ master.gain.cancelScheduledValues(ac.currentTime);
+ master.gain.setTargetAtTime(mg.headphones?.78:.60,ac.currentTime,.065);
+}
+function mgPlayHarmony(t,arrival=false){
  if(!sound||!t||!mg.tonic)return;
- const h=mgChordFor(t);bedNotes=h.notes;lastHarmony=h;showHarmony(h.symbol);
- if(!mg.headphones&&!pulse)return;
- clearTimeout(mg.pulseTimer);syncPad(h.notes);
- if(!mg.headphones){
-  // The sound is allowed to bloom, then the output is muted BEFORE
-  // pitch measurement resumes; phone speakers cannot award a note.
-  mg.blockUntil=performance.now()+1000;
-  mg.pulseTimer=setTimeout(()=>{if(!mg.headphones&&state!=='victory')mgSilenceForListen()},650);
- }
+ const h=mgChordFor(t),key=h.notes.join(',')+'|'+orchestrationLevel;
+ bedNotes=h.notes;lastHarmony=h;showHarmony(h.symbol);
+ clearTimeout(mg.pulseTimer);
+ if(key!==mg.harmonyKey||!voiceMap.size){
+  const actualChange=mg.harmonyKey?.split('|')[0]!==h.notes.join(',');
+  syncPad(h.notes);mg.harmonyKey=key;mgMix();
+  if(!mg.headphones&&actualChange){
+   // Brief echo-reference window after a chord attack, not the former
+   // one-second mute. A level gate then rejects quiet speaker leakage.
+   mg.echoProbeUntil=performance.now()+110;mg.echoMin=Infinity;
+   mg.blockUntil=Math.max(mg.blockUntil||0,performance.now()+90);
+  }
+ }else mgMix();
 }
 function mgPlayReference(){
  if(!sound){sound=true;$('sound').textContent='♪';$('sound').setAttribute('aria-pressed','true')}
  if(!ensureAudio())return;
  clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();
  const t=mgCurrent(),m=t?t.n.midi:48;
- mg.blockUntil=performance.now()+1100;
- if(mg.tonic&&t)mgPlayHarmony(t,true);
- tone(m,0,.65,.13,true,.65);
- mg.blockUntil=performance.now()+1250;
- if(!mg.headphones){clearTimeout(mg.pulseTimer);mg.pulseTimer=setTimeout(mgSilenceForListen,900)}
+ mg.blockUntil=performance.now()+950;
+ if(mg.tonic&&t)mgPlayHarmony(t.bridge&&mg.index?mg.targets[mg.index-1]:t,true);
+ tone(m,0,.34,.13,true,.65);mgMix();
+ // Do not score the reference key itself. Resume the continuous chord.
+ mg.blockUntil=performance.now()+1000;
+ if(!mg.tonic){mg.pulseTimer=setTimeout(mgSilenceForListen,700)}
  mgSetFeedback('Ouça. Depois cante.','ready');
 }
 function mgVisualSetup(){
@@ -249,48 +262,69 @@ function mgCalibrate(midi){
 function mgAccept(calibrated=false){
  if(state!=='running')return;
  const t=mgCurrent();if(!t)return;
- const oldIndex=mg.index;mg.index++;mg.completed+=t.modeEnd?1:0;
- mg.posFrom=mg.pos;mg.posTo=oldIndex;mg.posT=0;mg.lastGood=performance.now();mgStableReset();
- mg.blockUntil=Math.max(mg.blockUntil||0,performance.now()+90);
+ const stamp=performance.now(),oldIndex=mg.index;mg.index++;mg.completed+=t.modeEnd?1:0;
+ mg.combo=mg.lastGood&&stamp-mg.lastGood<1750?(mg.combo||0)+1:1;
+ mg.posFrom=mg.pos;mg.posTo=oldIndex;mg.posT=0;mg.lastGood=stamp;mgStableReset();
+ mg.blockUntil=Math.max(mg.blockUntil||0,stamp+34);
  score=Math.min(15,Math.round(mg.index/mg.targets.length*15));orchestrationLevel=Math.max(1,score);
- burst=.9;landBurst=.8;hairTarget=1+.91*mg.index/mg.targets.length;
+ burst=t.modeEnd||t.bridge?1:.65;landBurst=.65;hairTarget=1+.91*mg.index/mg.targets.length;
  const next=mgCurrent();
  if(t.final){mgVictory(t);return}
- // Start the new harmony ONLY when the destination fundamental has been sung.
- if(calibrated||t.bridge){mgPlayHarmony(t,true);mg.soundDegree=t.d;
-  // Resolve the temporary 6 back into 7M after the root platform, without
-  // reattacking the common pad voices. Speaker mode plays a short chord cue.
-  if((t.d===0||t.d===3)&&next&&!next.bridge){const expected=mg.index;clearTimeout(mg.changeTimer);mg.changeTimer=setTimeout(()=>{if(state==='running'&&mg.index===expected)mgPlayHarmony(next,!mg.headphones)},330)}
- }
- else if(mg.headphones){
-  if(next&&!next.bridge)mgPlayHarmony(next,false);
-  else mgPlayHarmony(t,false);
- }
+ // The source remains sounding until the sung arrival; then the new
+ // functional harmony takes over, with only 7M <-> 6 adapted as needed.
+ clearTimeout(mg.changeTimer);
+ if(calibrated||t.bridge){
+  mgPlayHarmony(t,true);mg.soundDegree=t.d;
+  if((t.d===0||t.d===3)&&next&&!next.bridge){const expected=mg.index;mg.changeTimer=setTimeout(()=>{if(state==='running'&&mg.index===expected)mgPlayHarmony(next)},140)}
+ }else if(next&&!next.bridge)mgPlayHarmony(next);
+ else mgPlayHarmony(t);
  mgRefresh();
- if(next?.bridge){mgSetFeedback('Agora, o salto para '+MG_MODES[next.d]+'.','good')}
+ if(next?.bridge)mgSetFeedback('Modo completo! Salto: '+next.interval,'good');
+ else if(next?.returning)mgSetFeedback('Volte ao Dó · 8J ↓','good');
+ else if(t.bridge)mgSetFeedback('Nova harmonia!','good');
+ else if(mg.combo>=3)mgSetFeedback('⚡ '+mg.combo+' notas seguidas','good');
  else mgSetFeedback('','good');
 }
+function mgInputRms(b){
+ let a=0,n=0;for(let i=0;i<b.length;i+=4){a+=b[i]*b[i];n++}return Math.sqrt(a/Math.max(1,n))
+}
 function mgAnalyze(time){
- if(!mg.analyser||!mg.stream||time-(mg.lastSample||0)<35)return;
+ if(!mg.analyser||!mg.stream||time-(mg.lastSample||0)<25)return;
  mg.lastSample=time;
- if(time<(mg.blockUntil||0)){mgStableReset();mgSetTuner(null,null);return}
  mg.analyser.getFloatTimeDomainData(mg.buffer);
- const p=mgPitch(mg.buffer,ac.sampleRate);
- if(!p||p.confidence<.78){
-  mgStableReset();mgSetTuner(null,null);return;
+ const rms=mgInputRms(mg.buffer);
+ if(mg.echoProbeUntil&&time<=mg.echoProbeUntil){
+  mg.echoMin=Math.min(mg.echoMin??Infinity,rms);
+  if(!mg.headphones&&mg.tonic)mg.echoFloor=Math.min(mg.echoMin,(mg.voiceRms||.025)*.42);
  }
- const target=state==='calibrating'?Math.round(p.midi):mgCurrent()?.n.midi;
- if(target==null)return;
- const cents=(p.midi-target)*100;
- mgSetTuner(cents,p);
- const tolerance=state==='calibrating'?45:MG_CENTS;
- if(Math.abs(cents)>tolerance||state==='calibrating'&&(target<32||target>76)){
-  mgStableReset();
-  if(time-(mg.lastGood||0)>280)mgSetFeedback(state==='calibrating'?'Sustente uma nota confortável.':Math.abs(cents)<100?(cents>0?'Um pouquinho mais grave.':'Um pouquinho mais agudo.'):'Procure a altura da plataforma.','ready');
+ if(time<(mg.blockUntil||0)){return}
+ const p=mgPitch(mg.buffer,ac.sampleRate);
+ const target=state==='calibrating'?(p?Math.round(p.midi):null):mgCurrent()?.n.midi;
+ if(target==null||!p||p.confidence<.72){
+  if(time-(mg.lastPitchGood||0)>90)mgStableReset();
+  if(time-(mg.lastTuner||0)>100){mg.lastTuner=time;mgSetTuner(null,null)}
+  if(!mg.headphones&&mg.tonic&&rms<(mg.voiceRms||.025)*.42){mg.echoFloor=mg.echoFloor==null?rms:.85*mg.echoFloor+.15*rms}
   return;
  }
- if(mg.stableMidi!==target||!mg.stableSince){mg.stableMidi=target;mg.stableSince=time;return}
- if(time-mg.stableSince>=MG_HOLD_MS){
+ const cents=(p.midi-target)*100;
+ if(time-(mg.lastTuner||0)>65){mg.lastTuner=time;mgSetTuner(cents,p)}
+ const tolerance=state==='calibrating'?45:MG_CENTS;
+ // Keep octave and direction strict: a note outside the chosen semitone
+ // can never advance the game. Quiet signals in the accompaniment's pitch
+ // classes require vocal energy above the measured speaker echo.
+ const sounding=!mg.headphones&&sound&&mg.tonic&&bedNotes.length;
+ const chordPC=sounding&&bedNotes.some(n=>mod(n-target,12)===0);
+ const vocalFloor=sounding?Math.max(.0028,(mg.echoFloor||0)*1.48+.0008,(mg.voiceRms||.018)*.14):.0028;
+ const vocal=(!chordPC||p.rms>=vocalFloor) && (!sounding||p.rms>=vocalFloor*.72);
+ if(!vocal||Math.abs(cents)>tolerance||state==='calibrating'&&(target<32||target>76)){
+  if(Math.abs(cents)>=50||time-(mg.lastPitchGood||0)>90)mgStableReset();
+  if(time-(mg.lastGood||0)>500&&vocal)mgSetFeedback(state==='calibrating'?'Sustente uma nota confortável.':Math.abs(cents)<100?(cents>0?'Um pouco mais grave.':'Um pouco mais agudo.'):'Siga a altura da próxima plataforma.','ready');
+  return;
+ }
+ if(mg.stableMidi!==target||!mg.stableSince){mg.stableMidi=target;mg.stableSince=time;mg.goodFrames=1;mg.lastPitchGood=time;return}
+ mg.lastPitchGood=time;mg.goodFrames=(mg.goodFrames||0)+1;
+ if(mg.goodFrames>=3&&time-mg.stableSince>=(state==='calibrating'?110:MG_HOLD_MS)){
+  mg.voiceRms=mg.voiceRms==null?p.rms:.86*mg.voiceRms+.14*p.rms;
   if(state==='calibrating')mgCalibrate(target);else mgAccept();
  }
 }
@@ -310,12 +344,12 @@ async function mgBegin(){
   state=wasReady?'calibrating':'running';$('overlay').hidden=true;$('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');
   mg.blockUntil=performance.now()+180;mgStableReset();
   if(wasReady){mgStopAudio();mgSetFeedback('Cante e sustente seu Dó.','ready')}
-  else{if(mg.headphones){const t=mgCurrent();if(t?.bridge&&mg.index)mgPlayHarmony(mg.targets[mg.index-1]);else mgPlayHarmony(t)}mgSetFeedback('Continue cantando.','ready')}
+  else{const t=mgCurrent();if(t?.bridge&&mg.index)mgPlayHarmony(mg.targets[mg.index-1]);else mgPlayHarmony(t);mgSetFeedback('Continue cantando.','ready')}
   mgRefresh();
  }catch(e){
   mgKillMic();mgStopAudio();state='paused';
   const denied=e?.name==='NotAllowedError';
-  overlay('Microfone necessário',denied?'Permita o acesso ao microfone no Safari e tente outra vez.':e?.message||'Não foi possível ativar o microfone. Tente novamente.','Ativar microfone',mgBegin);
+  $('mgLengthChoice').hidden=true;overlay('Microfone necessário',denied?'Permita o acesso ao microfone no Safari e tente outra vez.':e?.message||'Não foi possível ativar o microfone. Tente novamente.','Ativar microfone',mgBegin);
  }finally{mg.starting=false;$('overlayAction').disabled=false;if($('overlayAction').textContent==='Ativando…')$('overlayAction').textContent='Continuar'}
 }
 function modalPause(force=false,message=''){
@@ -327,14 +361,14 @@ function modalPause(force=false,message=''){
 function modalReset(){
  if(mg.starting)mg.micToken=(mg.micToken||0)+1;
  mgKillMic();mgStopAudio();
- const hp=!!mg.headphones,relative=mg.relative!==false,token=mg.micToken||0;
- mg={route:mgShuffle(),targets:[],tonic:null,index:0,completed:0,pos:0,posFrom:0,posTo:0,posT:1,headphones:hp,relative,micToken:token,starting:false,blockUntil:0,visualShift:0};
+ const hp=!!mg.headphones,relative=mg.relative!==false,token=mg.micToken||0,complete=!!mg.complete;
+ mg={route:mgShuffle(Math.random,complete),complete,targets:[],tonic:null,index:0,completed:0,pos:0,posFrom:0,posTo:0,posT:1,headphones:hp,relative,micToken:token,starting:false,blockUntil:0,visualShift:0,combo:0,echoFloor:0};
  // Draw a C-major preview while waiting for the singer's chosen starting note.
  mg.targets=mgJourney(mgRootNote(48),mg.route);mgVisualSetup();
  state='ready';score=0;x=0;orchestrationLevel=0;sceneLevel=0;hairSize=1;hairTarget=1;burst=0;landBurst=0;angle=0;wheelSpin=0;victoryT=0;victoryShown=false;victorySilenced=false;lastHarmony=null;bedNotes=[];showHarmony('');
  $('pause').textContent='Ⅱ';$('pause').setAttribute('aria-label','Pausar');
  mgRefresh();mgSetTuner(null,null);mgSetFeedback('Sua voz é o controle.','ready');
- overlay('Bora cantar?', 'Cante seu Dó em uma altura confortável. Percorra os sete modos e volte pra casa.','Ativar microfone',mgBegin);
+ overlay('Bora cantar?', 'Cante seu Dó e siga as plataformas. A harmonia vai mudar a cada novo modo.','Ativar microfone',mgBegin);$('mgLengthChoice').hidden=false;
 }
 function modalEmbedded(active){
  if(!active){if(state==='running'||state==='calibrating'||mg.starting)modalPause(true);else{mgKillMic();mgStopAudio()}}else drawModalScene();
@@ -344,7 +378,7 @@ function modalTick(dt){
  if(state==='running'||state==='calibrating')mgAnalyze(time);
  if(state==='running'||state==='victory'){
   const previous=mg.pos;
-  mg.posT=Math.min(1,mg.posT+dt/.34);const t=mg.posT,u=t*t*(3-2*t);
+  mg.posT=Math.min(1,mg.posT+dt/.25);const t=mg.posT,u=t*t*(3-2*t);
   mg.pos=mg.posFrom+(mg.posTo-mg.posFrom)*u;x=mg.pos*250;wheelSpin+=(mg.pos-previous)*17;
   burst=Math.max(0,burst-dt);landBurst=Math.max(0,landBurst-dt);
   hairSize+=(hairTarget-hairSize)*(1-Math.exp(-dt*7));
@@ -353,7 +387,7 @@ function modalTick(dt){
  if(state==='victory'){
   victoryT+=dt;
   if(!victoryShown&&victoryT>VICTORY_REVEAL){
-   victoryShown=true;overlay('Você ganhou!','Sete modos cantados e uma cadência de volta ao I.','Nova partida',modalReset);
+   victoryShown=true;overlay('Você ganhou!',mg.completed+' modos cantados e uma cadência de volta ao I.','Nova partida',modalReset);$('mgLengthChoice').hidden=true;
   }
   if(!victorySilenced&&victoryT>6.7){victorySilenced=true;mgStopAudio()}
  }
@@ -393,7 +427,7 @@ function drawModalScene(){
   g.save();g.translate(px,py);g.rotate(-.22);g.beginPath();g.ellipse(0,0,radius,radius*.72,0,0,Math.PI*2);g.fillStyle=past?color:'#fffdf7';g.fill();g.strokeStyle=active||past?color:'#849c93';g.lineWidth=active?2:1.5;g.stroke();g.restore();
   if(n.a){g.save();g.font=(mobile?17:21)+'px Georgia,serif';g.textAlign='right';g.textBaseline='middle';g.fillStyle=active||past?color:'#647975';g.fillText((n.a<0?'♭':'♯').repeat(Math.abs(n.a)),px-9,py);g.restore()}
   if(active||past&&i>=mg.index-2||i===mg.index+1){
-   const label=mgTargetLabel(t),caption=t.bridge?t.interval:label;
+   const label=mgTargetLabel(t),caption=t.bridge||t.returning?t.interval:label;
    g.save();g.font='750 '+(mobile?12:15)+'px system-ui';g.textAlign='center';g.textBaseline='middle';const tw=g.measureText(caption).width;
    g.fillStyle='#fffdf8ed';mgRounded(g,px-tw/2-5,py+17,tw+10,18,4);g.fill();g.fillStyle=active?color:'#4c605a';g.fillText(caption,px,py+26);g.restore();
   }
@@ -404,7 +438,8 @@ function drawModalScene(){
  const boardY=Y(a+(b-a)*frac)+3-Math.sin(Math.PI*frac)*Math.min(15,5+Math.abs(b-a)*2);
  const tilt=clamp(-Math.atan2((b-a)*step,spacing)*(Math.sin(Math.PI*frac)), -.40,.40);angle+=(tilt-angle)*.24;
  drawActor(g,anchor,boardY,angle,false,actorScale);
- if(burst>0&&state!=='ready'){g.save();g.globalAlpha=burst*.65;g.fillStyle='#16856f';g.font='750 17px system-ui';g.fillText('✓',anchor+25,boardY-18-18*(1-burst));g.restore()}
+ if(burst>0&&state!=='ready'){g.save();g.globalAlpha=burst*.65;g.fillStyle='#16856f';g.font='750 17px system-ui';g.fillText('✓',anchor+25,boardY-18-18*(1-burst));for(let j=0;j<5;j++){const a=j*1.256+now*.7,r=12+(1-burst)*28;circle(g,anchor+Math.cos(a)*r,boardY-24+Math.sin(a)*r*.65,2,PALETTE[(score+j)%PALETTE.length])}g.restore()}
+ if(mg.posT<1&&state==='running'){for(let j=0;j<4;j++)stroke(g,[[anchor-22-j*9,boardY-6-j*4],[anchor-36-j*10,boardY-6-j*4]],'#79b395',1.5)}
  if(state==='victory')drawVictory(g,w,h);
 }
 function modalInit(){
@@ -415,12 +450,14 @@ function modalInit(){
  $('scene').setAttribute('aria-label','Skatista percorre as notas de cada modo no pentagrama');
  $('exercise').hidden=true;document.querySelector('.stats').hidden=true;$('time').hidden=true;
  $('progress').setAttribute('aria-label','Notas cantadas');
- const hud=document.querySelector('.hud');hud.insertAdjacentHTML('beforeend','<div class="mg-hud"><div><small>Modos</small><b id="mgCount">0/7</b></div><div><small>Notas</small><b id="mgNoteCount">0/106</b></div><div class="mg-tonic"><small>Tonalidade</small><b id="mgTonic">Dó livre</b></div></div>');
- $('exercise').insertAdjacentHTML('afterend','<div id="mgPanel" class="mg-panel"><div id="mgRoute" class="mg-route" aria-label="Percurso harmônico"></div><div class="mg-meta"><div><small id="mgStageName"></small><strong id="mgChord"></strong></div><div id="mgMic" class="mg-mic">○ Microfone desligado</div></div><div class="mg-target-row"><div><b id="mgTarget">Dó</b><small id="mgTargetReal"></small></div><button id="mgListen" type="button" aria-label="Ouvir a nota de referência">♫ Ouvir</button></div><div id="mgTuner" class="mg-tuner"><span class="mg-tuner-center"></span><i id="mgTunerNeedle"></i></div><div class="mg-feedback-row"><span id="mgHeard">À escuta…</span><span id="mgFeedback" role="status" aria-live="polite"></span></div><div class="mg-settings"><button id="mgReading" type="button" aria-pressed="true">Dó móvel</button><label><input id="mgHeadphones" type="checkbox"> Harmonia contínua (fones)</label></div><div class="mg-mini-progress"><i id="mgProgress"></i></div></div>');
- $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Desligar som':'Ligar som');if(!sound)mgStopAudio();else if(mg.headphones&&state==='running'&&mg.tonic)mgPlayHarmony(mgCurrent());else mgSilenceForListen()};
+ const hud=document.querySelector('.hud');hud.insertAdjacentHTML('beforeend','<div class="mg-hud"><div><small>Modos</small><b id="mgCount">0/4</b></div><div><small>Notas</small><b id="mgNoteCount">0/37</b></div><div class="mg-tonic"><small>Tonalidade</small><b id="mgTonic">Dó livre</b></div></div>');
+ $('exercise').insertAdjacentHTML('afterend','<div id="mgPanel" class="mg-panel"><div id="mgRoute" class="mg-route" aria-label="Percurso harmônico"></div><div class="mg-meta"><div><small id="mgStageName"></small><strong id="mgChord"></strong></div><div id="mgMic" class="mg-mic">○ Microfone desligado</div></div><div class="mg-target-row"><div><b id="mgTarget">Dó</b><small id="mgTargetReal"></small></div><button id="mgListen" type="button" aria-label="Ouvir a nota de referência">♫ Ouvir</button></div><div id="mgTuner" class="mg-tuner"><span class="mg-tuner-center"></span><i id="mgTunerNeedle"></i></div><div class="mg-feedback-row"><span id="mgHeard">À escuta…</span><span id="mgFeedback" role="status" aria-live="polite"></span></div><div class="mg-settings"><button id="mgReading" type="button" aria-pressed="true">Dó móvel</button><label><input id="mgHeadphones" type="checkbox"> Fones · mais som</label></div><div class="mg-mini-progress"><i id="mgProgress"></i></div></div>');
+ $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Desligar som':'Ligar som');if(!sound){mgStopAudio();mg.harmonyKey=null}else if(state==='running'&&mg.tonic){const t=mgCurrent();mgPlayHarmony(t?.bridge&&mg.index?mg.targets[mg.index-1]:t)}else mgSilenceForListen()};
  $('pause').onclick=()=>{if(state==='running'||state==='calibrating')modalPause();else if(state==='paused')mgBegin()};
  $('restart').onclick=modalReset;$('mgListen').onclick=mgPlayReference;
  $('mgReading').onclick=()=>{mg.relative=!mg.relative;mgRefresh()};
- $('mgHeadphones').onchange=e=>{mg.headphones=e.target.checked;clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();if(mg.headphones&&state==='running'&&mg.tonic){mg.blockUntil=performance.now()+200;const t=mgCurrent();mgPlayHarmony(t.bridge?mg.targets[mg.index-1]:t)}else{mgSilenceForListen();mg.blockUntil=performance.now()+300}};
+ $('mgHeadphones').onchange=e=>{mg.headphones=e.target.checked;clearTimeout(mg.pulseTimer);clearTimeout(mg.changeTimer);mgStableReset();if(state==='running'&&mg.tonic){const t=mgCurrent();mgPlayHarmony(t?.bridge&&mg.index?mg.targets[mg.index-1]:t);mgMix()}mg.blockUntil=performance.now()+100};
+ $('overlayAction').insertAdjacentHTML('beforebegin','<label id="mgLengthChoice" class="mg-length"><input type="checkbox" id="mgFull"> Jornada completa · 7 modos</label>');
+ $('mgFull').onchange=e=>{if(state==='ready'){mg.complete=e.target.checked;modalReset()}};
  modalReset();
 }
