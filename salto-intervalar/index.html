@@ -15,6 +15,35 @@
 .goal-total{font-size:.62em;font-weight:720;color:#75877b}.progress{position:absolute;top:0;left:0;right:0;height:5px;display:flex;gap:2px;z-index:3;pointer-events:none}.progress i{flex:1;background:#b2c0af4a;transition:background .3s,box-shadow .3s}.progress i.on{background:var(--c);box-shadow:0 0 13px var(--c)}.overlay.result{animation:resultFade .55s ease-out both}@keyframes resultFade{from{opacity:0;transform:scale(1.015)}to{opacity:1;transform:scale(1)}}.overlay.victory{background:#fef9e437;backdrop-filter:none}.overlay.victory .dialog{background:linear-gradient(150deg,#fffff4f5,#e5f7eaf5 60%,#f9e4c4f5);border:1px solid #fff;box-shadow:0 8px 0 #8fbca7,0 14px 65px #3987676b}.overlay.victory h2{font-size:clamp(32px,7vw,43px);color:#254b3d}.overlay.victory .dialog:before{content:"✦ ♫ ✦";display:block;font-size:25px;color:#b38a39;margin-bottom:12px}.overlay.victory .primary{background:#255f4b;border-color:#255f4b}
 /* In the laboratory iframe, use the full available game area and omit the duplicated heading. */
 html.embedded,html.embedded body{background:#faf9f6;overflow:hidden}html.embedded main{padding:0 0 3px}html.embedded .brand{display:none}html.embedded .top{justify-content:flex-end;margin:0 0 6px}html.embedded .stage{height:calc(100vh - 65px);height:calc(100svh - 65px);min-height:465px;max-height:none;border-radius:16px}html.embedded .bottom{margin:4px 4px 0;justify-content:flex-end}html.embedded .bottom span:first-child{display:none}
+/* Only the optional vocal game changes the UI. The interval game is unchanged. */
+html.modal-game{--mg-active:#303e92}
+.modal-game .hud{top:10px;left:12px;right:12px}
+.mg-hud{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.mg-hud small{display:block;font-size:9px;letter-spacing:.06em;text-transform:uppercase;font-weight:750;color:#647269}
+.mg-hud b{font-size:18px;line-height:1.1;font-weight:790;font-variant-numeric:tabular-nums}
+.mg-hud .mg-tonic{text-align:right}
+.mg-hud .mg-tonic b{font-size:15px}
+.mg-panel{position:absolute;z-index:2;left:50%;top:53px;transform:translateX(-50%);width:min(525px,calc(100% - 20px));padding:8px 11px 9px;background:#fffdf9f4;border:1px solid #cbd7cb;border-radius:15px;box-shadow:0 4px 0 #becbb672;display:flex;flex-direction:column;gap:5px;pointer-events:auto}
+.mg-route{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.mg-route i{font:750 10px/16px system-ui;text-align:center;border-radius:6px;min-width:0;color:#4a5760;background:color-mix(in srgb,var(--mg-degree) 14%,#fffdf9);border:1px solid color-mix(in srgb,var(--mg-degree) 35%,#e2e5dc)}
+.mg-route i.active{outline:2px solid var(--mg-degree);outline-offset:1px}.mg-route i.done{background:var(--mg-degree);color:white;text-shadow:0 1px 2px #0006}
+.mg-route i.done[style*="#F3BE83"],.mg-route i.done[style*="#FF9C24"]{color:#292017;text-shadow:none}
+.mg-meta{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+.mg-meta>div:first-child{min-width:0}.mg-meta small{display:block;font-size:10px;font-weight:680;color:#647269}.mg-meta strong{display:block;font-weight:830;font-size:13px;color:var(--mg-active);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mg-mic{white-space:nowrap;font-size:9px;font-weight:720;color:#a36d51}.mg-mic.on{color:#23876f}
+.mg-target-row{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.mg-target-row>div{display:flex;align-items:baseline;gap:8px;min-width:0}.mg-target-row b{font-size:25px;letter-spacing:-.035em;line-height:1.05;color:#26362d}.mg-target-row small{font-size:10px;color:#65726b;line-height:1.1}
+#mgListen,#mgReading{min-height:28px;border-radius:7px;border-color:#c7d3c9;padding:3px 7px;font-size:11px;font-weight:720;color:#285e4f;white-space:nowrap;background:#fffdf9}
+.mg-tuner{position:relative;height:7px;border-radius:20px;background:#ecd6ce;overflow:visible}
+.mg-tuner-center{position:absolute;left:32.5%;width:35%;top:0;bottom:0;border-radius:20px;background:#a8c7ad}.mg-tuner.in-tune .mg-tuner-center{background:#3b9975}
+#mgTunerNeedle{position:absolute;left:50%;top:-3px;width:2px;height:13px;border-radius:3px;background:#263a34;transform:translateX(-50%);opacity:.2;transition:left 70ms linear}
+.mg-feedback-row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:14px;color:#65726b;font-size:10px;line-height:1.18;font-weight:640}
+#mgHeard{font-variant-numeric:tabular-nums;white-space:nowrap}#mgFeedback{text-align:right}#mgFeedback[data-kind="good"]{color:#19836a}
+.mg-settings{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.mg-settings label{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:650;color:#52645a;white-space:nowrap}.mg-settings input{margin:0;accent-color:#16856f;inline-size:13px;block-size:13px}
+.mg-mini-progress{height:3px;border-radius:9px;background:#e2e6de;overflow:hidden}.mg-mini-progress i{display:block;height:100%;width:0;background:#16856f;transition:width .25s}
+.modal-game .harmony-label{font-size:11px;color:#314d42}
+@media(max-width:350px){.mg-panel{padding:7px;gap:4px}.mg-mic{font-size:8px}.mg-meta strong{font-size:11px}.mg-target-row small,.mg-settings label{font-size:9px}.mg-target-row b{font-size:23px}}
 </style></head>
 <body><main>
 <header class="top"><div class="brand"><span class="brand-mark" aria-hidden="true"></span><h1>Pista Intervalar (<em>Game</em>)</h1></div><div class="actions"><button id="sound" aria-label="Desligar som" aria-pressed="true" title="Som">♪</button><button id="pause" aria-label="Pausar" title="Pausar">Ⅱ</button><button id="restart" aria-label="Reiniciar" title="Reiniciar">↻</button></div></header>
@@ -28,8 +57,10 @@ html.embedded,html.embedded body{background:#faf9f6;overflow:hidden}html.embedde
 <div class="harmony-label" id="harmonyLabel" aria-live="polite"></div><div class="overlay" id="overlay"><div class="dialog"><h2 id="overlayTitle">Bora de skate?</h2><p id="overlayText">Acerte o intervalo e escute a harmonia ao atravessar a rampa.</p><button class="primary" id="overlayAction">Jogar</button></div></div>
 </section>
 <div class="bottom"><span>Laboratório de Intervalos · Igor Morais</span><span id="clefLabel">Clave de Sol · 2ª — 8ª</span></div></main>
+<script src="modal-game.js?v=1"></script>
 <script>
 'use strict';
+const modalMode=new URLSearchParams(location.search).get('mode')==='modal';
 const embeddedMode=typeof window!=='undefined'&&window.parent!==window&&new URLSearchParams(location.search).get('embed')==='1';
 let embeddedActive=true;
 if(embeddedMode)document.documentElement.classList.add('embedded');
@@ -665,8 +696,8 @@ function beginRamp(s){
 function endRamp(s){landBurst=.75;visualPings.push({x:s.end,y:s.y1,t:0});if(sound)phraseNote(s,true)}
 $('listen').onclick=()=>hear(currentSeg());$('pause').onclick=pause;$('restart').onclick=()=>reset(true);
 $('sound').onclick=()=>{sound=!sound;$('sound').textContent=sound?'♪':'♪̸';$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Desligar som':'Ligar som');if(sound){ensureAudio();if(state==='running')syncPad(bedNotes.length?bedNotes:[pedalNote(currentSeg().from)])}else silenceAll()};
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='running')pause()});
-document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(state==='running'&&/^[2-8]$/.test(e.key)){const b=$('numbers').querySelector('[data-n="'+e.key+'"]');if(b&&!b.disabled)b.click()}else if(state==='running'&&['M','m','j','a','d'].includes(e.key)){const q={M:'M',m:'m',j:'J',a:'aum',d:'dim'}[e.key],b=$('qualities').querySelector('[data-q="'+q+'"]');if(b&&!b.disabled)b.click()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)return;if(modalMode){modalEmbedded(false);return}if(state==='running')pause()});
+document.addEventListener('keydown',e=>{if(modalMode||e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;if(state==='running'&&/^[2-8]$/.test(e.key)){const b=$('numbers').querySelector('[data-n="'+e.key+'"]');if(b&&!b.disabled)b.click()}else if(state==='running'&&['M','m','j','a','d'].includes(e.key)){const q={M:'M',m:'m',j:'J',a:'aum',d:'dim'}[e.key],b=$('qualities').querySelector('[data-q="'+q+'"]');if(b&&!b.disabled)b.click()}});
 const scene=$('scene'),ctx=scene.getContext('2d');
 function fit(c,g){const r=c.getBoundingClientRect(),d=Math.min(window.devicePixelRatio||1,2),w=Math.max(1,r.width),h=Math.max(1,r.height),ww=Math.round(w*d),hh=Math.round(h*d);if(c.width!==ww||c.height!==hh){c.width=ww;c.height=hh}g.setTransform(d,0,0,d,0,0);return {w,h}}
 function stroke(g,points,col,width=1,dash=[]){g.save();g.strokeStyle=col;g.lineWidth=width;g.lineJoin='round';g.lineCap='round';g.setLineDash(dash);g.beginPath();for(let i=0;i<points.length;i++)i?g.lineTo(...points[i]):g.moveTo(...points[i]);g.stroke();g.restore()}
@@ -796,6 +827,7 @@ function drawAtmosphere(g,w,h){
 }
 function drawVictory(g,w,h){if(state!=='victory')return;g.save();for(let i=0;i<88;i++){const t=victoryT,px=mod(hash(i+777)*w+Math.sin(t*1.8+i)*20,w),py=mod(hash(i+888)*h+t*(22+70*hash(i+999)),h);g.save();g.translate(px,py);g.rotate(t*(i%2?1:-1)+i);g.globalAlpha=.80;g.fillStyle=PALETTE[i%15];g.fillRect(-2,-4,4,8+hash(i)*5);g.restore()}g.restore()}
 function drawScene(){
+ if(modalMode){drawModalScene();return}
  if(!ctx||!segments.length)return;const {w,h}=fit(scene,ctx);ctx.clearRect(0,0,w,h);const s=currentSeg(),mobile=w<620,anchor=mobile?w*.20:w*.19;
  // Frame the entire next interval from the very first moment; no off-screen ramp.
  // All pitch positions are diatonic, independent of the accidental.
@@ -865,9 +897,10 @@ function drawScene(){
 window.addEventListener('message',e=>{
  if(!embeddedMode||e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='pista-sonora:active')return;
  embeddedActive=e.data.active===true;
+ if(modalMode){modalEmbedded(embeddedActive);last=0;return}
  if(!embeddedActive){if(state==='running')pause();else silenceAll();last=0}
  else{last=0;drawScene()}
 });
-function frame(t){if(embeddedActive){now=t/1000;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(dt)tick(dt);drawScene()}else last=0;requestAnimationFrame(frame)}
-window.addEventListener('resize',drawScene);reset();requestAnimationFrame(frame);
+function frame(t){if(embeddedActive){now=t/1000;const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(dt){if(modalMode)modalTick(dt);else tick(dt)}drawScene()}else last=0;requestAnimationFrame(frame)}
+window.addEventListener('resize',drawScene);if(modalMode)modalInit();else reset();requestAnimationFrame(frame);
 </script></body></html>
