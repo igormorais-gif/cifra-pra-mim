@@ -539,6 +539,15 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-base-toggle #pmBaseSwitchMark{font-size:11px;font-weight:750;white-space:nowrap;border:1px solid currentColor;border-radius:7px;padding:4px 6px;line-height:1.15}
 #perspectivas #pmBaseSwitchMark[hidden]{display:none}
 .lab-heading{display:block;margin:0 0 18px;padding-top:14px}.lab-heading h1{margin-bottom:0!important;line-height:normal}.lab-byline{font-size:11px;color:#777;margin:5px 0 0;font-weight:400;line-height:1.3}@media(max-width:560px){.lab-heading{margin-bottom:16px}}
+/* The two interval readings are always vertically aligned on the same connection. */
+#perspectivas .pm-wheel .pm-spoke,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-spoke{width:clamp(43px,12%,65px);gap:2px}
+#perspectivas .pm-wheel .pm-route,#perspectivas .pm-wheel[data-origin]:not([data-origin="0"]) .pm-route{height:clamp(23px,5.6vw,29px);padding:0 2px;gap:3px;font-size:clamp(11px,2.75vw,14px);line-height:1;box-shadow:0 1px 2px #0001}
+#perspectivas .pm-wheel .pm-route[data-direction="up"]{border-style:solid;background:color-mix(in srgb,var(--f) 13%,#fffdf9);border-radius:12px 12px 5px 5px}
+#perspectivas .pm-wheel .pm-route[data-direction="down"]{border-style:dashed;background:#fffdf9;border-radius:5px 5px 12px 12px}
+#perspectivas .pm-wheel .pm-route[data-direction="up"] .pm-arrow,#perspectivas .pm-legend-up b{color:#303e92}
+#perspectivas .pm-wheel .pm-route[data-direction="down"] .pm-arrow,#perspectivas .pm-legend-down b{color:#9b3850}
+#perspectivas .pm-wheel .pm-route[aria-pressed="true"]{border-style:solid;background:var(--f);color:var(--i);border-color:var(--f)}
+#perspectivas .pm-wheel .pm-route[aria-pressed="true"] .pm-arrow{color:inherit}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -748,7 +757,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <div id="pmField" class="pm-wheel-nodes" role="group" aria-label="Graus e intervalos do campo harmônico"></div>
     <svg class="pm-wheel-overlay" viewBox="0 0 460 460" aria-hidden="true"><circle id="pmTravelerHalo" cx="230" cy="230" r="10" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="230" cy="230" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/></svg>
   </div>
-  <div class="pm-wheel-legend"><span><b>↑</b> Ascendente</span><span><b>↓</b> Descendente</span></div>
+  <div class="pm-wheel-legend"><span class="pm-legend-up"><b>↑</b> Acima</span><span class="pm-legend-down"><b>↓</b> Abaixo</span></div>
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
@@ -2126,7 +2135,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
  let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
  let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
- let pmExtensions=Array.from({length:7},()=>new Set()),pmFixedSixths=new Set(),pmVertical=true,pmStack=false,pmAutoScale=true,pmMelodyMidi=null,pmFocusNote=null;
+ let pmExtensions=Array.from({length:7},()=>new Set()),pmFixedSixths=new Set(),pmVoicingMemory=Array.from({length:7},()=>null),pmVertical=true,pmStack=false,pmAutoScale=true,pmMelodyMidi=null,pmFocusNote=null;
  const pmAvoided=[[3],[5],[1,5],[],[3],[5],[1]];
  const pmIsAdded=i=>i===1||i===3||i===5;
  const pmFixedSixth=d=>majorModal(d)&&pmFixedSixths.has(d);
@@ -2233,8 +2242,11 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  // Fixed-degree coordinates allow the listener to retain the tonal map.
  const pmRouteLayout={"1":{"0":[230,136],"2":[311,89],"3":[333,212],"4":[230,333],"5":[127,212],"6":[149,89]},"2":{"0":[314,171],"1":[313,89],"3":[393,230],"4":[297,311],"5":[146,289],"6":[194,132]},"3":{"0":[314,289],"1":[297,148],"2":[393,231],"4":[312,371],"5":[195,329],"6":[142,193]},"4":{"0":[230,324],"1":[230,127],"2":[333,248],"3":[311,371],"5":[149,371],"6":[127,248]},"5":{"0":[146,289],"1":[162,150],"2":[318,193],"3":[267,330],"4":[148,372],"6":[66,230]},"6":{"0":[146,170],"1":[149,88],"2":[265,132],"3":[314,289],"4":[163,311],"5":[67,229]}};
  function pmRoutePoint(from,to){
-   if(from===0){const [x,y]=pmOrbit[to];return [230+(x-230)*.53,230+(y-230)*.53]}
-   return pmRouteLayout[from][to];
+   const [sx,sy]=pmOrbit[from],[tx,ty]=pmOrbit[to];
+   // All direct branches follow the same rule: the paired buttons sit halfway
+   // along the connection. Only diametrically opposite chords require a detour.
+   if(from!==0&&to!==0&&mod(to-from,6)===3)return pmRouteLayout[from][to];
+   return [(sx+tx)/2,(sy+ty)/2];
  }
  function pmBranchPath(from,to,clip=true){
    const [sx,sy]=pmOrbit[from],[tx,ty]=pmOrbit[to],[lx,ly]=pmRoutePoint(from,to);
@@ -2275,10 +2287,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        const [rx,ry]=pmRoutePoint(from,i);
        route.style.setProperty('--x',rx/460*100+'%');route.style.setProperty('--y',ry/460*100+'%');
        for(const dir of [1,-1]){
-         const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';
+         const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';b.dataset.direction=dir>0?'up':'down';
          b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(i)+' · '+modes[i]);b.setAttribute('aria-pressed','false');
          const name=document.createElement('span');name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
-         b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
+         b.append(arrow,name);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({from,d:i,dir,b});
        }
        field.append(route);
      }
@@ -2427,7 +2439,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  pmStopAudio=pmStop;
  function pmReset(){
-   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());pmFixedSixths.clear();
+   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());pmFixedSixths.clear();pmVoicingMemory=Array.from({length:7},()=>null);
    pmClearTravel();pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
  }
  function pmPhraseEvents(center,at,d){
@@ -2511,46 +2523,68 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  // Build a coherent pitch disposition before applying the melodic correction.
  // All notes retain their pitch classes; only their octave changes. A fifth and
  // #11 can coexist as C–B (major seventh) rather than B–C (minor second/ninth).
- function pmPlanVoicing(d,base,selected=pmEffectiveExtensions(d)){
+ function pmPlanVoicing(d,base,selected=pmEffectiveExtensions(d),reference=null,previous=null){
    if(pmFixedSixth(d)&&selected.has(5))selected=new Set([...selected].filter(i=>i!==5));
-   const tones=pmAllDegrees[d].tones||[0,4,7,11],anchor=60+mod(base-60,12);
-   // Keep upper voicings interlaced in the same comfortable register,
-   // regardless of the octave reached by the independent bass.
-   const slots=[
-     {role:'root',pref:-12},{role:'third',pref:tones[1]-12},
-     {role:'fifth',pref:tones[2]-12},{role:'seventh',pref:tones[3]-12}
-   ];
-   if(majorModal(d))slots.push({role:'sixth',pref:-3});
-   for(const i of [1,3,5])if(selected.has(i)&&!(i===5&&majorModal(d)))slots.push({role:'ext'+i,pref:pmOffset(d,i)});
+   const tones=pmAllDegrees[d].tones||[0,4,7,11],root=mod(base,12);
+   const sus=modalFunctions[d][3]==='4'&&selected.has(3),minorSixth=d===1&&selected.has(5);
+   const fixed=pmFixedSixth(d);
+   const slots=[{role:'root',rel:0},{role:'third',rel:tones[1]},{role:'fifth',rel:tones[2]},{role:'seventh',rel:tones[3]}];
+   if(majorModal(d))slots.push({role:'sixth',rel:9});
+   for(const i of [1,3,5])if(selected.has(i)&&!(i===5&&majorModal(d)))slots.push({role:'ext'+i,rel:pmOffset(d,i)});
+   const active=role=>!(role==='root'&&selected.has(1)||role==='third'&&sus||role==='seventh'&&(fixed||minorSixth)||role==='sixth'&&!fixed&&!selected.has(5));
    function coexist(a,b){
-     const k=[a.role,b.role];
-     // These pairs are alternatives in the same structural slot, never simultaneous.
+     const k=[a,b];
      return !(k.includes('root')&&k.includes('ext1')||
        k.includes('third')&&k.includes('ext3')&&modalFunctions[d][3]==='4'||
        k.includes('seventh')&&k.includes('ext5')&&d===1||
        k.includes('seventh')&&k.includes('sixth')&&!selected.has(5));
    }
+   // Independent upper register. The bass retains the exact octave of the route.
+   // Interlacing starts around the same pitches for every chord, not around its root.
+   const neutral=[55,59,64,67],ref=(reference?.length?reference:neutral).slice().sort((a,b)=>a-b);
+   const before=previous||{},prefs=Object.fromEntries(slots.map(e=>[e.role,before[e.role]]));
    let best=Infinity,solution=null;
+   function evaluate(pitches){
+     const actual=slots.map((e,i)=>({role:e.role,n:pitches[i]})).filter(e=>active(e.role)).map(e=>e.n).sort((a,b)=>a-b);
+     // Match the voices monotonically; for different voice counts, compare each pitch
+     // with its nearest fractional position in the old upper voicing.
+     let cost=0;
+     for(let i=0;i<actual.length;i++){
+       const pos=actual.length===1?0:i*(ref.length-1)/(actual.length-1),lo=Math.floor(pos),hi=Math.ceil(pos),target=ref[lo]+(ref[hi]-ref[lo])*(pos-lo);
+       const neutralPos=actual.length===1?0:i*3/(actual.length-1),nl=Math.floor(neutralPos),nh=Math.ceil(neutralPos),center=neutral[nl]+(neutral[nh]-neutral[nl])*(neutralPos-nl);
+       cost+=Math.abs(actual[i]-target)*2.2+Math.abs(actual[i]-center)*.55;
+     }
+     for(const n of ref)if(!actual.includes(n)&&actual.some(m=>mod(m-n,12)===0))cost+=9;
+     if(actual.length>1){const span=actual.at(-1)-actual[0];cost+=Math.max(0,span-19)*1.7;}
+     const seventh=slots.findIndex(e=>e.role==='seventh'),sixth=slots.findIndex(e=>e.role==='sixth');
+     // These two notes must share a register so 7M ↔ 6 is one small motion.
+     if(sixth>=0)cost+=Math.abs(pitches[seventh]-pitches[sixth]-2)*5;
+     for(let i=0;i<slots.length;i++){
+       const role=slots[i].role,n=pitches[i];
+       if(prefs[role]!=null)cost+=Math.abs(n-prefs[role])*6;
+       if(role.startsWith('ext')&&n<60)cost+=(60-n)*.65;
+     }
+     return cost;
+   }
    function search(index,pitches,score){
      if(score>=best)return;
-     if(index===slots.length){best=score;solution=pitches.slice();return}
-     const e=slots[index];
-     for(const v of [e.pref,e.pref-12,e.pref+12,e.pref-24,e.pref+24]){
-       if(v< -14||v>21)continue;
-       // Keep the triad in its natural lower register and search octave transfers
-       // mainly for added notes; never let a bad interval win for mere proximity.
-       let cost=score+Math.abs(v-e.pref)*(e.role.startsWith('ext')?.7:1.3);
+     if(index===slots.length){const value=score+evaluate(pitches);if(value<best){best=value;solution=pitches.slice()}return}
+     const e=slots[index],candidates=[];
+     for(let n=48;n<=79;n++)if(mod(n-root,12)===e.rel)candidates.push(n);
+     for(const n of candidates){
+       let cost=score+Math.max(0,53-n)*.9+Math.max(0,n-72)*1.6;
        for(let j=0;j<index;j++){
-         if(!coexist(slots[j],e))continue;
-         const diff=Math.abs(v-pitches[j]);
+         if(!coexist(slots[j].role,e.role))continue;
+         const diff=Math.abs(n-pitches[j]);
+         // Preserve major sevenths; reject minor seconds/ninths when the
+         // semitone-above tone is in the higher voice.
          if(diff%12===1||diff===0)cost+=10000;
-         if(diff>20)cost+=(diff-20)*.25;
        }
-       search(index+1,[...pitches,v],cost);
+       search(index+1,[...pitches,n],cost);
      }
    }
    search(0,[],0);
-   return Object.fromEntries(slots.map((e,i)=>[e.role,anchor+(solution?solution[i]:e.pref)]));
+   return Object.fromEntries(slots.map((e,i)=>[e.role,solution[i]]));
  }
  const pmEntryRole=e=>e.kind==='extension'?'ext'+e.i:e.kind;
  // One permanent sound generator per nominal voice. Resolve the actual notes
@@ -2581,7 +2615,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return keyVoice(midi,at,null,volume,'pad',pan,{presence:true,voicingClarity:true,legato:true});
  }
  function pmSyncExtensions(h,at,initialMidi=null,scheduling=false){
-   const plan=pmPlanVoicing(h.d,h.base,pmEffectiveExtensions(h.d));
+   const prior=h.entries.length?Object.fromEntries(h.entries.filter(e=>e.kind!=='redirect').map(e=>[pmEntryRole(e),e.midi])):h.seedPlan;
+   const reference=h.entries.length?[...pmPitchAssignments(h,null).pitches.values()]:h.voiceReference;
+   const plan=pmPlanVoicing(h.d,h.base,pmEffectiveExtensions(h.d),reference,prior);
+   pmVoicingMemory[h.d]=plan;
    h.entries=Object.entries(plan).map(([role,midi])=>role.startsWith('ext')?{midi,kind:'extension',i:+role.slice(3)}:{midi,kind:role});
    pmBuildRedirects(h);
    const {nominal,pitches}=pmPitchAssignments(h,initialMidi),needed=new Set(nominal.map(pmEntryRole));
@@ -2616,12 +2653,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmApplyState(h,events[0].midi,at,reuse);
    for(const e of events.slice(1))pmApplyState(h,e.midi,Math.max(at,e.at-.018));
  }
- function pmAccompany(base,d,at,events){
+ function pmAccompany(base,d,at,events,voiceReference=null){
    const adaptive=majorModal(d);
    // Fixed session anchor plus the exact signed leap of the actual root.
    // The upper voicing's independent register has no effect on the bass.
    const bass=pmBassFromRoot(base);
-   const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],slots:new Map(),d,base};
+   const group=[bassVoice(bass,at)],h={windows:adaptive?pmMergeWindows(events):[],group,entries:[],slots:new Map(),d,base,voiceReference,seedPlan:voiceReference?.length?null:pmVoicingMemory[d]};
    pmVoices.push(...group);pmSyncExtensions(h,at,events[0]?.midi,true);
    pmScheduleHarmony(h,at,events);
    return h;
@@ -2758,7 +2795,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        const sourceEvent={index:0,idx:0,midi:originMidi,at,length:pmBeat-.055},arrivalEvent={index:0,idx:0,midi:destMidi,at:arrival,length:3*pmBeat-.075};
        const source=keep||pmAccompany(originMidi,origin.d,at,withScale?[sourceEvent]:[]);
        if(keep)pmApplyState(source,null,at,true);
-       harmony=pmAccompany(destMidi,d,arrival,withScale?[arrivalEvent,...events]:[]);
+       const reference=[...pmPitchAssignments(source,withScale?originMidi:null).pitches.values()];
+       harmony=pmAccompany(destMidi,d,arrival,withScale?[arrivalEvent,...events]:[],reference);
        // In automatic-scale mode retain the complete rhythmic presentation.
        // In chord-only mode no melody voice is made, including on the bridge.
        if(withScale){
