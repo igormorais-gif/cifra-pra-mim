@@ -536,6 +536,15 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-wheel-hint-line .pm-wheel-hint{margin:0;font-size:12px}
 #perspectivas #pmRecenterBass{min-height:28px;padding:3px 7px;border:1px solid #d3d2cd;border-radius:7px;background:transparent;color:#575967;font-size:11px;font-weight:700;box-shadow:none}
 #perspectivas #pmRecenterBass[hidden]{display:none}
+/* Preserve click-through between the compact interval labels, and provide
+   independent, generously sized touch targets over the illustrated places. */
+#perspectivas .pm-spoke{pointer-events:none}
+#perspectivas .pm-route,#perspectivas .pm-wheel-node{pointer-events:auto;touch-action:manipulation}
+#perspectivas .pm-house-scene .pm-scene-hit{fill:transparent;stroke:transparent;stroke-width:2;pointer-events:all;cursor:pointer;touch-action:manipulation;outline:none}
+#perspectivas .pm-house-scene .pm-scene-hit:focus-visible{stroke:#303e92;stroke-dasharray:4 3}
+#perspectivas .pm-house-scene .pm-scene-hit:active{fill:#303e9212;stroke:#303e9255}
+#perspectivas .pm-house-scene .pm-scene-hit.pending{stroke:var(--pm-destination,#303e92);stroke-dasharray:4 3}
+#perspectivas .pm-house-scene #pmSceneReturn,#perspectivas .pm-house-scene #pmSceneRouteShadow,#perspectivas .pm-house-scene #pmSceneTraveller{pointer-events:none}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -755,7 +764,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <div class="pm-wheel-legend"><span><b>↑</b> Ascendente</span><span><b>↓</b> Descendente</span></div>
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
-      <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="img" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
+      <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
     <defs>
       <linearGradient id="pmSceneSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbf8ef"/><stop offset=".85" stop-color="#fffdf8"/></linearGradient>
       <linearGradient id="pmSceneTravelGradient" gradientUnits="userSpaceOnUse" x1="424" y1="124" x2="98" y2="219"><stop offset="0" stop-color="#C82C3C"/><stop offset="1" stop-color="#303E92"/></linearGradient>
@@ -866,6 +875,15 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <text class="ci-area" x="98" y="253" fill="#303E92" text-anchor="middle">Casa</text>
     <text class="ci-area" x="289" y="253" fill="#9A581F" text-anchor="middle">Jardim</text>
     <text class="ci-area" x="463" y="253" fill="#A02E47" text-anchor="middle">Longe de casa</text>
+    <g id="pmSceneLinks" role="group" aria-label="Escolher um grau pela paisagem">
+    <rect id="pmSceneHit0" class="pm-scene-hit" role="button" tabindex="0" x="64" y="151" width="68" height="71" rx="10" aria-label="Porta da casa" aria-pressed="false"/>
+    <rect id="pmSceneHit1" class="pm-scene-hit" role="button" tabindex="0" x="195" y="141" width="70" height="82" rx="10" aria-label="Flor do segundo grau" aria-pressed="false"/>
+    <rect id="pmSceneHit2" class="pm-scene-hit" role="button" tabindex="0" x="18" y="85" width="72" height="65" rx="10" aria-label="Janela do terceiro grau" aria-pressed="false"/>
+    <rect id="pmSceneHit3" class="pm-scene-hit" role="button" tabindex="0" x="318" y="139" width="68" height="84" rx="10" aria-label="Flor do quarto grau" aria-pressed="false"/>
+    <rect id="pmSceneHit4" class="pm-scene-hit" role="button" tabindex="0" x="389" y="60" width="69" height="163" rx="10" aria-label="Farol do quinto grau" aria-pressed="false"/>
+    <rect id="pmSceneHit5" class="pm-scene-hit" role="button" tabindex="0" x="108" y="85" width="70" height="65" rx="10" aria-label="Janela do sexto grau" aria-pressed="false"/>
+    <rect id="pmSceneHit6" class="pm-scene-hit" role="button" tabindex="0" x="461" y="76" width="73" height="114" rx="10" aria-label="Poste do sétimo grau" aria-pressed="false"/>
+    </g>
   </svg>
    </div>
    <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
@@ -2126,7 +2144,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  const pmScale=[0,2,4,5,7,9,11];
  const pmAllDegrees=[tonicDegree,...degrees.slice(1)],pmBeat=60/90;
  const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
- let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[],pmPendingRoute=null;
+ let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
  let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
  let pmExtensions=Array.from({length:7},()=>new Set()),pmVertical=true,pmStack=false,pmMelodyMidi=null,pmFocusNote=null;
  const pmAvoided=[[3],[5],[1,5],[],[3],[5],[1]];
@@ -2176,13 +2194,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  function pmPaintBassRegister(){
    $('pmWheelHint').textContent='A partir de '+pmAllDegrees[pmDegree].label+' · '+modes[pmDegree]+' · Baixo '+pmBassName(pmCenter,pmDegree);
-   $('pmRecenterBass').hidden=pmCenter===pmCanonicalCenter(pmDegree)&&!pmPendingRoute;
+   $('pmRecenterBass').hidden=pmCenter===pmCanonicalCenter(pmDegree);
  }
  function pmRecenterBass(){
-   const pending=pmPendingRoute,wasPlaying=pmPlaying;
-   pmPendingRoute=null;pmStop();pmCenter=pmCanonicalCenter(pmDegree);pmSelection=null;
+   const wasPlaying=pmPlaying;
+   pmStop();pmCenter=pmCanonicalCenter(pmDegree);pmSelection=null;
    pmRenderField();pmRenderMode();pmRenderControls();
-   if(pending){pmSelectRoute(pending.d,pending.dir);return}
    pmFeedback('Oitava do baixo recentrada');
    if(wasPlaying)pmBeginManual();
  }
@@ -2192,21 +2209,39 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  function pmFeedback(msg,kind=''){const el=$('pmFeedback');el.textContent=msg;el.className='pm-feedback'+(kind?' '+kind:'')}
  const pmIntervalName=label=>({2:'Segunda',3:'Terça',4:'Quarta',5:'Quinta',6:'Sexta',7:'Sétima'}[label[0]]||'Intervalo')+' '+({M:'maior',m:'menor',J:'justa',A:'aumentada',D:'diminuta'}[label[1]]||'');
+ function pmRouteWithinRegister(pos){
+   const bass=pmBassMidi(pos),melody=pmMidi(pos);
+   return bass>=24&&bass<=59&&melody>=37&&melody<=83;
+ }
+ function pmPlanRoute(from,origin,d,dir){
+   const step=dir*mod(dir*(d-from),7);
+   // Always use the displayed departure pitch if the requested jump fits.
+   // If both endpoints cannot fit, use the closest common octave placement,
+   // never alter the selected interval or send the click into a dead end.
+   if(pmRouteWithinRegister(origin)&&pmRouteWithinRegister(origin+step))return {origin,center:origin+step,rebased:false};
+   for(const shift of [-7,7,-14,14]){
+     const o=origin+shift;
+     if(pmRouteWithinRegister(o)&&pmRouteWithinRegister(o+step))return {origin:o,center:o+step,rebased:true};
+   }
+   const o=pmCanonicalCenter(from);
+   return {origin:o,center:o+step,rebased:o!==origin};
+ }
  function pmSelectRoute(d,dir){
    const from=pmDegree;if(d===from)return pmPlayPhrase();
-   const label=pmInterval(from,d,dir),step=dir*mod(dir*(d-from),7);
-   const origin=pmCenter,center=origin+step,bass=pmBassMidi(center),melody=pmMidi(center);
-   // At the edge of the playable register, ask for an explicit recenter.
-   // In particular, NEVER alter the departing bass to make a leap fit.
-   pmPendingRoute=null;
-   if(bass<24||bass>59||melody<37||melody>82){
-     pmPendingRoute={d,dir};pmPaintBassRegister();
-     pmFeedback('Limite de registro. Toque em Recentrar para continuar.');return;
-   }
+   const label=pmInterval(from,d,dir),route=pmPlanRoute(from,pmCenter,d,dir);
    pmSelection={from,d,dir,label};
-   pmPlayPhrase(d,center,{label,dir,origin});
+   pmPlayPhrase(d,route.center,{label,dir,origin:route.origin,rebased:route.rebased});
  }
  function pmSelectNode(i){if(i===pmDegree)pmPlayPhrase();else pmSelectRoute(i,1)}
+ function pmSceneDirection(from,to){
+   // Among the two diatonic directions, choose a second, third or fourth.
+   // At the tritone, prefer the augmented fourth over the diminished fifth.
+   return mod(to-from,7)<=3?1:-1;
+ }
+ function pmSelectScene(i){
+   if(i===pmDegree)return pmPlayPhrase();
+   pmSelectRoute(i,pmSceneDirection(pmDegree,i));
+ }
  // Route labels are positioned on actual connections from the current degree.
  // Fixed-degree coordinates allow the listener to retain the tonal map.
  const pmRouteLayout={"1":{"0":[230,136],"2":[311,89],"3":[333,212],"4":[230,333],"5":[127,212],"6":[149,89]},"2":{"0":[314,171],"1":[313,89],"3":[393,230],"4":[297,311],"5":[146,289],"6":[194,132]},"3":{"0":[314,289],"1":[297,148],"2":[393,231],"4":[312,371],"5":[195,329],"6":[142,193]},"4":{"0":[230,324],"1":[230,127],"2":[333,248],"3":[311,371],"5":[149,371],"6":[127,248]},"5":{"0":[146,289],"1":[162,150],"2":[318,193],"3":[267,330],"4":[148,372],"6":[66,230]},"6":{"0":[146,170],"1":[149,88],"2":[265,132],"3":[314,289],"4":[163,311],"5":[67,229]}};
@@ -2325,6 +2360,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    for(let i=0;i<7;i++){
      $('pmScenePlace'+i).classList.toggle('playing',i===pmDegree&&pmPlaying);
      $('pmSceneSceneChord'+i).textContent=i===pmDegree&&modalReading==='real'?pmChordSymbol(i,false,true):'';
+     const hit=$('pmSceneHit'+i),active=i===pmDegree,pending=pmBridge&&pmSelection?.d===i&&!active;
+     const chord=pmChordSymbol(i,modalReading==='relative',false);
+     hit.setAttribute('aria-label',pmAllDegrees[i].label+' · '+chord+' · '+modes[i]+(active?' · ouvir modo':' · ir pelo intervalo mais curto'));
+     hit.setAttribute('aria-pressed',String(active));
+     hit.classList.toggle('pending',pending);
+     hit.style.setProperty('--pm-destination',pmAllDegrees[i].color);
    }
    $('pmSceneCaption').textContent=pmDegree===0?'Casa · Jônio':(pmDegree===2||pmDegree===5?'Casa':pmDegree===1||pmDegree===3?'Jardim':'Longe de casa')+' · '+modes[pmDegree];
    $('pmSceneInterval').textContent=pmSelection?pmIntervalName(pmSelection.label)+(pmSelection.dir>0?' acima':' abaixo'):'';
@@ -2389,7 +2430,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  }
  pmStopAudio=pmStop;
  function pmReset(){
-   pmDegree=0;pmCenter=0;pmSelection=null;pmPendingRoute=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());
+   pmDegree=0;pmCenter=0;pmSelection=null;pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmBridge=false;pmExtensions=Array.from({length:7},()=>new Set());
    pmClearTravel();pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
  }
  function pmPhraseEvents(center,at,d){
@@ -2673,7 +2714,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    stop();if(keep){pmVoices=[...keep.group];pmActiveHarmony=keep}
    pmDegree=transition?origin.d:d;pmCenter=transition?origin.center:center;pmSixth=false;pmPlaying=true;pmBridge=!!transition;
    const token=++pmGeneration;
-   pmRenderField();pmRenderMode();pmRenderControls();pmFeedback('');
+   pmRenderField();pmRenderMode();pmRenderControls();pmFeedback(transition?.rebased?'Registro ajustado em uma oitava':'');
+   if(transition)pmFieldItems[d]?.classList.add('arriving');
    try{
      if(!await keysContext())throw Error('audio');
      const midi=(pmStack?pmStackOrder:[0,1,2,3,4,5,6,7]).map(i=>pmMidi(center+pmNotePos(i)));
@@ -2698,7 +2740,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
          releaseList(source.group);pmActiveHarmony=harmony;pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
          pmDegree=d;pmCenter=center;pmFocusNote=0;pmMelodyMidi=destMidi;$('pmTravelLine').setAttribute('opacity','0');pmRenderField();pmRenderMode();
          pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
-         pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]);pmRenderControls();
+         pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]+(transition.rebased?' · registro recentrado':''));pmRenderControls();
        });
        cue(pmUiTimers,scaleAt,()=>{
          if(!live())return;pmBridge=false;
@@ -2731,6 +2773,10 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else pmPlayPhrase()};
  $('pmClearChord').onclick=pmClearCurrentChord;
  $('pmRecenterBass').onclick=pmRecenterBass;
+ for(let i=0;i<7;i++){
+   const hit=$('pmSceneHit'+i);hit.addEventListener('click',()=>pmSelectScene(i));
+   hit.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pmSelectScene(i)}});
+ }
  $('pmChordHold').onclick=()=>{if(pmManual&&pmPlaying)pmStop();else pmBeginManual()};
  $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter);
  $('pmVertical').onchange=()=>{
