@@ -700,7 +700,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <button id="ciResolve" hidden>↻ Ouvir retorno ao I7M</button>
   </div>
   <div id="ciModePanel" class="ci-mode-panel" hidden aria-label="Notas e funções harmônicas do modo">
-    <div class="modal-reading-head"><strong class="modal-reading-title" id="ciModePanelTitle"></strong><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="ciReadRelative" aria-pressed="true">Dó móvel</button><button id="ciReadReal" aria-pressed="false">Notas reais</button></div></div>
+    <div class="modal-reading-head"><strong class="modal-reading-title" id="ciModePanelTitle"></strong><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="ciReadRelative" aria-pressed="false">Dó móvel</button><button id="ciReadReal" aria-pressed="true">Notas reais</button></div></div>
     <div id="ciModeTiles" class="ci-mode-tiles"></div><div class="ci-modal-footer"><small id="ciAccompaniment" hidden></small><small class="ci-modal-legend">• Nota característica</small></div>
   </div>
   <div id="ciAnswers" class="ci-answers" role="group" aria-label="Escolha o I7M"></div>
@@ -840,8 +840,8 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <text class="ci-area" x="463" y="253" fill="#A02E47" text-anchor="middle">Longe de casa</text>
   </svg>
    </div>
-   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
-  <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="true">Dó móvel</button><button id="pmReadReal" aria-pressed="false">Notas reais</button></div></div>
+   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">C7M</strong><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
+  <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="false">Dó móvel</button><button id="pmReadReal" aria-pressed="true">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
    <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
   <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite"></p>
@@ -1790,6 +1790,18 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        air.connect(airLevel).connect(tone);oscs.push(air);layerNodes.push(airLevel);
      }
    }
+   // Optional, soft keys presence for the complete PM voicing. No extra note is
+   // introduced: both partials belong to the same pitch and share its envelope/gate.
+   if(isPad&&options.voicingClarity){
+     const clarity=ctx.createBiquadFilter();clarity.type='lowpass';clarity.Q.value=.42;
+     clarity.frequency.value=Math.min(1900,1450+f*.9);clarity.connect(env);layerNodes.push(clarity);
+     for(const [harmonic,attack,steady] of [[2,.28,.215],[3,.105,.070]]){
+       const partial=ctx.createOscillator(),level=ctx.createGain();partial.type='sine';partial.frequency.value=f*harmonic;
+       level.gain.setValueAtTime(0,at);level.gain.linearRampToValueAtTime(attack,at+.045);
+       level.gain.setTargetAtTime(steady,at+.10,.18);
+       partial.connect(level).connect(clarity);oscs.push(partial);layerNodes.push(level);
+     }
+   }
    oscs.forEach(o=>o.start(at));
    let sample=null,sampleLevel=null,sampleTone=null;
    const recorded=!isPad&&ciModalSamples.get(modalSampleKey(midi));
@@ -1959,7 +1971,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    ['1','♭2','♭3','11','♭5','♭13','♭7','1']
  ];
  const modalCharacteristic=[[3,6],[5],[1],[3],[6],[5],[4]];
- let modalReading='relative',ciModeData=null;
+ let modalReading='real',ciModeData=null;
  function paintModalTile(tile){
    const name=modalReading==='relative'?tile.dataset.relative:tile.dataset.real;
    tile.querySelector('.modal-note-name').textContent=name;
@@ -2325,7 +2337,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    for(const i of selected){
      if(h.ext.has(i)||(i===5&&h.sixth))continue;
      const midi=h.base+pmOffset(h.d,i)-12,entry={midi,kind:'extension',i};
-     entry.v=keyVoice(midi,at,null,.053,'pad',i===1?-.17:i===3?.16:.04,{presence:true,gate:0});
+     entry.v=keyVoice(midi,at,null,.053,'pad',i===1?-.17:i===3?.16:.04,{presence:true,voicingClarity:true,gate:0});
      h.ext.set(i,entry);h.entries.push(entry);h.group.push(entry.v);pmVoices.push(entry.v);
    }
  }
@@ -2337,8 +2349,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const first=events[0],firstSixth=pmVerticalState(d,base,first?.midi).sixth;
    voicing.forEach((midi,i)=>{
      const entry={midi,kind:['root','fifth','seventh','third'][i]};
-     if(adaptive&&i===2){h.sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,gate:firstSixth||pmExtensions[d].has(5)?1:0});group.push(h.sixth);h.entries.push({midi:base-3,kind:'sixth',v:h.sixth})}
-     const initial=pmGateTarget(h,entry,first?.midi),v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,gate:initial});group.push(v);
+     if(adaptive&&i===2){h.sixth=keyVoice(base-3,at+i*.012,null,.063,'pad',pan[i],{presence:true,voicingClarity:true,gate:firstSixth||pmExtensions[d].has(5)?1:0});group.push(h.sixth);h.entries.push({midi:base-3,kind:'sixth',v:h.sixth})}
+     const initial=pmGateTarget(h,entry,first?.midi),v=keyVoice(midi,at+i*.012,null,i===0?.078:.063,'pad',pan[i],{presence:true,voicingClarity:true,gate:initial});group.push(v);
      entry.v=v;h.entries.push(entry);if(adaptive&&i===2)h.seventh=v;
    });
    pmVoices.push(...group);pmSyncExtensions(h,at);
