@@ -402,33 +402,43 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 @media(max-width:360px){#cadeI .ci-mode-tile,#perspectivas .pm-note{grid-template-rows:17px 28px;border-radius:6px}#cadeI .ci-mode-tile .modal-note-name,#perspectivas .pm-note .modal-note-name{font-size:14px}}
 @media(prefers-reduced-motion:reduce){#cadeI .ci-mode-tile,#perspectivas .pm-note{transition:none;transform:none}}
 
-/* Roda de escuta modal: os dois intervalos de cada grau são os próprios controles. */
-#perspectivas{max-width:660px}
+/* Paisagem tonal: dois hemisférios intervalares ao redor da casa. */
+#perspectivas{max-width:760px}
 #perspectivas .pm-heading{justify-content:flex-start;margin-bottom:14px}
-#perspectivas .pm-board{border-radius:22px;padding:12px;background:#fffdf9}
-#perspectivas .pm-wheel-hint{margin:2px 0 7px;text-align:center;color:#5c5d67;font-size:13px;font-weight:600}
-#perspectivas .pm-wheel{position:relative;width:100%;max-width:560px;aspect-ratio:1;margin:0 auto;isolation:isolate;border-radius:50%;background:radial-gradient(circle at 50% 50%,#edecf3 0%,#faf8f2 43%,#fffdf9 73%);overflow:visible}
-#perspectivas .pm-wheel-svg,#perspectivas .pm-wheel-overlay,#perspectivas .pm-wheel-nodes{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:none;overflow:visible}
+#perspectivas .pm-board{padding:14px 12px 11px;border-radius:22px;background:#fffdf9}
+#perspectivas .pm-wheel-hint{margin:0 0 8px;text-align:center;color:#5c5d67;font-size:13px;font-weight:600}
+#perspectivas .pm-direction-head{max-width:650px;margin:2px auto 7px;display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center}
+#perspectivas .pm-direction-head span{font-size:clamp(12px,3.4vw,15px);font-weight:780;letter-spacing:-.02em;padding:7px 4px;border-radius:8px;color:#4f5365}
+#perspectivas .pm-direction-head span:first-child{background:#eeeae9;color:#665062}
+#perspectivas .pm-direction-head span:last-child{background:#e8edf5;color:#3b4d78}
+#perspectivas .pm-wheel{position:relative;width:100%;max-width:650px;aspect-ratio:1;margin:0 auto;isolation:isolate;overflow:visible;border-radius:50%;background:radial-gradient(circle at center,#faf8eb 0%,#fbf9f1 36%,#fffdf9 72%)}
+#perspectivas .pm-wheel-svg,#perspectivas .pm-wheel-art,#perspectivas .pm-wheel-overlay,#perspectivas .pm-wheel-nodes{position:absolute;inset:0;width:100%;height:100%;min-width:0;max-width:none;overflow:visible}
 #perspectivas .pm-wheel-svg{z-index:0;pointer-events:none}
-#perspectivas .pm-wheel-nodes{z-index:1}
-#perspectivas .pm-wheel-overlay{z-index:2;pointer-events:none}
-#perspectivas .pm-wheel-node{position:absolute;left:var(--x);top:var(--y);width:17.3%;aspect-ratio:1;min-height:0;min-width:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:3px 1px;border-radius:50%;background:var(--f);color:var(--i);border:2px solid #fffdf9;box-shadow:0 2px 9px color-mix(in srgb,var(--f) 22%,transparent);text-align:center;font-family:inherit;line-height:1.04;transition:box-shadow .2s,filter .2s,outline .2s;white-space:nowrap;z-index:2}
-#perspectivas .pm-wheel-node[data-degree="0"]{width:20.6%;box-shadow:0 0 0 5px #303e9211,0 5px 14px #303e9220}
-#perspectivas .pm-wheel-node.current{outline:2px solid var(--f);outline-offset:3px;box-shadow:0 0 18px color-mix(in srgb,var(--f) 38%,transparent)}
-#perspectivas .pm-wheel-node.arriving{outline:2px dashed var(--f);outline-offset:4px}
-#perspectivas .pm-wheel-node .pm-wheel-grade{font-size:clamp(8px,2.75vw,14px);font-weight:800;letter-spacing:-.045em}
-#perspectivas .pm-wheel-node .pm-wheel-chord{font-size:clamp(10px,3.15vw,17px);font-weight:850;letter-spacing:-.06em}
-#perspectivas .pm-wheel-node .pm-wheel-mode{font-size:clamp(9px,2.6vw,13px);font-weight:680;letter-spacing:-.045em}
-#perspectivas .pm-wheel-node[data-relative="true"] .pm-wheel-grade{font-size:clamp(11px,3.05vw,16px)}
-#perspectivas .pm-wheel-node[data-relative="true"][data-degree="6"] .pm-wheel-grade{font-size:clamp(8px,2.5vw,12px)}
-#perspectivas .pm-wheel-node[data-degree="0"] .pm-wheel-grade{font-size:clamp(15px,4.6vw,23px)}
-#perspectivas .pm-spoke{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);z-index:3;display:grid;grid-template-columns:1fr;gap:3px;width:clamp(50px,15.8%,77px)}
-#perspectivas .pm-route{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;min-height:0;height:clamp(26px,7.2vw,36px);border:1px solid color-mix(in srgb,var(--f) 52%,#dedbd2);border-radius:99px;background:#fffdf9;color:#333849;font-size:clamp(12px,3.3vw,15px);font-weight:760;line-height:1;padding:0 4px;white-space:nowrap;box-shadow:0 1px 3px #29293d0d;transition:background .2s,color .2s}
-#perspectivas .pm-route .pm-arrow{color:color-mix(in srgb,var(--f) 75%,#26303d);font-size:1.07em;font-weight:850}
-#perspectivas .pm-route[aria-pressed=true]{background:var(--f);color:var(--i);border-color:var(--f);box-shadow:0 0 0 2px #fffdf9,0 1px 6px color-mix(in srgb,var(--f) 30%,transparent)}
-#perspectivas .pm-route[aria-pressed=true] .pm-arrow{color:inherit}
-#perspectivas .pm-wheel-legend{display:flex;justify-content:center;gap:19px;font-size:12px;font-weight:650;color:#646572;margin:7px 0 13px}
-#perspectivas .pm-wheel-legend b{color:#303e92;font-size:15px}
+#perspectivas .pm-wheel-art{z-index:1;pointer-events:none}
+#perspectivas .pm-wheel-nodes{z-index:2}
+#perspectivas .pm-wheel-overlay{z-index:3;pointer-events:none}
+#perspectivas .pm-station{position:absolute;left:var(--x);top:var(--y);width:18%;height:14.3%;min-height:0;min-width:0;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:2px 1px 3px;border:1px solid color-mix(in srgb,var(--f) 60%,#d7d3c9);border-top:4px solid var(--f);border-radius:14px;background:#fffefa;color:#303548;box-shadow:0 2px 5px #242b3910;text-align:center;font-family:inherit;line-height:1.04;transition:background .2s,color .2s,box-shadow .2s;white-space:nowrap}
+#perspectivas .pm-station .pm-interval{font-size:clamp(17px,5vw,26px);line-height:.96;font-weight:850;letter-spacing:-.065em}
+#perspectivas .pm-station .pm-arrow{font-weight:700;font-size:.65em;margin-left:3px;color:#575b6d;vertical-align:10%}
+#perspectivas .pm-station .pm-wheel-grade{font-size:clamp(9px,2.8vw,15px);font-weight:800;letter-spacing:-.04em;color:color-mix(in srgb,var(--f) 68%,#252b39)}
+#perspectivas .pm-station .pm-wheel-mode{font-size:clamp(9px,2.6vw,13px);font-weight:650;letter-spacing:-.02em;color:#55586a}
+#perspectivas .pm-station .pm-wheel-chord{font-size:clamp(10px,3vw,15px);font-weight:800;letter-spacing:-.06em}
+#perspectivas .pm-station[data-degree="6"] .pm-wheel-grade{font-size:clamp(8px,2.4vw,12px)}
+#perspectivas .pm-station[data-relative="false"]{gap:1px}
+#perspectivas .pm-station[data-relative="false"] .pm-interval{font-size:clamp(14px,4.2vw,22px)}
+#perspectivas .pm-station[data-relative="false"] .pm-wheel-grade{font-size:clamp(8px,2.3vw,11px)}
+#perspectivas .pm-station[aria-pressed=true]{border-color:var(--f);background:var(--f);color:var(--i);box-shadow:0 0 0 3px color-mix(in srgb,var(--f) 24%,transparent),0 2px 8px #242b3925}
+#perspectivas .pm-station[aria-pressed=true] span{color:var(--i)}
+#perspectivas .pm-station.arriving{outline:2px dashed var(--f);outline-offset:3px}
+#perspectivas .pm-home{position:absolute;left:50%;top:53.7%;width:13.4%;height:14.7%;transform:translate(-50%,-50%);min-height:0;min-width:0;padding:1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:2px solid #b1bddb;border-radius:50% 50% 6px 6px;background:#303e92;color:white;box-shadow:0 2px 0 #1b2c5a;font-size:clamp(11px,3.3vw,18px);font-weight:850;line-height:1.02;letter-spacing:-.045em}
+#perspectivas .pm-home .pm-wheel-mode{font-size:clamp(8px,2.5vw,12px);font-weight:650}
+#perspectivas .pm-home[aria-pressed=true]{background:#4053af;border-color:#e0dbb3;box-shadow:0 0 15px #e1c87875}
+#perspectivas .pm-place{opacity:.8;transition:opacity .2s,filter .2s}
+#perspectivas .pm-place.current{opacity:1;filter:drop-shadow(0 0 8px var(--spot))}
+#perspectivas .pm-place.current .pm-lit{fill:#fff2b2;stroke:var(--spot);stroke-width:2}
+#perspectivas .pm-wheel-legend{max-width:580px;margin:8px auto 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:9px 16px;font-size:11px;font-weight:650;color:#646572}
+#perspectivas .pm-wheel-legend span{display:flex;align-items:center;gap:5px}
+#perspectivas .pm-wheel-legend i{width:9px;height:9px;border-radius:50%;display:inline-block;background:var(--legend)}
 #perspectivas .pm-current{min-height:60px;padding:9px 12px;border-radius:13px}
 #perspectivas .pm-current-left{gap:2px}
 #perspectivas .pm-current-left strong{font-size:clamp(21px,5.8vw,29px)}
@@ -436,9 +446,9 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-current-right small{min-height:0}
 #perspectivas .pm-feedback{min-height:0}
 #perspectivas .pm-feedback:empty{display:none}
-@media(max-width:460px){#perspectivas .pm-board{padding:8px 5px 10px}#perspectivas .pm-wheel-node{gap:2px;border-width:1.5px}#perspectivas .pm-wheel-node.current{outline-offset:2px}#perspectivas .pm-wheel-node[data-relative="true"] .pm-wheel-grade{font-size:clamp(10px,3.1vw,14px)}#perspectivas .pm-wheel-node[data-relative="true"][data-degree="6"] .pm-wheel-grade{font-size:clamp(8px,2.5vw,11px)}#perspectivas .pm-wheel-node[data-degree="0"] .pm-wheel-grade{font-size:16px}#perspectivas .pm-current,#perspectivas .pm-reading-head,#perspectivas .pm-notes,#perspectivas .pm-notes-caption{margin-left:4px;margin-right:4px}}
-@media(max-width:340px){#perspectivas .pm-spoke{width:46px;gap:2px}#perspectivas .pm-route{height:24px;font-size:11px}}
-@media(prefers-reduced-motion:reduce){#perspectivas .pm-wheel-node,#perspectivas .pm-route{transition:none}}
+@media(max-width:460px){main:has(#perspectivas:not([hidden])){padding-left:7px;padding-right:7px}#perspectivas .pm-board{padding:9px 2px 10px}#perspectivas .pm-direction-head{padding:0 7px}#perspectivas .pm-station{border-radius:9px;border-top-width:3px;gap:2px}#perspectivas .pm-home{gap:1px;border-width:1px}#perspectivas .pm-current,#perspectivas .pm-reading-head,#perspectivas .pm-notes,#perspectivas .pm-notes-caption{margin-left:6px;margin-right:6px}}
+@media(max-width:340px){#perspectivas .pm-station .pm-interval{font-size:15px}#perspectivas .pm-station .pm-wheel-mode{font-size:8px}#perspectivas .pm-station .pm-wheel-grade{font-size:8px}}
+@media(prefers-reduced-motion:reduce){#perspectivas .pm-station,#perspectivas .pm-place{transition:none}}
 </style></head><body><main><header><span class="muted">Laboratório musical</span></header><h1>Intervalos</h1>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button></nav>
 <section id="map">
@@ -643,19 +653,68 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-heading"><h2>Perspectivas Modais</h2></div>
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
  <div class="pm-board">
-  <p class="pm-wheel-hint">Toque no intervalo para ouvir o modo.</p>
-  <div class="pm-wheel" id="pmWheel" aria-label="Roda de escuta do campo harmônico">
-    <svg class="pm-wheel-svg" viewBox="0 0 460 460" aria-hidden="true">
-     <defs><linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="230" y1="230" x2="230" y2="42"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient></defs>
-     <circle cx="230" cy="230" r="188" fill="none" stroke="#c9c7ce" stroke-width="1.6" stroke-dasharray="3 6"/>
-     <circle cx="230" cy="230" r="155" fill="none" stroke="#e8e4db" stroke-width="1" stroke-dasharray="1 7"/>
-     <g id="pmSpokeLines"></g>
-     <line id="pmTravelLine" x1="230" y1="230" x2="230" y2="230" stroke="url(#pmTravelGradient)" stroke-width="4" stroke-linecap="round" opacity="0"/>
+  <div class="pm-direction-head"><span>↓ Descendentes</span><span>Ascendentes ↑</span></div>
+  <div class="pm-wheel" id="pmWheel" aria-label="Paisagem tonal circular: descendentes à esquerda e ascendentes à direita">
+    <svg class="pm-wheel-svg" viewBox="0 0 560 560" aria-hidden="true">
+      <defs>
+        <radialGradient id="pmLand"><stop offset="0" stop-color="#e1e8d8"/><stop offset="1" stop-color="#f7f5e8" stop-opacity=".15"/></radialGradient>
+        <linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="280" y1="320" x2="480" y2="280"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient>
+      </defs>
+      <circle cx="280" cy="280" r="230" fill="none" stroke="#bbb7b0" stroke-width="1.5" stroke-dasharray="3 7"/>
+      <path d="M280 58 A222 222 0 0 0 280 502" fill="none" stroke="#a997a2" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <path d="M280 58 A222 222 0 0 1 280 502" fill="none" stroke="#a7b4d1" stroke-width="2" stroke-dasharray="1 7" stroke-linecap="round"/>
+      <circle cx="280" cy="280" r="166" fill="url(#pmLand)" stroke="#c6c9b4" stroke-width="1.3" stroke-dasharray="2 6"/>
+      <circle cx="280" cy="280" r="103" fill="#dfe6ed" fill-opacity=".42" stroke="#bdc6d7" stroke-width="1" stroke-dasharray="2 5"/>
+      <g stroke="#b4bcab" stroke-width="1.6" fill="none" opacity=".85"><path d="M108 208Q156 160 202 188T277 173Q337 118 413 177T450 189"/><path d="M114 356Q178 328 230 363T321 363Q391 330 444 356"/><path d="M136 382Q195 405 250 382T351 383Q396 407 426 382"/></g>
+      <path id="pmRouteGuide" d="M280 320" fill="none" stroke="#9fa3ac" stroke-width="3" stroke-dasharray="3 7" stroke-linecap="round" opacity="0"/>
+      <path id="pmTravelLine" d="M280 320" pathLength="100" fill="none" stroke="url(#pmTravelGradient)" stroke-width="5" stroke-linecap="round" stroke-dasharray="100 100" stroke-dashoffset="100" opacity="0"/>
     </svg>
-    <div id="pmField" class="pm-wheel-nodes" role="group" aria-label="Graus e intervalos do campo harmônico"></div>
-    <svg class="pm-wheel-overlay" viewBox="0 0 460 460" aria-hidden="true"><circle id="pmTravelerHalo" cx="230" cy="230" r="10" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="230" cy="230" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/></svg>
+    <svg class="pm-wheel-art" viewBox="0 0 560 560" aria-hidden="true">
+      <defs>
+        <g id="pmFlower">
+          <path d="M0 23V0m0 15q-11-9-16-3 8 10 16 3m0 0q11-9 16-3-8 10-16 3" fill="none" stroke="#53755d" stroke-width="2.4" stroke-linecap="round"/>
+          <g fill="currentColor" stroke="#ad794a" stroke-width=".7">
+            <ellipse cy="-9" rx="6" ry="9"/><ellipse cy="-9" rx="6" ry="9" transform="rotate(72)"/><ellipse cy="-9" rx="6" ry="9" transform="rotate(144)"/><ellipse cy="-9" rx="6" ry="9" transform="rotate(216)"/><ellipse cy="-9" rx="6" ry="9" transform="rotate(288)"/>
+          </g><circle r="6.7" fill="#fff1c3" stroke="#aa7d4a" stroke-width="1"/>
+        </g>
+      </defs>
+      <!-- O jardim e as colinas ficam entre a casa e a órbita dos intervalos. -->
+      <path d="M152 339q30-22 62-7 29-9 65 7 37-16 72-7 34-12 58 7l-14 21q-47 15-92 1-48 12-91-1-31 8-49-4z" fill="#c6d5b9" opacity=".8"/>
+      <path d="M184 269v-36m0 18-13-12m13 9 13-14" stroke="#6e7862" stroke-width="5" stroke-linecap="round"/>
+      <path d="M165 240q-16-5-9-18-13-15 7-23-1-17 18-17 13-13 27 0 17-3 19 14 15 9 3 22 6 15-11 21-14 9-29 0z" fill="#a9bb96" stroke="#728769" stroke-width="1.6"/>
+      <path d="M370 272v-41m0 16-10-16m10 13 13-11" stroke="#6f795f" stroke-width="4.5" stroke-linecap="round"/>
+      <path d="M354 242q-14 0-12-14-14-13 2-21-2-15 12-17 11-13 24-1 16-1 17 11 14 5 11 17 11 12-3 22-17 18-39 4z" fill="#9eaf8d" stroke="#728769" stroke-width="1.6"/>
+      <g id="pmPlace6" class="pm-place" style="--spot:#792E48" transform="translate(177 147)">
+        <path d="M0 50V9m-11 41h22M-10 9 0 0 10 9" fill="none" stroke="#792e48" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+        <path class="pm-lit" d="M-9 10H9L6 28H-6Z" fill="#ba91a4" stroke="#792e48" stroke-width="1.8"/><path d="M0 11v16" stroke="#792e48" stroke-width="1.2"/>
+      </g>
+      <g id="pmPlace4" class="pm-place" style="--spot:#C82C3C" transform="translate(389 144)">
+        <path d="M-8 30h16l5 47h-26z" fill="#c82c3c" stroke="#92333e" stroke-width="1.4"/><path d="M-10 47h20l1 9h-22zM-12 68h24l1 9h-26z" fill="#f9e9db"/>
+        <rect class="pm-lit" x="-11" y="10" width="22" height="19" rx="2" fill="#f5b5b6" stroke="#92333e" stroke-width="1.5"/><path d="M0 11v17m-11-9h22M-15 10 0 2 15 10Z" fill="none" stroke="#92333e" stroke-width="2" stroke-linejoin="round"/>
+      </g>
+      <!-- A casa tem as janelas dos graus III e VI; a porta interativa é o I. -->
+      <path d="M213 255 280 196 347 255v89H213Z" fill="#273a59" stroke="#22304a" stroke-width="2.2" stroke-linejoin="round"/>
+      <path d="M325 222v-38h13v43" fill="#273a59" stroke="#22304a" stroke-width="2"/>
+      <path d="M201 252 280 184 359 252 350 263 280 205 210 263Z" fill="#20304c" stroke="#fffdf0" stroke-width="2.3" stroke-linejoin="round"/>
+      <path d="M214 251 280 195 346 251" fill="none" stroke="#dce2e9" stroke-width="1.5" stroke-linecap="round"/>
+      <g id="pmPlace2" class="pm-place" style="--spot:#7089D3">
+        <circle class="pm-lit" cx="235" cy="273" r="15.5" fill="#7089d3" stroke="#bdc9f5" stroke-width="2"/>
+        <path d="M235 257v32m-15-16h30" stroke="#26354f" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g id="pmPlace5" class="pm-place" style="--spot:#555A85">
+        <circle class="pm-lit" cx="325" cy="273" r="15.5" fill="#777da8" stroke="#d2d3e8" stroke-width="2"/>
+        <path d="M325 257v32m-15-16h30" stroke="#26354f" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <path d="M211 343h138v5H211z" fill="#30425d"/>
+      <g id="pmPlace1" class="pm-place" style="--spot:#F3BE83;color:#F3BE83"><use href="#pmFlower" transform="translate(186 330) scale(1.05)"/></g>
+      <g id="pmPlace3" class="pm-place" style="--spot:#FF9C24;color:#FF9C24"><use href="#pmFlower" transform="translate(373 330) scale(1.2)"/></g>
+      <g opacity=".8" style="color:#f3dd9f"><use href="#pmFlower" transform="translate(163 342) scale(.45)"/><use href="#pmFlower" transform="translate(397 345) scale(.5)"/></g>
+      <path d="M274 347Q277 362 267 378m17-31q0 12-2 23" stroke="#a79a78" fill="none" stroke-width="1.7" stroke-dasharray="2 5" stroke-linecap="round"/>
+    </svg>
+    <div id="pmField" class="pm-wheel-nodes" role="group" aria-label="Escuta dos intervalos e modos"></div>
+    <svg class="pm-wheel-overlay" viewBox="0 0 560 560" aria-hidden="true"><circle id="pmTravelerHalo" cx="280" cy="320" r="11" fill="#fff1b5" opacity="0"/><circle id="pmTraveler" cx="280" cy="320" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2.2" opacity="0"/></svg>
   </div>
-  <div class="pm-wheel-legend"><span><b>↑</b> Ascendente</span><span><b>↓</b> Descendente</span></div>
+  <div class="pm-wheel-legend"><span><i style="--legend:#303E92"></i> Casa · I, III, VI</span><span><i style="--legend:#FF9C24"></i> Jardim · II, IV</span><span><i style="--legend:#C82C3C"></i> Longe de casa · V, VII</span></div>
   <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><strong id="pmChord">Dó Jônio</strong><span id="pmMode" hidden>Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><span id="pmMelodyDirection" role="status" aria-live="polite"></span></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="true">Dó móvel</button><button id="pmReadReal" aria-pressed="false">Notas reais</button></div></div>
   <div id="pmNotes" class="pm-notes" aria-label="Notas e funções harmônicas"></div><div class="pm-notes-caption"><span>• Nota característica</span></div>
@@ -1881,9 +1940,12 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  /* Perspectivas Modais: órbita tonal, intervalo de 4 tempos e evocação da escala. */
  const pmScale=[0,2,4,5,7,9,11];
  const pmAllDegrees=[tonicDegree,...degrees.slice(1)],pmBeat=60/90;
- const pmOrbit=[[230,230],...Array.from({length:6},(_,i)=>{const a=(-90+i*60)*Math.PI/180;return [230+188*Math.cos(a),230+188*Math.sin(a)]})];
- let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[];
- let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmFieldItems=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
+ const pmStation=(d,dir)=>{
+   const index=dir>0?d-1:6-d,angle=(-75+30*index)*Math.PI/180;
+   return [280+dir*230*Math.cos(angle),280+230*Math.sin(angle)];
+ };
+ let pmRow=harmony[0],pmBase=modalRoot(harmony[0][0]),pmDegree=0,pmCenter=0,pmSelection=null,pmRouteItems=[],pmHome=null;
+ let pmPlaying=false,pmBridge=false,pmGeneration=0,pmVoices=[],pmUiTimers=[],pmTiles=[],pmSixth=false,pmTravelRAF=0;
  const pmMidi=pos=>pmBase+12*Math.floor(pos/7)+pmScale[mod(pos,7)];
  function pmInterval(to,dir){
    const n=mod(dir*to,7)+1,st=mod(dir*pmScale[to],12),delta=st-pmScale[n-1];
@@ -1895,45 +1957,41 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmSelection={d,dir};const label=pmInterval(d,dir);
    pmPlayPhrase(d,dir===1?d:d-7,{label,dir,fromTonic:true});
  }
- function pmSelectNode(i){
-   if(i===0){pmSelection=null;pmPlayPhrase(0,0);return}
-   pmSelectRoute(i,1);
+ function pmSelectHome(){
+   pmSelection=null;pmPlayPhrase(0,0);
  }
  function pmRenderField(){
-   const field=$('pmField');field.replaceChildren();
-   const lines=$('pmSpokeLines');lines.replaceChildren();pmRouteItems=[];
-   pmFieldItems=pmAllDegrees.map((d,i)=>{
-     const el=document.createElement('button');el.type='button';el.className='pm-wheel-node';el.dataset.degree=i;el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
-     const [x,y]=pmOrbit[i];
-     el.style.setProperty('--x',x/460*100+'%');el.style.setProperty('--y',y/460*100+'%');
-     for(const [cl,val] of [['pm-wheel-grade',d.label],['pm-wheel-chord',pmRow[i]+d.suffix],['pm-wheel-mode',modes[i]]]){
-       const span=document.createElement('span');span.className=cl;span.textContent=val;el.append(span);
-     }
-     el.onclick=()=>pmSelectNode(i);field.append(el);
-     if(i){
-       const line=document.createElementNS('http://www.w3.org/2000/svg','line');
-       for(const [key,val] of Object.entries({x1:230,y1:230,x2:x,y2:y,stroke:d.color,'stroke-opacity':.57,'stroke-width':1.8,'stroke-dasharray':'2 5','stroke-linecap':'round'}))line.setAttribute(key,val);
-       lines.append(line);
-       const route=document.createElement('div');route.className='pm-spoke';
-       route.style.setProperty('--f',d.color);route.style.setProperty('--i',d.ink);
-       route.style.setProperty('--x',(230+(x-230)*.53)/460*100+'%');route.style.setProperty('--y',(230+(y-230)*.53)/460*100+'%');
-       for(const dir of [1,-1]){
-         const label=pmInterval(i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';
-         b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+d.label+' · '+modes[i]);b.setAttribute('aria-pressed','false');
-         const name=document.createElement('span');name.textContent=label;const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';
-         b.append(name,arrow);b.onclick=()=>pmSelectRoute(i,dir);route.append(b);pmRouteItems.push({d:i,dir,b});
+   const field=$('pmField');field.replaceChildren();pmRouteItems=[];
+   const home=document.createElement('button');home.type='button';home.className='pm-home';
+   for(const [cl,val] of [['pm-wheel-grade',tonicDegree.label],['pm-wheel-chord',pmRow[0]+tonicDegree.suffix],['pm-wheel-mode',modes[0]]]){
+     const span=document.createElement('span');span.className=cl;span.textContent=val;home.append(span);
+   }
+   home.onclick=pmSelectHome;field.append(home);pmHome=home;
+   for(const dir of [-1,1]){
+     for(let index=0;index<6;index++){
+       const i=dir>0?index+1:6-index,d=pmAllDegrees[i],label=pmInterval(i,dir),[x,y]=pmStation(i,dir);
+       const b=document.createElement('button');b.type='button';b.className='pm-station';b.dataset.degree=i;
+       b.style.setProperty('--f',d.color);b.style.setProperty('--i',d.ink);b.style.setProperty('--x',x/560*100+'%');b.style.setProperty('--y',y/560*100+'%');
+       const n=document.createElement('span');n.className='pm-interval';n.textContent=label;
+       const arrow=document.createElement('span');arrow.className='pm-arrow';arrow.textContent=dir>0?'↑':'↓';n.append(arrow);b.append(n);
+       for(const [cl,val] of [['pm-wheel-grade',d.label],['pm-wheel-chord',pmRow[i]+d.suffix],['pm-wheel-mode',modes[i]]]){
+         const span=document.createElement('span');span.className=cl;span.textContent=val;b.append(span);
        }
-       field.append(route);
+       b.setAttribute('aria-pressed','false');b.onclick=()=>pmSelectRoute(i,dir);field.append(b);pmRouteItems.push({d:i,dir,b});
      }
-     return el;
-   });
+   }
    pmPaintWheel();
  }
  function pmPaintWheel(){
-   pmFieldItems.forEach((el,i)=>{
-     const d=pmAllDegrees[i],relative=modalReading==='relative';
-     el.dataset.relative=String(relative);el.querySelector('.pm-wheel-chord').hidden=relative;
-     el.setAttribute('aria-label',d.label+' · '+(relative?'Dó '+modes[i]:pmRow[i]+d.suffix+' · '+modes[i])+(i?' · ouvir intervalo ascendente':' · ouvir modo'));
+   const relative=modalReading==='relative';
+   if(pmHome){
+     pmHome.querySelector('.pm-wheel-chord').hidden=relative;
+     pmHome.setAttribute('aria-label','I7M · '+(relative?'Dó Jônio':pmRow[0]+'7M · Jônio')+' · ouvir modo');
+   }
+   pmRouteItems.forEach(({b,d,dir})=>{
+     b.dataset.relative=String(relative);b.querySelector('.pm-wheel-chord').hidden=relative;
+     const label=pmInterval(d,dir);
+     b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+pmAllDegrees[d].label+' · '+(relative?'Dó '+modes[d]:pmRow[d]+pmAllDegrees[d].suffix+' · '+modes[d]));
    });
  }
  function pmPaintReading(){
@@ -1947,38 +2005,41 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const data=pmAllDegrees[pmDegree],section=$('perspectivas');
    section.style.setProperty('--pm-color',data.color);section.style.setProperty('--pm-ink',data.ink);
    $('pmDegree').textContent=data.label;
-   pmFieldItems.forEach((el,i)=>el.classList.toggle('current',i===pmDegree));
+   for(let i=1;i<=6;i++)$('pmPlace'+i).classList.toggle('current',i===pmDegree);
    const notes=$('pmNotes');notes.replaceChildren();
    pmTiles=Array.from({length:8},(_,i)=>{
      const tile=makeModalTile('pm-note',pmDegree,pmRow,i,'characteristic');notes.append(tile);return tile;
    });pmPaintReading();
  }
  function pmRenderControls(){
-   pmFieldItems.forEach((f,i)=>{f.setAttribute('aria-pressed',String(i===pmDegree))});
+   if(pmHome)pmHome.setAttribute('aria-pressed',String(pmDegree===0));
    pmRouteItems.forEach(({d,dir,b})=>b.setAttribute('aria-pressed',String(pmSelection?.d===d&&pmSelection?.dir===dir)));
    $('pmStart').textContent=pmPlaying?'■ Parar':'▶ Ouvir '+modes[pmDegree];
    $('pmStart').setAttribute('aria-pressed',String(pmPlaying));
  }
  function pmClearTravel(){
    if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
-   $('pmTravelLine').setAttribute('opacity','0');$('pmTraveler').setAttribute('opacity','0');$('pmTravelerHalo').setAttribute('opacity','0');
-   pmFieldItems.forEach(el=>el.classList.remove('arriving'));
+   $('pmTravelLine').setAttribute('opacity','0');$('pmRouteGuide').setAttribute('opacity','0');$('pmTraveler').setAttribute('opacity','0');$('pmTravelerHalo').setAttribute('opacity','0');
+   pmRouteItems.forEach(({b})=>b.classList.remove('arriving'));
  }
  function pmTravelFrame(from,to,progress){
-   const [x,y]=pmOrbit[from],[tx,ty]=pmOrbit[to],p=Math.max(0,Math.min(1,progress)),eased=p*p*(3-2*p);
-   const nx=x+(tx-x)*eased,ny=y+(ty-y)*eased;
-   const line=$('pmTravelLine');line.setAttribute('x2',nx);line.setAttribute('y2',ny);
-   for(const id of ['pmTraveler','pmTravelerHalo']){const ball=$(id);ball.setAttribute('cx',nx);ball.setAttribute('cy',ny)}
-   const opacity=Math.min(1,p*12,(1-p)*12);$('pmTraveler').setAttribute('opacity',opacity);$('pmTravelerHalo').setAttribute('opacity',opacity*.7);
+   const p=Math.max(0,Math.min(1,progress)),eased=p*p*(3-2*p),line=$('pmTravelLine'),point=line.getPointAtLength(line.getTotalLength()*eased);
+   line.setAttribute('stroke-dashoffset',String(100*(1-eased)));
+   for(const id of ['pmTraveler','pmTravelerHalo']){const ball=$(id);ball.setAttribute('cx',point.x);ball.setAttribute('cy',point.y)}
+   const opacity=Math.min(1,p*12,(1-p)*10);$('pmTraveler').setAttribute('opacity',opacity);$('pmTravelerHalo').setAttribute('opacity',opacity*.75);
  }
  function pmAnimateTravel(from,to,at,token,label,dir){
    pmClearTravel();
-   const [x,y]=pmOrbit[from],[tx,ty]=pmOrbit[to];
+   const [tx,ty]=pmStation(to,dir);
+   const [x,y]=dir>0?[280,346]:[218,230];
+   // A frente da casa leva aos ascendentes; o caminho dos fundos aos descendentes.
+   const path=dir>0?'M'+x+' '+y+' C 352 393 '+(tx+24)+' '+(ty+36)+' '+tx+' '+ty:'M'+x+' '+y+' C 156 174 '+(tx-30)+' '+(ty-13)+' '+tx+' '+ty;
    const gradient=$('pmTravelGradient');for(const [k,v] of [['x1',x],['y1',y],['x2',tx],['y2',ty]])gradient.setAttribute(k,v);
    $('pmTrailFrom').setAttribute('stop-color',pmAllDegrees[from].color);$('pmTrailTo').setAttribute('stop-color',pmAllDegrees[to].color);
-   $('pmTraveler').setAttribute('fill',pmAllDegrees[from].color);
-   const line=$('pmTravelLine');line.setAttribute('x1',x);line.setAttribute('y1',y);line.setAttribute('opacity','1');
-   pmFieldItems[to]?.classList.add('arriving');
+   $('pmTraveler').setAttribute('fill',pmAllDegrees[to].color);
+   const line=$('pmTravelLine');line.setAttribute('d',path);line.setAttribute('stroke-dashoffset','100');line.setAttribute('opacity','1');
+   const guide=$('pmRouteGuide');guide.setAttribute('d',path);guide.setAttribute('opacity','.52');
+   pmRouteItems.find(o=>o.d===to&&o.dir===dir)?.b.classList.add('arriving');
    const reduce=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
    function frame(){
      if(token!==pmGeneration||!pmPlaying){pmTravelRAF=0;return}
@@ -2069,7 +2130,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        cue(pmUiTimers,arrival,()=>{
          if(!live())return;
          releaseList(source.group);pmTravelFrame(origin.d,d,1);if(pmTravelRAF){cancelAnimationFrame(pmTravelRAF);pmTravelRAF=0}
-         pmDegree=d;pmCenter=center;pmFieldItems[d]?.classList.remove('arriving');pmRenderMode();
+         pmDegree=d;pmCenter=center;pmRouteItems.find(o=>o.d===d&&o.dir===transition.dir)?.b.classList.remove('arriving');pmRenderMode();
          pmHighlight(0,d,arrival,harmony.windows,'Chegada · 3 tempos');
          pmFeedback(pmIntervalName(transition.label)+(transition.dir>0?' acima':' abaixo')+' · '+modes[d]);pmRenderControls();
        });
