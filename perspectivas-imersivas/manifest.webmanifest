@@ -1,0 +1,11 @@
+{
+  "name": "Perspectivas Imersivas · Igor Morais",
+  "short_name": "Perspectivas",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#d4e2dc",
+  "theme_color": "#d4e2dc",
+  "orientation": "any"
+}
