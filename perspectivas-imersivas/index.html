@@ -245,11 +245,11 @@ function matMul(a,b){let r=[];for(let c=0;c<4;c++)for(let i=0;i<4;i++)r[c*4+i]=a
 let camera={x:0,y:FLOOR+EYE,z:10.38,yaw:0,pitch:-.035};
 function project(p){if(!viewProj)return null;let m=viewProj,[x,y,z]=p,w=m[3]*x+m[7]*y+m[11]*z+m[15];if(w<.15)return null;let X=(m[0]*x+m[4]*y+m[8]*z+m[12])/w,Y=(m[1]*x+m[5]*y+m[9]*z+m[13])/w;if(Math.abs(X)>1.13||Math.abs(Y)>1.13)return null;return[(X*.5+.5)*canvas.clientWidth,(.5-Y*.5)*canvas.clientHeight,w]}
 function draw(){if(!renderOK)return;if(soft&&performance.now()-softTime<44)return;if(soft)softTime=performance.now();let DPR=Math.min(devicePixelRatio||1,soft?1:1.75),w=Math.round(canvas.clientWidth*DPR),h=Math.round(canvas.clientHeight*DPR);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;if(gl)gl.viewport(0,0,w,h)}let dir=[Math.sin(camera.yaw)*Math.cos(camera.pitch),Math.sin(camera.pitch),-Math.cos(camera.yaw)*Math.cos(camera.pitch)],eye=[camera.x,camera.y,camera.z];let fov=(canvas.clientWidth<650?78:63)*Math.PI/180;viewProj=matMul(perspective(fov,w/h,.08,155),view(eye,dir));if(soft){softRender(mainBuf,w,h,eye,dir,fov);return}gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(program);gl.uniformMatrix4fv(uni.vp,false,new Float32Array(viewProj));gl.uniform3fv(uni.eye,eye);let b=mainBuf;if(!b)return;gl.bindBuffer(gl.ARRAY_BUFFER,b.buffer);for(let i=0;i<3;i++){gl.enableVertexAttribArray(attrs[i]);gl.vertexAttribPointer(attrs[i],3,gl.FLOAT,false,36,i*12)}gl.drawArrays(gl.TRIANGLES,0,b.n)}
-let modalView=false,autoMode=true,modalPlaying=false;
+let modalView=false,autoMode=true,modalPlaying=false,modalMotion=null,modalPhase='';
 let started=false,walking=null,portalLock='',transitioning=false,lastFrame=0,joy={forward:0,turn:0,strafe:0,lookPitch:0},keysDown=new Set(),routeMessage='',lastStairHit='',walkSerial=0,stairNoteTimer=0,arrivalPending=-1;
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-function cancelSong(){sequence++;modalPlaying=false;transitioning=false;arrivalPending=-1;stopMelody();activeNote=-1;clearTimeout(stairNoteTimer)}
-function stopWalk(cancelAudio=true){walkSerial++;walking=null;stairAuto=false;modalView=false;document.body.classList.remove('modal-view');if(cancelAudio)cancelSong()}
+function cancelSong(){sequence++;modalPlaying=false;modalMotion=null;modalPhase='';transitioning=false;arrivalPending=-1;stopMelody();activeNote=-1;clearTimeout(stairNoteTimer)}
+function stopWalk(cancelAudio=true){walkSerial++;walking=null;stairAuto=false;modalView=false;modalMotion=null;modalPhase='';document.body.classList.remove('modal-view');if(cancelAudio||modalPlaying)cancelSong()}
 let progressTrail=[],lastTrailSig='',ambient=rgb('#a8c9cf'),ambientClock=0;
 function rememberChord(reset=false){if(reset)progressTrail=[];let c=prep?fmt(prepRoot(prep.d,prep.type))+'7':fmt(chordRoot(current))+(sixths.has(current)?'6':suffix[current]),d=prep?prep.d:current,entry={c,d,p:!!prep};if(!progressTrail.length||JSON.stringify(progressTrail.at(-1))!==JSON.stringify(entry))progressTrail.push(entry);if(progressTrail.length>5)progressTrail.shift();renderProgression();let v=$('view');v.classList.remove('arrival');if(typeof v.offsetWidth==='number')void v.offsetWidth;v.classList.add('arrival')}
 function renderProgression(){let sig=JSON.stringify(progressTrail);if(sig===lastTrailSig)return;lastTrailSig=sig;$('progression').replaceChildren();if(progressTrail.length<2)return;progressTrail.forEach((e,i)=>{if(i){let a=document.createElement('span');a.className='separator';a.textContent='›';$('progression').append(a)}let a=document.createElement('span');a.className='trail'+(e.p?' prep':'');a.style.setProperty('--tc',e.p?'#85586d':colors[e.d]);if(!e.p&&[1,3].includes(e.d))a.style.setProperty('--fg','#412d24');a.textContent=e.c;$('progression').append(a)})}
@@ -260,10 +260,10 @@ const mapButtons=[];for(let i of [2,0,5,1,3,4,6]){let b=document.createElement('
 function renderHUD(){const d=getData();$('labBack').href='../laboratorio-intervalos/?from=world&key='+encodeURIComponent(key)+'&degree='+current+'#perspectivas-modais';document.body.classList.toggle('stair',stairMode);document.body.classList.toggle('modal-view',modalView);document.body.classList.toggle('prep',!!prep);document.body.style.setProperty('--c',d.cl);
 $('degreeLine').textContent=d.degree;$('chord').textContent=nameChord();$('mode').textContent=d.mode;
 $('region').textContent=prep?'Passagem preparatória':regions[current];$('placeName').textContent=prep?fmt(d.root)+'7':places[current].name;
-$('locationHint').textContent=stairMode&&!prep?'Cada degrau soa · '+modes[current]:modalView?'Escada · '+modes[current]:prep?'Destino: '+fmt(chordRoot(prep.d))+suffix[prep.d]:'Toque num lugar ou caminhe livremente';
+$('locationHint').textContent=stairMode&&!prep?'Cada degrau soa · '+modes[current]:modalView?(modalPhase==='ascend'?'Subindo · ':modalPhase==='turn'||modalPhase==='descend'?'Descendo · ': 'Escada · ')+modes[current]:prep?'Destino: '+fmt(chordRoot(prep.d))+suffix[prep.d]:'Toque num lugar ou caminhe livremente';
 $('route').textContent=routeMessage||(!prep?(document.body.classList.contains('immersive')?'':'Escolha uma entrada ou siga a avenida.'):'Prepare e siga até '+fmt(chordRoot(prep.d))+suffix[prep.d]+'.');
 let st=stairAt(camera.x,camera.z,.13),platform=platformAt(camera.x,camera.z),atTop=!prep&&((st?.p.d===current&&st.i>=6)||(platform&&(platform.home?houseDegrees.includes(current):platform.d===current)));
-$('stairsButton').textContent=prep?'Resolver →':walking||transitioning?'■ Parar caminhada':atTop?'↓ Escala':'↑ Escala';$('play').hidden=true;
+$('stairsButton').textContent=prep?'Resolver →':walking||transitioning?'■ Parar caminhada':modalPlaying?'■ Parar modo':atTop?'↓ Escala':'↑ Escala';$('play').hidden=true;
 $('sixth').hidden=!!prep||![0,3].includes(current);$('sixth').textContent=sixths.has(current)?'Trocar por 7M':'Trocar por 6';$('clear').hidden=!!prep||!extensions[current].size;
 $('reading').textContent=reading?'Notas reais':'Dó móvel';$('autoScale').textContent='Degraus sonoros '+(scaleOn?'✓':'✕');$('modeAuto').textContent='Modo automático '+(autoMode?'✓':'✕');$('modeAuto').classList.toggle('on',autoMode);$('autoScale').classList.toggle('on',scaleOn);
 $('vertical').textContent='Adaptação '+(vertical?'✓':'✕');$('vertical').classList.toggle('on',vertical);syncAudioStatus();
@@ -298,13 +298,13 @@ $('labBack').onclick=()=>{stopWalk();muteAll()};
 $('home').onclick=()=>goPlace(0);
 $('faceForward').onclick=()=>{stopWalk(false);camera.yaw=0;camera.pitch=-.035;routeMessage='O farol está em frente, ao final da avenida.';renderHUD()};
 $('key').onchange=()=>{stopWalk();key=$('key').value;prep=null;current=0;extensions=Array.from({length:7},()=>new Set());sixths.clear();rootBass=closestBass(pc(key),36);previousVoicing=null;camera={x:0,y:FLOOR+EYE,z:10.38,yaw:0,pitch:-.035};lastStairHit='';routeMessage='';harmony(-1);rememberChord(true);renderHUD()};
-$('stairsButton').onclick=()=>{if(!started)return;if(prep){goPlace(prep.d);return}if(walking||transitioning){stopWalk();routeMessage='Caminhada pausada.';renderHUD();return}let s=stairAt(camera.x,camera.z,.14),r=platformAt(camera.x,camera.z),top=(s?.p.d===current&&s.i>=6)||(r&&(r.home?houseDegrees.includes(current):r.d===current));if(top)descend(current);else goPlace(current,true)};
+$('stairsButton').onclick=()=>{if(!started)return;if(prep){goPlace(prep.d);return}if(walking||transitioning||modalPlaying){stopWalk();routeMessage='';harmony(-1,false);renderHUD();return}let s=stairAt(camera.x,camera.z,.14),r=platformAt(camera.x,camera.z),top=(s?.p.d===current&&s.i>=6)||(r&&(r.home?houseDegrees.includes(current):r.d===current));if(top)descend(current);else goPlace(current,true)};
 $('noteToggle').onclick=()=>{document.body.classList.toggle('notes');refreshControls()};
 $('reading').onclick=()=>{reading=!reading;renderHUD()};
 $('vertical').onclick=()=>{vertical=!vertical;harmony(activeNote,false);renderHUD()};
 $('autoScale').onclick=()=>{scaleOn=!scaleOn;harmony(activeNote,false);renderHUD()};
 $('modeAuto').onclick=()=>{autoMode=!autoMode;if(!autoMode&&modalPlaying){cancelSong();harmony(-1,false)}renderHUD()};
-$('modeReplay').onclick=()=>{if(!started)return;if(!modalView){goPlace(current,false,true);return}cancelSong();harmony(-1,false);playModalView(sequence,0,true)};
+$('modeReplay').onclick=()=>{if(started)goPlace(current,false,true)};
 $('sixth').onclick=()=>{if(prep||![0,3].includes(current))return;sixths.has(current)?sixths.delete(current):sixths.add(current);harmony(activeNote,false);renderHUD()};
 $('clear').onclick=()=>{extensions[current].clear();harmony(activeNote,false);renderHUD()};
 function standalone(){return window.navigator?.standalone===true||window.matchMedia?.('(display-mode: standalone)')?.matches===true}
@@ -337,15 +337,47 @@ function guide(points,finalYaw,done,auto=false){let serial=walkSerial;if(!render
  if(!list.length){camera.yaw=finalYaw;done?.();return}walking={list,finalYaw,done,serial};stairAuto=auto;stairMode=!!stairAt(camera.x,camera.z,.12);renderHUD()}
 // Camera and harmony share the same beat; stairs are a view, not a gate.
 function stairView(d){const p=places[d];return {x:p.x,z:p.z-p.dir*3.1,yaw:p.yaw,pitch:-.32}}
-function guideHarmonic(d,done){const dest=stairView(d),serial=walkSerial,points=guideGround(dest.x,dest.z,nearestRow(dest.z)),segments=[];let total=0;for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.z-a.z);if(len>.015){segments.push({a,b,len,start:total});total+=len}}
+// Approach each staircase from its open side, avoiding a final U-turn.
+function harmonicApproachRow(d){return houseDegrees.includes(d)?-3.62:gardenDegrees.includes(d)?2.52:-22.9}
+function routePoint(w,dist){if(!w.segments.length)return {x:w.dest.x,z:w.dest.z};let v=clamp(dist,0,w.total),s=w.segments.find(s=>v<=s.start+s.len)||w.segments.at(-1),k=clamp((v-s.start)/s.len,0,1);return{x:s.a.x+(s.b.x-s.a.x)*k,z:s.a.z+(s.b.z-s.a.z)*k}}
+function smooth01(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function buildGuideYaw(w){const n=60,raw=[],smooth=[];let last=w.fromYaw;
+ for(let i=0;i<=n;i++){let t=i/n,dist=w.total*smooth01(t),look=Math.min(3.1,Math.max(.6,w.total*.15)),before=routePoint(w,dist-look*.55),after=routePoint(w,dist+look),dx=after.x-before.x,dz=after.z-before.z,heading=Math.hypot(dx,dz)>.001?Math.atan2(dx,-dz):w.dest.yaw;last+=angleDelta(last,heading);raw.push(last)}
+ // Unwrap before smoothing so a +180/-180 crossing never snaps the view.
+ const radius=9;for(let i=0;i<=n;i++){let sum=0,weight=0;for(let j=Math.max(0,i-radius);j<=Math.min(n,i+radius);j++){let wt=radius+1-Math.abs(i-j);sum+=raw[j]*wt;weight+=wt}smooth.push(sum/weight)}
+ const dest=smooth[n]+angleDelta(smooth[n],w.dest.yaw);
+ return smooth.map((v,i)=>{const t=i/n,a=smooth01(t/.27),b=smooth01((t-.61)/.39);let yaw=w.fromYaw+(v-w.fromYaw)*a;return yaw+(dest-yaw)*b})}
+function guidedYaw(w,t,e){if(!w.yawTrack)w.yawTrack=buildGuideYaw(w);let pos=clamp(t,0,1)*(w.yawTrack.length-1),i=Math.floor(pos),k=pos-i;return w.yawTrack[i]+((w.yawTrack[i+1]??w.yawTrack[i])-w.yawTrack[i])*k}
+
+function guideHarmonic(d,done){const dest=stairView(d),serial=walkSerial,p=places[d],onOwnStairs=stairAt(camera.x,camera.z,.12)?.p.d===d,onOwnLanding=physicalDegree(camera.x,camera.z)===d&&Math.abs(camera.z-p.landing)<1.6,aligned=Math.abs(camera.x-p.x)<.12&&Math.abs(camera.z-dest.z)<1.2,points=onOwnStairs||onOwnLanding||aligned?[{x:camera.x,z:camera.z},{x:p.x,z:camera.z},{x:dest.x,z:dest.z}]:guideGround(dest.x,dest.z,harmonicApproachRow(d)),segments=[];let total=0;for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.z-a.z);if(len>.015){segments.push({a,b,len,start:total});total+=len}}
  if(!renderOK){camera={...dest,y:surface(dest.x,dest.z)+EYE};done?.();return}
  walking={harmonic:true,start:performance.now(),duration:BASS_BEAT,segments,total,dest,fromYaw:camera.yaw,fromPitch:camera.pitch,serial,done};stairAuto=false;renderHUD()}
-async function playModalView(token,delay=0,explicit=false){if(!explicit&&!autoMode)return;modalPlaying=true;if(delay)await wait(delay);if(token!==sequence||!modalView||(!autoMode&&!explicit))return;
- const d=getData(),peak=d.off.length-1,order=[...Array.from({length:peak+1},(_,i)=>i),...Array.from({length:peak},(_,i)=>peak-1-i)];
- for(let j=0;j<order.length;j++){if(token!==sequence||!modalView||(!autoMode&&!explicit))return;const i=order[j],last=j===order.length-1,top=j===peak,special=d.chr.includes(i),rise=1-Math.abs(peak-j)/peak;
+// The ascent follows the sounded scale, not the navigation clock.
+function stepPose(d,i){const p=places[d],st=p.steps[i];return{x:p.x,z:st.z-p.dir*.27,y:st.y+EYE,yaw:p.yaw,pitch:-.25}}
+function landingPose(d){const p=places[d];return{x:p.x,z:p.end+p.dir*.86,y:FLOOR+EYE,yaw:p.yaw+Math.PI,pitch:-.43}}
+function setModalCamera(target,duration,token){if(token!==sequence||!modalView)return;modalMotion={from:{...camera},target,start:performance.now(),duration:Math.max(1,duration),token}}
+function finishModalCamera(token){if(modalMotion&&modalMotion.token===token&&token===sequence&&modalView){Object.assign(camera,modalMotion.target);modalMotion=null}}
+function updateModalCamera(){let m=modalMotion;if(!m)return;if(m.token!==sequence||!modalView){modalMotion=null;return}const t=clamp((performance.now()-m.start)/m.duration,0,1),e=smooth01(t);for(let k of ['x','y','z','pitch'])camera[k]=m.from[k]+(m.target[k]-m.from[k])*e;camera.yaw=m.from.yaw+angleDelta(m.from.yaw,m.target.yaw)*e;if(t>=1)finishModalCamera(m.token)}
+async function playModalView(token,delay=0,explicit=false){if(!explicit&&!autoMode)return;
+ const degree=current,d=getData(),peak=d.off.length-1,order=[...Array.from({length:peak+1},(_,i)=>i),...Array.from({length:peak},(_,i)=>peak-1-i)];
+ const live=()=>token===sequence&&modalView&&(autoMode||explicit)&&current===degree;
+ const duration=j=>{let i=order[j];return j===order.length-1?1400:1000*(j===peak?.43:j===order.length-2?.38:.337+.012*Math.sin(j*.9)+(d.chr.includes(i)?.034:0))};
+ modalPlaying=true;modalPhase='approach';stairsContact=null;lastStairHit='';renderHUD();
+ // Keep the chord arrival/rest unchanged. Approach the first tread during its final part.
+ const lead=Math.min(delay,560);if(delay>lead)await wait(delay-lead);if(!live())return;
+ if(lead>0){setModalCamera(stepPose(degree,0),lead,token);await wait(lead);if(!live())return;finishModalCamera(token)}
+ else Object.assign(camera,stepPose(degree,0));
+ modalPhase='ascend';renderHUD();
+ for(let j=0;j<order.length;j++){if(!live())return;const i=order[j],last=j===order.length-1,top=j===peak,special=d.chr.includes(i),rise=1-Math.abs(peak-j)/peak,ms=duration(j);
  melody(i,false,last?1.40:top?.56:special?.47:.39,(last?.165:.16+.035*rise+.008*Math.sin(j*1.35))+(special?.015:0));
- await wait(last?1400:1000*(top?.43:j===order.length-2?.38:.337+.012*Math.sin(j*.9)+(special?.034:0)));}
- if(token===sequence){modalPlaying=false;resetMelody()}}
+ if(j<peak){setModalCamera(stepPose(degree,i+1),ms,token)}
+ else if(top){modalPhase='turn';renderHUD();setModalCamera(landingPose(degree),ms+duration(j+1),token)}
+ else if(j===peak+2){finishModalCamera(token);modalPhase='descend';renderHUD()}
+ else if(last){setModalCamera({...landingPose(degree),pitch:-.13},Math.min(ms,1000),token)}
+ await wait(ms);if(!live())return;if(j<peak||last)finishModalCamera(token);
+ }
+ if(token===sequence){modalPlaying=false;modalPhase='ready';modalMotion=null;resetMelody()}
+}
 function climb(d,serial){if(serial!==walkSerial)return;let p=places[d];routeMessage=fmt(chordRoot(d))+suffix[d]+' · '+modes[d]+' · Subindo';lastStairHit='';guide([{x:camera.x,z:camera.z},{x:p.x,z:p.steps[0].z,speed:3.1},{x:p.x,z:p.landing,speed:2.35}],p.yaw,()=>{routeMessage='';stairMode=false;stairAuto=false;renderHUD();toast('Você chegou · '+p.name)},true)}
 function goPlace(d,explore=false,explicitMode=false){if(!started)return;if(sounding&&(!ready||ctx?.state!=='running'))ensureWorldAudio();stopWalk();const serial=walkSerial,p=places[d],at=stairAt(camera.x,camera.z,.14),r=platformAt(camera.x,camera.z),top=(at?.p.d===d&&at.i>=6)||(r&&(r.home?physicalDegree(camera.x,camera.z)===d:r.d===d));
  if(explore&&d===current&&!prep&&top){descend(d);return}
@@ -370,7 +402,7 @@ for(let i=0;i<8;i++)stepLabels.push(buttonLabel('step',()=>{if(!prep&&i<offsets[
 function updateLabelText(){for(let i=0;i<7;i++){let l=worldLabels[i];l.style.setProperty('--c',colors[i]);let html=fmt(chordRoot(i))+(sixths.has(i)?'6':suffix[i])+'<small>'+short[i]+' · '+modes[i]+'</small>';if(l.dataset.markup!==html){l.innerHTML=html;l.dataset.markup=html}l.classList.toggle('active',!prep&&i===current);}const d=getData();for(let i=0;i<8;i++){let l=stepLabels[i];l.style.setProperty('--c',d.cl);let html=i<d.off.length?labelNote(d,i)+'<small>'+noteKind(d,i)+' · '+(noteKind(d,i)==='NE'?'('+d.fn[i]+')':(d.fn[i]||'1'))+'</small>':'';if(l.dataset.markup!==html){l.innerHTML=html;l.dataset.markup=html}}}
 function visibleLabel(b,point,priority=false,max=50){let p=project(point);if(!p||p[2]>max||p[2]<.45){b.style.display='none';return false}let x=p[0],y=p[1],bottom=canvas.clientHeight-$('hud').getBoundingClientRect().height-15;if(y<(document.body.classList.contains('immersive')?58:90)||y>bottom||x<24||x>canvas.clientWidth-24){b.style.display='none';return false}b.style.display='block';b.style.left=x+'px';b.style.top=y+'px';b.style.zIndex=String(priority?100:Math.round(75-p[2]));b.style.opacity=String(clamp(1-(p[2]-17)*.014,.62,1));return true}
 function layoutLabels(){if(!started||!renderOK)return;let used=[],s=stairAt(camera.x,camera.z,.42);for(let i of [current,...places.map((_,i)=>i).filter(i=>i!==current).sort((a,b)=>Math.hypot(camera.x-places[a].lx,camera.z-places[a].lz)-Math.hypot(camera.x-places[b].lx,camera.z-places[b].lz))]){let p=places[i],point=[p.lx,p.ly,p.lz],proj=project(point),b=worldLabels[i];if(!proj||used.some(q=>Math.abs(q[0]-proj[0])<77&&Math.abs(q[1]-proj[1])<32)){b.style.display='none';continue}if(visibleLabel(b,point,i===current,67))used.push(proj)}
- const near=!prep&&(s?.p.d===current||Math.hypot(camera.x-places[current].x,camera.z-places[current].foot)<2.5);
+ const near=!prep&&(modalView||s?.p.d===current||Math.hypot(camera.x-places[current].x,camera.z-places[current].foot)<2.5);
  for(let i of [...Array.from({length:8},(_,i)=>i)].sort((a,b)=>(b===activeNote)-(a===activeNote))){let b=stepLabels[i],st=places[current].steps[i];if(!near||Math.abs(camera.z-st.z)>12){b.style.display='none';continue}b.classList.toggle('active',i===activeNote);let point=[st.x+(modalView?(i%2===0?-.62:.62):0),st.y+.21,st.z],p=project(point);if(!p||(i!==activeNote&&used.some(q=>Math.abs(q[0]-p[0])<42&&Math.abs(q[1]-p[1])<24))){b.style.display='none';continue}if(visibleLabel(b,point,i===activeNote,12))used.push(p)}}
 function angleDelta(a,b){return Math.atan2(Math.sin(b-a),Math.cos(b-a))}
 function updateHeading(){let a=mod(camera.yaw,2*Math.PI);$('headingNeedle').style.transform='rotate('+(-a)+'rad)';$('headingText').textContent=Math.cos(a)>.7?'Farol à frente':Math.cos(a)<-.7?'Casa à frente':Math.sin(a)>0?'Lado direito':'Lado esquerdo'}
@@ -382,8 +414,8 @@ function validPosition(x,z,oldx,oldz){if(((x)/27)**2+((z+12)/41)**2>.97)return f
  if(platformAt(x,z)&&[[1,-14.8,1.2],[3,-14.8,1.2],[4,-36.3,1.55],[6,-36.3,1.55]].some(([d,zz,r])=>Math.hypot(x-places[d].x,z-zz)<r))return false;
  return true}
 function update(dt){if(!started)return;
- if(walking?.harmonic){let w=walking,t=clamp((performance.now()-w.start)/w.duration,0,1),e=t*t*(3-2*t),dist=w.total*e,seg=w.segments.find(s=>dist<=s.start+s.len)||w.segments.at(-1);if(seg){let k=clamp((dist-seg.start)/seg.len,0,1);camera.x=seg.a.x+(seg.b.x-seg.a.x)*k;camera.z=seg.a.z+(seg.b.z-seg.a.z)*k}
- camera.y=surface(camera.x,camera.z)+EYE;camera.yaw=w.fromYaw+angleDelta(w.fromYaw,w.dest.yaw)*e;camera.pitch=w.fromPitch+(w.dest.pitch-w.fromPitch)*e;
+ if(walking?.harmonic){let w=walking,t=clamp((performance.now()-w.start)/w.duration,0,1),e=smooth01(t),q=routePoint(w,w.total*e);camera.x=q.x;camera.z=q.z;
+ camera.y+=(surface(camera.x,camera.z)+EYE-camera.y)*Math.min(1,dt*15);camera.yaw=guidedYaw(w,t,e);camera.pitch=w.fromPitch+(-.04-w.fromPitch)*smooth01(t/.25)+(w.dest.pitch+.04)*smooth01((t-.72)/.28);
  if(t>=1){walking=null;Object.assign(camera,w.dest);camera.y=surface(camera.x,camera.z)+EYE;stairsContact=null;stairMode=false;stairAuto=false;renderHUD();if(w.serial===walkSerial)w.done?.()}updateHeading();return}
  if(walking){let w=walking,remaining=Math.min(dt,.55),moved=false;
  while(w.list.length&&remaining>0){let p=w.list[0],dx=p.x-camera.x,dz=p.z-camera.z,len=Math.hypot(dx,dz);if(len<.025){camera.x=p.x;camera.z=p.z;w.list.shift();continue}let yaw=Math.atan2(dx,-dz),v=p.speed,travel=Math.min(v*remaining,len,.38);camera.yaw+=angleDelta(camera.yaw,yaw)*Math.min(1,remaining*8);camera.x+=dx/len*travel;camera.z+=dz/len*travel;remaining-=travel/v;moved=true;updateContact(false);if(travel>=len-.0001)w.list.shift()}
@@ -392,7 +424,7 @@ function update(dt){if(!started)return;
  let turn=joy.turn+(keysDown.has('arrowright')?1:0)-(keysDown.has('arrowleft')?1:0),my=joy.forward+(keysDown.has('w')||keysDown.has('arrowup')?1:0)-(keysDown.has('s')||keysDown.has('arrowdown')?1:0),mx=joy.strafe+(keysDown.has('d')?1:0)-(keysDown.has('a')?1:0);
  if(Math.abs(turn)>.01)camera.yaw+=clamp(turn,-1,1)*Math.min(dt,.22)*2.15;
  if(Math.abs(joy.lookPitch)>.01)camera.pitch=clamp(camera.pitch+joy.lookPitch*Math.min(dt,.22)*1.25,-.58,.58);
- let l=Math.hypot(mx,my);if(modalView&&(l>.01||Math.abs(turn)>.01||Math.abs(joy.lookPitch)>.01)){modalView=false;cancelSong();harmony(-1,false);renderHUD()}if(l>1){mx/=l;my/=l}if(l>.01){let rem=Math.min(dt,.25);while(rem>0){let t=Math.min(rem,.045),speed=stairAt(camera.x,camera.z,.16)?2.35:6.8,dx=(Math.sin(camera.yaw)*my+Math.cos(camera.yaw)*mx)*t*speed,dz=(-Math.cos(camera.yaw)*my+Math.sin(camera.yaw)*mx)*t*speed,x=camera.x+dx,z=camera.z+dz;if(validPosition(x,z,camera.x,camera.z)){camera.x=x;camera.z=z}else if(validPosition(x,camera.z,camera.x,camera.z))camera.x=x;else if(validPosition(camera.x,z,camera.x,camera.z))camera.z=z;updateContact(true);rem-=t}}
+ let l=Math.hypot(mx,my);if(modalView&&(l>.01||Math.abs(turn)>.01||Math.abs(joy.lookPitch)>.01)){modalView=false;cancelSong();harmony(-1,false);renderHUD()}if(modalView){updateModalCamera();updateHeading();return}if(l>1){mx/=l;my/=l}if(l>.01){let rem=Math.min(dt,.25);while(rem>0){let t=Math.min(rem,.045),speed=stairAt(camera.x,camera.z,.16)?2.35:6.8,dx=(Math.sin(camera.yaw)*my+Math.cos(camera.yaw)*mx)*t*speed,dz=(-Math.cos(camera.yaw)*my+Math.sin(camera.yaw)*mx)*t*speed,x=camera.x+dx,z=camera.z+dz;if(validPosition(x,z,camera.x,camera.z)){camera.x=x;camera.z=z}else if(validPosition(x,camera.z,camera.x,camera.z))camera.x=x;else if(validPosition(camera.x,z,camera.x,camera.z))camera.z=z;updateContact(true);rem-=t}}
  let target=surface(camera.x,camera.z)+EYE;camera.y+=(target-camera.y)*Math.min(1,dt*11);if(l>.01||stairsContact)updateContact(true);updateHeading()}
 // A tap selects the visible architectural element, while a drag only moves the camera.
 function rayBox(origin,ray,lo,hi){let t0=.15,t1=100;for(let i=0;i<3;i++){if(Math.abs(ray[i])<.00001){if(origin[i]<lo[i]||origin[i]>hi[i])return Infinity;continue}let a=(lo[i]-origin[i])/ray[i],b=(hi[i]-origin[i])/ray[i];if(a>b)[a,b]=[b,a];t0=Math.max(t0,a);t1=Math.min(t1,b);if(t0>t1)return Infinity}return t0}
