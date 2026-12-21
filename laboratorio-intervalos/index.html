@@ -857,7 +857,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <div class="pm-wheel-legend"><span class="pm-legend-up">Acima <b>↑</b></span><span class="pm-legend-down">Abaixo <b>↓</b></span></div>
 
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
-      <a id="pmWorldLink" class="pm-world-link" href="../perspectivas-imersivas/?from=lab&amp;key=C&amp;degree=0&amp;v=audio2"><span>Entrar no mundo harmônico</span><span aria-hidden="true">→</span></a>
+      <a id="pmWorldLink" class="pm-world-link" href="../perspectivas-imersivas/?from=lab&amp;key=C&amp;degree=0&amp;v=stairwalk"><span>Entrar no mundo harmônico</span><span aria-hidden="true">→</span></a>
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
     <defs>
@@ -2391,7 +2391,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return 'M'+sx+' '+sy+' L'+lx+' '+ly+' L'+ex+' '+ey;
  }
  function pmRenderField(){
-   $('pmWorldLink').href='../perspectivas-imersivas/?from=lab&key='+encodeURIComponent(pmRow[0])+'&degree='+pmDegree+'&v=audio2';
+   $('pmWorldLink').href='../perspectivas-imersivas/?from=lab&key='+encodeURIComponent(pmRow[0])+'&degree='+pmDegree+'&v=stairwalk';
    pmApplyOrbitViewport();
    const field=$('pmField');field.replaceChildren();
    const lines=$('pmSpokeLines');lines.replaceChildren();pmRouteItems=[];
