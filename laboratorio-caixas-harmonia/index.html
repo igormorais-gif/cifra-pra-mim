@@ -222,6 +222,13 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .harmony-actions{display:flex;align-items:center;gap:6px;margin-top:7px}.harmony-actions button{cursor:pointer;font-weight:650;min-height:34px}
 .harmony-actions button:disabled{opacity:.35;cursor:default}.harmony-actions span{margin-left:auto;font-size:12px;color:#b9bdc8}
 @media(max-width:450px){.harmony-panel{padding:9px 8px 10px}.harmony-head{gap:7px 9px}.harmony-volume input{width:65px}.harmony-cell{padding:7px 5px;min-height:58px}.harmony-cell small{font-size:9px}.harmony-duration{flex-basis:100%}.harmony-grid{gap:4px}}
+
+.harmony-global{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 7px;color:#c9cbd4;font-size:13px;font-weight:650}
+.harmony-global>div{display:flex;gap:4px}
+.harmony-global button{color:#eeeef0;background:#2b2d35;border:1px solid #575965;border-radius:7px;padding:6px 11px;font:inherit;min-height:34px;cursor:pointer}
+.harmony-global button[aria-pressed="true"]{background:#f2c453;color:#221d10;border-color:#f2c453}
+.harmony-cell{align-items:center;justify-content:center;text-align:center;min-height:59px}.harmony-cell strong{font-size:clamp(13px,3.4vw,19px);line-height:1.2}
+@media(max-width:450px){.harmony-global button{padding:6px 9px}.harmony-cell{min-height:54px;padding:7px 3px}.harmony-cell strong{font-size:clamp(12px,3.45vw,16px)}}
 </style></head><body><main class="shell"><h1>Laboratório de Caixas &amp; Harmonia</h1>
 <section class="panel" aria-label="Prática de caixa">
 <svg class="stage" viewBox="0 0 690 620" role="img" aria-label="Caixa vista de cima com duas baquetas tocadas em movimento independente">
@@ -297,12 +304,12 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
     <label class="harmony-switch"><input type="checkbox" id="hEnabled" checked> Teclado</label>
     <label class="harmony-volume" for="hVolume">Volume <input type="range" id="hVolume" min="0" max="100" value="40" aria-label="Volume do teclado"></label>
   </div>
+  <div class="harmony-global"><span>Troca de acordes</span><div role="group" aria-label="Duração de todos os acordes"><button type="button" id="hOne" title="8 semicolcheias por acorde" aria-pressed="true">Normal</button><button type="button" id="hTwo" title="16 semicolcheias por acorde" aria-pressed="false">Dobrada</button></div></div>
   <div id="hGrid" class="harmony-grid" aria-label="Progressão de acordes"></div>
   <div class="harmony-edit">
     <div class="harmony-selects">
       <label>Nota<select id="hRoot" aria-label="Fundamental"></select></label>
       <label>Qualidade<select id="hQuality" aria-label="Qualidade do acorde"></select></label>
-      <div class="harmony-duration"><span>Duração</span><div role="group" aria-label="Duração do acorde"><button type="button" id="hOne" aria-pressed="true">1 compasso</button><button type="button" id="hTwo" aria-pressed="false">2 compassos</button></div></div>
     </div>
     <div class="harmony-actions"><button type="button" id="hAdd">+ Acorde</button><button type="button" id="hRemove">Remover</button><span id="hLength"></span></div>
   </div>
@@ -377,42 +384,43 @@ const HAT_SHIFTS=[0,12,-17,-17];
 /* A harmonia tem seu próprio buffer cíclico, sincronizado com a caixa pelo mesmo AudioContext e origin. */
 const H_ROOTS=[['C',0],['C#',1],['Db',1],['D',2],['D#',3],['Eb',3],['E',4],['F',5],['F#',6],['Gb',6],['G',7],['G#',8],['Ab',8],['A',9],['A#',10],['Bb',10],['B',11],['—',null]];
 const H_QUALITIES=[
- ['','Maior',[0,4,7]],['m','Menor',[0,3,7]],['7M','7M',[0,4,7,11]],['7','7',[0,4,7,10]],
- ['m7','m7',[0,3,7,10]],['m7(b5)','m7(b5)',[0,3,6,10]],['°','Diminuto',[0,3,6]],['°7','Diminuto com 7ª',[0,3,6,9]],
- ['+','Aumentado',[0,4,8]],['6','6',[0,4,7,9]],['m6','m6',[0,3,7,9]],
- ['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['7sus4','7sus4',[0,5,7,10]],
- ['add9','add9',[0,4,7,14]],['m(add9)','m(add9)',[0,3,7,14]],['9','9',[0,4,7,10,14]],
- ['m9','m9',[0,3,7,10,14]],['7M(9)','7M(9)',[0,4,7,11,14]],['7(b9)','7(b9)',[0,4,7,10,13]],
- ['7(#9)','7(#9)',[0,4,7,10,15]],['7(#11)','7(#11)',[0,4,7,10,18]],['m11','m11',[0,3,7,10,17]],['13','13',[0,4,7,10,21]]
+ ['','Maior',[0,4,7]],['m','Menor',[0,3,7]],['6','6',[0,4,7,9]],['6(9)','6(9)',[0,4,7,9,14]],['m6','m6',[0,3,7,9]],['m6(9)','m6(9)',[0,3,7,9,14]],
+ ['7M','7M',[0,4,7,11]],['7M(9)','7M(9)',[0,4,7,11,14]],['7M(6)','7M(6)',[0,4,7,9,11]],['7M(6,9)','7M(6,9)',[0,4,7,9,11,14]],
+ ['7M(#11)','7M(#11)',[0,4,7,11,18]],['7M(9,#11)','7M(9,#11)',[0,4,7,11,14,18]],['7M(6,9,#11)','7M(6,9,#11)',[0,4,7,9,11,14,18]],['7M(#5)','7M(#5)',[0,4,8,11]],
+ ['m7','m7',[0,3,7,10]],['m7(9)','m7(9)',[0,3,7,10,14]],['m7(11)','m7(11)',[0,3,7,10,17]],['m7(9,11)','m7(9,11)',[0,3,7,10,14,17]],['m(7M)','m(7M)',[0,3,7,11]],['m(7M,9)','m(7M,9)',[0,3,7,11,14]],
+ ['7','7',[0,4,7,10]],['7(9)','7(9)',[0,4,7,10,14]],['7(13)','7(13)',[0,4,7,10,21]],['7(9,13)','7(9,13)',[0,4,7,10,14,21]],
+ ['7(b9)','7(b9)',[0,4,7,10,13]],['7(#9)','7(#9)',[0,4,7,10,15]],['7(#11)','7(#11)',[0,4,7,10,18]],['7(9,#11)','7(9,#11)',[0,4,7,10,14,18]],['7(9,#11,13)','7(9,#11,13)',[0,4,7,10,14,18,21]],['7(b13)','7(b13)',[0,4,7,10,20]],['7(b9,b13)','7(b9,b13)',[0,4,7,10,13,20]],['7(#9,b13)','7(#9,b13)',[0,4,7,10,15,20]],['7(b5)','7(b5)',[0,4,6,10]],['7(#5)','7(#5)',[0,4,8,10]],
+ ['m7(b5)','m7(b5)',[0,3,6,10]],['m7(b5,11)','m7(b5,11)',[0,3,6,10,17]],['m7(b5,b13)','m7(b5,b13)',[0,3,6,10,20]],['m7(b5,11,b13)','m7(b5,11,b13)',[0,3,6,10,17,20]],['º','Diminuto (º)',[0,3,6,9]],['º(7M)','º(7M)',[0,3,6,11]],
+ ['(#5)','(#5)',[0,4,8]],['sus2','sus2',[0,2,7]],['sus4','sus4',[0,5,7]],['7sus4','7sus4',[0,5,7,10]],['7sus4(9)','7sus4(9)',[0,5,7,10,14]],['7sus4(9,13)','7sus4(9,13)',[0,5,7,10,14,21]],
+ ['(add9)','(add9)',[0,4,7,14]],['m(add9)','m(add9)',[0,3,7,14]]
 ];
 const H_MAX=12;
-let hChords=[{root:'C',quality:'7M',bars:1},{root:'A',quality:'m7',bars:1},{root:'D',quality:'m7',bars:1},{root:'G',quality:'7',bars:1}];
+let hChords=[{root:'C',quality:'7M(9)'},{root:'C',quality:'m7(9)'},{root:'D',quality:'m7(11)'},{root:'G',quality:'7(13)'}];
+let hDuration=1; // 8 semicolcheias por acorde; a opção dobrada usa 16.
 let hSelected=0,hEnabled=true,hVolume=.40,hBus=null,hParts=[],hBuffer=null,hBufferKey='',hVisual=-1;
 let hAudioStep=0;
 const hRootMap=new Map(H_ROOTS),hQualityMap=new Map(H_QUALITIES.map(q=>[q[0],q[2]]));
 function hName(c){return c.root==='—'?'—':c.root+c.quality;}
-function hBars(){return hChords.reduce((sum,c)=>sum+c.bars,0);}
-function hSteps(){return hBars()*8;}
+function hChordSteps(){return hDuration*8;}
+function hSteps(){return hChords.length*hChordSteps();}
 function hGcd(a,b){while(b){const n=a%b;a=b;b=n;}return a;}
 function hCommonSteps(){const a=hSteps(),b=loopStepCount();return a*b/hGcd(a,b);}
 function hPosition(steps){
- let x=((steps%hSteps())+hSteps())%hSteps(),i=0;
- for(;i<hChords.length-1;i++){const n=hChords[i].bars*8;if(x<n)break;x-=n;}
- return {index:i,fraction:x/(hChords[i].bars*8)};
+ const x=((steps%hSteps())+hSteps())%hSteps(),n=hChordSteps();
+ return {index:Math.floor(x/n),fraction:(x%n)/n};
 }
 function hRenderGrid(){
- const grid=E('hGrid');grid.textContent='';let bar=1;
+ const grid=E('hGrid');grid.textContent='';
  hChords.forEach((c,i)=>{
-  const tile=document.createElement('button');tile.type='button';tile.className='harmony-cell';tile.dataset.bars=c.bars;
-  tile.setAttribute('aria-pressed',String(i===hSelected));tile.setAttribute('aria-label',hName(c)+', '+c.bars+' compasso'+(c.bars===2?'s':''));
-  const tag=document.createElement('small');tag.textContent=c.bars===1?'Comp. '+bar:'Comp. '+bar+'–'+(bar+1);
-  const name=document.createElement('strong');name.textContent=hName(c);tile.append(tag,name);bar+=c.bars;
+  const tile=document.createElement('button');tile.type='button';tile.className='harmony-cell';
+  tile.setAttribute('aria-pressed',String(i===hSelected));tile.setAttribute('aria-label',hName(c)+', acorde '+(i+1));
+  const name=document.createElement('strong');name.textContent=hName(c);tile.append(name);
   tile.addEventListener('click',()=>{hSelected=i;hRenderGrid();});grid.appendChild(tile);
  });
  const selected=hChords[hSelected];E('hRoot').value=selected.root;E('hQuality').value=selected.quality;E('hQuality').disabled=selected.root==='—';
- E('hOne').setAttribute('aria-pressed',String(selected.bars===1));E('hTwo').setAttribute('aria-pressed',String(selected.bars===2));
+ E('hOne').setAttribute('aria-pressed',String(hDuration===1));E('hTwo').setAttribute('aria-pressed',String(hDuration===2));
  E('hAdd').disabled=hChords.length>=H_MAX;E('hRemove').disabled=hChords.length===1;
- E('hLength').textContent=hBars()+' compasso'+(hBars()===1?'':'s')+' · loop 2/4';
+ E('hLength').textContent=hChords.length+' acorde'+(hChords.length===1?'':'s');
  hVisual=-1;hHighlight();
 }
 function hHighlight(){
@@ -438,14 +446,14 @@ function hNotes(c){
 }
 function hBuildBuffer(drumFrames,drumSteps){
  const rate=ctx.sampleRate,common=hSteps(),frames=Math.round(drumFrames*common/drumSteps);
- const key=[rate,drumFrames,drumSteps,JSON.stringify(hChords)].join('|');
+ const key=[rate,drumFrames,drumSteps,hDuration,JSON.stringify(hChords)].join('|');
  if(hBuffer&&hBufferKey===key)return hBuffer;
  const buffer=ctx.createBuffer(1,frames,rate),data=buffer.getChannelData(0),framesPerStep=drumFrames/drumSteps;
  const attack=Math.max(1,Math.round(rate*.055)),release=Math.max(1,Math.round(rate*.105));
  const cache=new Map();
  for(let start=0;start<common;){
   for(const c of hChords){
-   const end=start+c.bars*8,first=Math.round(start*framesPerStep),last=Math.round(end*framesPerStep),duration=last-first,notes=hNotes(c);
+   const end=start+hChordSteps(),first=Math.round(start*framesPerStep),last=Math.round(end*framesPerStep),duration=last-first,notes=hNotes(c);
    if(notes.length){
     const id=notes.join(',')+'|'+duration;let tone=cache.get(id);
     if(!tone){
@@ -512,8 +520,8 @@ function hInit(){
  for(const [value,name] of H_QUALITIES){const o=document.createElement('option');o.value=value;o.textContent=name;quality.append(o);}
  root.addEventListener('change',()=>{hChords[hSelected].root=root.value;hRefresh();});
  quality.addEventListener('change',()=>{hChords[hSelected].quality=quality.value;hRefresh();});
- for(const [id,bars] of [['hOne',1],['hTwo',2]])E(id).addEventListener('click',()=>{if(hChords[hSelected].bars!==bars){hChords[hSelected].bars=bars;hRefresh();}});
- E('hAdd').addEventListener('click',()=>{if(hChords.length>=H_MAX)return;hChords.splice(hSelected+1,0,{root:'C',quality:'',bars:1});hSelected++;hRefresh();});
+ for(const [id,duration] of [['hOne',1],['hTwo',2]])E(id).addEventListener('click',()=>{if(hDuration!==duration){hDuration=duration;hRefresh();}});
+ E('hAdd').addEventListener('click',()=>{if(hChords.length>=H_MAX)return;hChords.splice(hSelected+1,0,{root:'C',quality:''});hSelected++;hRefresh();});
  E('hRemove').addEventListener('click',()=>{if(hChords.length===1)return;hChords.splice(hSelected,1);hSelected=Math.min(hSelected,hChords.length-1);hRefresh();});
  E('hEnabled').addEventListener('change',event=>{hEnabled=event.target.checked;hRefresh();});
  E('hVolume').addEventListener('input',event=>{hVolume=Number(event.target.value)/100;if(hBus&&ctx)hBus.gain.setTargetAtTime(hVolume*.40,ctx.currentTime,.025);});
