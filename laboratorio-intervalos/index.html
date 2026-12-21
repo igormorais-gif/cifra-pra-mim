@@ -594,7 +594,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-orbit-key{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:#72535c}
 #perspectivas .pm-orbit-key span{display:flex;align-items:center;gap:3px}
 #perspectivas .pm-orbit-key i{width:12px;height:12px;border-radius:50%;display:inline-block}
-#perspectivas .pm-orbit-key .dom{background:#a13c52;border:1px solid #832d44}
+#perspectivas .pm-orbit-key .dom{background:#f6e8e9;border:1px solid #bd8c98}
 #perspectivas .pm-orbit-key .sub{background:#fff5f4;border:1px dashed #a13c52}
 #perspectivas .pm-wheel[data-preps=true]{max-width:550px;background:radial-gradient(circle at 50% 50%,#f0eff3 0%,#fffdf9 56%,#fdf4f1 80%,#fffdf9 100%);margin:0 auto}
 #perspectivas .pm-wheel[data-preps=true] .pm-wheel-node{width:13.1%;gap:1px;line-height:1.04}
@@ -608,15 +608,15 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-wheel[data-preps=true] .pm-spoke,#perspectivas .pm-wheel[data-preps=true][data-origin]:not([data-origin="0"]) .pm-spoke{width:clamp(34px,9.4%,50px);gap:1px}
 #perspectivas .pm-wheel[data-preps=true] .pm-route,#perspectivas .pm-wheel[data-preps=true][data-origin]:not([data-origin="0"]) .pm-route{height:clamp(18px,4.8vw,26px);font-size:clamp(9px,2.3vw,12px);column-gap:1px;padding:0 2px}
 #perspectivas .pm-prep-orbit-node{position:absolute;left:var(--x);top:var(--y);width:9.4%;aspect-ratio:1;min-width:0;min-height:0;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1px;line-height:1;white-space:nowrap;z-index:4;pointer-events:auto;touch-action:manipulation;transition:transform .18s,box-shadow .18s,background .18s,opacity .18s;box-shadow:0 2px 5px #67334014}
-#perspectivas .pm-prep-orbit-node[data-type=dom]{background:#a13c52;color:#fff;border:1.5px solid #fdf4f4}
-#perspectivas .pm-prep-orbit-node[data-type=sub]{background:#fff5f4;color:#813247;border:1.5px dashed #a13c52}
+#perspectivas .pm-prep-orbit-node[data-type=dom]{background:#f6e8e9;color:#853a4d;border:1.3px solid #bd8c98}
+#perspectivas .pm-prep-orbit-node[data-type=sub]{background:#fffaf7;color:#855363;border:1.3px dashed #c2a1a8}
 #perspectivas .pm-prep-orbit-node small{font-size:clamp(7px,1.85vw,10px);font-weight:750;letter-spacing:-.035em}
 #perspectivas .pm-prep-orbit-node strong{font-size:clamp(10px,2.72vw,15px);font-weight:850;letter-spacing:-.055em}
 #perspectivas .pm-prep-orbit-node[data-type=sub][data-target="0"] small{font-size:clamp(6.5px,1.65vw,9px)}
 #perspectivas .pm-prep-orbit-node[aria-pressed=true]{transform:translate(-50%,-50%) scale(1.14);z-index:6;box-shadow:0 0 0 2px #fffdf9,0 0 0 4px #9d344a,0 5px 13px #a335534d;background:#8d2b42;color:#fff;border-color:#fff}
 #perspectivas .pm-prep-orbit-node:focus-visible{outline:2px solid #38334a;outline-offset:2px}
-#perspectivas .pm-prep-edge{opacity:.72;transition:opacity .2s,stroke-width .2s}
-#perspectivas .pm-prep-edge[data-target="0"]{opacity:.26}
+#perspectivas .pm-prep-edge{opacity:.36;transition:opacity .2s,stroke-width .2s}
+#perspectivas .pm-prep-edge[data-target="0"]{opacity:.16}
 #perspectivas .pm-prep-edge.selected{opacity:1;stroke-width:4}
 #perspectivas[data-prep-focused=true] .pm-prep-edge:not(.selected){opacity:.18}
 #perspectivas[data-prep-focused=true] .pm-prep-orbit-node:not([aria-pressed=true]){opacity:.67}
@@ -637,6 +637,10 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas #pmPrepPanel .pm-gesture-hint{margin-bottom:3px}
 @media(max-width:360px){#perspectivas .pm-wheel[data-preps=true] .pm-wheel-mode{font-size:7.5px}#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="6"] .pm-wheel-grade{font-size:6.5px}#perspectivas .pm-prep-orbit-node small{font-size:6.5px}}
 @media(prefers-reduced-motion:reduce){#perspectivas .pm-prep-orbit-node,#perspectivas .pm-prep-edge{transition:none}}
+#perspectivas .pm-orbit-key[hidden]{display:none}
+#perspectivas .pm-prep-orbit-node{width:8.8%;min-width:30px}
+#perspectivas #pmOuterRing{opacity:.48}
+#perspectivas .pm-wheel[data-preps=true]{background:radial-gradient(circle at 50% 50%,#f0eff3 0%,#fffdf9 56%,#fbf8f5 84%,#fffdf9 100%)}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button><button id="tabModalGame">8. Perspectivas Modais (<em>Game</em>)</button></nav>
 <section id="map">
@@ -836,7 +840,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
  <div class="pm-board">
   <div class="pm-wheel-hint-line"><p id="pmWheelHint" class="pm-wheel-hint">A partir de I7M · Jônio</p><button type="button" id="pmRecenterBass" hidden aria-label="Recentrar explicitamente a oitava do baixo atual">↕ Recentrar</button></div>
-  <div class="pm-orbit-options"><button type="button" id="pmOrbitToggle" aria-pressed="true" aria-label="Mostrar ou ocultar órbita de dominantes e SubV7">Preparações</button><div class="pm-orbit-key" id="pmOrbitKey"><span><i class="dom"></i> V7</span><span><i class="sub"></i> SubV7</span></div></div>
+  <div class="pm-orbit-options"><button type="button" id="pmOrbitToggle" aria-pressed="false" aria-label="Mostrar ou ocultar órbita de dominantes e SubV7">+ Preparações</button><div class="pm-orbit-key" id="pmOrbitKey" hidden><span><i class="dom"></i> V7</span><span><i class="sub"></i> SubV7</span></div></div>
   <div class="pm-wheel" id="pmWheel" aria-label="Roda de escuta do campo harmônico e suas preparações">
     <svg class="pm-wheel-svg" viewBox="0 0 460 460" aria-hidden="true">
      <defs><linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="230" y1="230" x2="230" y2="42"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient></defs>
@@ -3292,7 +3296,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
 
  // Secondary/extended preparations live in an outer chromatic orbit.  The
  // tonic's two preparations sit in the upper gaps because I is at the center.
- let pmPrepOrbitVisible=true,pmPrepOrbitNodes=[],pmPrepOrbitEdges=[],pmPrepFlight=0,pmPrepResolving=false;
+ let pmPrepOrbitVisible=false,pmPrepOrbitNodes=[],pmPrepOrbitEdges=[],pmPrepFlight=0,pmPrepResolving=false;
  const pmPrepOrbitBounds={min:-80,size:620,outer:268};
  function pmOrbitPercentage(n){return (pmPrepOrbitVisible?(n-pmPrepOrbitBounds.min)/pmPrepOrbitBounds.size:n/460)*100+'%'}
  function pmOuterPoint(target,type){
@@ -3311,6 +3315,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    w.querySelectorAll('svg.pm-wheel-svg,svg.pm-wheel-overlay').forEach(svg=>svg.setAttribute('viewBox',view));
    $('pmOuterRing').setAttribute('visibility',pmPrepOrbitVisible?'visible':'hidden');
    $('pmOrbitToggle').setAttribute('aria-pressed',String(pmPrepOrbitVisible));
+   $('pmOrbitToggle').textContent=pmPrepOrbitVisible?'− Preparações':'+ Preparações';
    $('pmOrbitKey').hidden=!pmPrepOrbitVisible;
  }
  function pmRenderPrepOrbit(){
