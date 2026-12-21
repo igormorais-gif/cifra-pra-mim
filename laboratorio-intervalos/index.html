@@ -436,6 +436,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-route[aria-pressed=true] .pm-arrow{color:inherit}
 #perspectivas .pm-wheel-legend{margin:3px 0 8px;gap:16px}
 #perspectivas .pm-landscape{border-top:1px solid #e8e4da;margin:0 0 11px;padding:8px 0 0}
+#perspectivas .pm-world-link{display:flex;align-items:center;justify-content:center;gap:9px;margin:0 0 11px;padding:13px 16px;border-radius:11px;background:#26354f;border:1px solid #26354f;color:#fff;text-decoration:none;font-size:14px;font-weight:750;min-height:46px;transition:background .15s}#perspectivas .pm-world-link:hover,#perspectivas .pm-world-link:focus-visible{background:#303e92}#perspectivas .pm-world-link span:last-child{font-size:18px;font-weight:500}
 #perspectivas .pm-landscape-head{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:0 4px 5px;color:#555969;font-size:12px;font-weight:650;min-height:20px}
 #perspectivas .pm-landscape-head strong{font-size:13px;font-weight:800;color:var(--pm-color);text-align:right}
 #perspectivas .pm-house-scene{display:block;width:100%;min-width:0;height:auto;overflow:visible}
@@ -852,6 +853,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
   <div class="pm-wheel-legend"><span class="pm-legend-up">Acima <b>↑</b></span><span class="pm-legend-down">Abaixo <b>↓</b></span></div>
 
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
+      <a id="pmWorldLink" class="pm-world-link" href="../perspectivas-imersivas/?from=lab&amp;key=C&amp;degree=0"><span>Entrar no mundo harmônico</span><span aria-hidden="true">→</span></a>
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
     <defs>
@@ -2385,6 +2387,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return 'M'+sx+' '+sy+' L'+lx+' '+ly+' L'+ex+' '+ey;
  }
  function pmRenderField(){
+   $('pmWorldLink').href='../perspectivas-imersivas/?from=lab&key='+encodeURIComponent(pmRow[0])+'&degree='+pmDegree;
    pmApplyOrbitViewport();
    const field=$('pmField');field.replaceChildren();
    const lines=$('pmSpokeLines');lines.replaceChildren();pmRouteItems=[];
@@ -3394,7 +3397,18 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('pmPrepDestCard').onclick=pmPrepResolve;
 
  $('tabPerspectivas').onclick=()=>tab(6);
+ $('pmWorldLink').onclick=()=>{pmStop()};
+ // Restore the diatonic destination after returning from the immersive landscape.
+ const worldReturn=new URLSearchParams(location.search);
+ if(worldReturn.get('from')==='world'){
+   const row=harmony.find(r=>r[0]===worldReturn.get('key'));
+   if(row){pmRow=row;pmBase=modalRoot(row[0]);$('pmKey').value=row[0]}
+ }
  pmReset();
+ if(worldReturn.get('from')==='world'){
+   const d=Number(worldReturn.get('degree'));
+   if(Number.isInteger(d)&&d>=0&&d<7){pmDegree=d;pmCenter=pmCanonicalCenter(d);pmRenderField();pmRenderMode();pmRenderControls()}
+ }
 
  if(location.hash==='#cade-o-i')$('tabCadeI').click();
 })();
