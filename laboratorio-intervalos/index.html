@@ -553,6 +553,38 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-route .pm-interval-name{text-align:center;white-space:nowrap;font-variant-numeric:tabular-nums}
 #perspectivas .pm-route .pm-arrow{text-align:center;line-height:1}
 #modalGame{margin:0}#modalGame .pista-tools{display:flex;justify-content:flex-end;margin:-6px 0 6px}#modalGame .pista-tools a{font-size:12px;font-weight:650;color:#57635c;text-decoration:none;padding:7px 0;text-align:right}#modalGameFrame{display:block;width:100%;height:clamp(610px,85svh,790px);min-height:610px;border:0;border-radius:12px;background:#f7f4ed}@media(max-width:760px){main nav #tabModalGame{grid-column:1/-1}#modalGameFrame{height:clamp(610px,86svh,740px)}#modalGame .pista-tools{margin:0 0 4px}}
+/* Optional chromatic preparation routes: retain the diatonic wheel and landscape. */
+#perspectivas .pm-prep{border:1px solid #e1d8d4;border-radius:13px;background:#fffaf7;margin:10px 0 13px;overflow:hidden}
+#perspectivas .pm-prep summary{cursor:pointer;padding:12px 10px;font-size:13px;font-weight:800;color:#633546;list-style-position:inside}
+#perspectivas .pm-prep summary span{float:right;font-size:11px;font-weight:650;color:#8e5961}
+#perspectivas .pm-prep-body{padding:0 10px 8px;--prep-color:#9d344a;--prep-dest:#303e92;--prep-ink:#fff}
+#perspectivas .pm-prep-target,#perspectivas .pm-prep-mode{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:750;color:#5b4b4e;margin:7px 0}
+#perspectivas .pm-prep-target select,#perspectivas .pm-prep-mode select{min-width:0;flex:1;min-height:36px;padding:5px 7px;background:#fff;font-size:13px;font-weight:650}
+#perspectivas .pm-prep-choices{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#perspectivas .pm-prep-choices button{min-width:0;border:1px solid #dad0cd;background:#fff;color:#623544;border-radius:10px;display:grid;gap:2px;text-align:center;min-height:55px;padding:7px 4px;box-shadow:none}
+#perspectivas .pm-prep-choices button small{font-size:11px;font-weight:690}
+#perspectivas .pm-prep-choices button strong{font-size:21px;line-height:1.15;font-weight:800}
+#perspectivas .pm-prep-choices button[aria-pressed=true]{background:#f3dce1;border-color:#a83b51;box-shadow:inset 0 0 0 1px #a83b51}
+#perspectivas .pm-prep-path{display:grid;grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr);gap:4px;align-items:center;margin:9px 0}
+#perspectivas .pm-prep-source,#perspectivas .pm-prep-dest{border-radius:10px;padding:8px 5px;color:white;font-weight:750;text-align:center;display:grid;gap:3px;min-height:58px;align-content:center}
+#perspectivas .pm-prep-source{background:var(--prep-color)}
+#perspectivas .pm-prep-dest{background:var(--prep-dest);color:var(--prep-ink)}
+#perspectivas .pm-prep-path small{font-size:10px;line-height:1.15;font-weight:700}
+#perspectivas .pm-prep-path strong{font-size:clamp(15px,4vw,24px);line-height:1.15;overflow-wrap:anywhere}
+#perspectivas .pm-prep-arrow{text-align:center;color:#9d344a;display:grid;gap:0;line-height:1}
+#perspectivas .pm-prep-arrow span{font-size:29px;font-weight:700;line-height:.8}
+#perspectivas .pm-prep[data-playing=true] .pm-prep-source{outline:2px solid var(--prep-color);outline-offset:2px}
+#perspectivas .pm-prep-source{transition:box-shadow .25s}
+#perspectivas .pm-prep[data-playing=true] .pm-prep-source{box-shadow:0 0 0 4px #9d344a25}
+#perspectivas .pm-wheel-node.prep-target:not(.current){outline:2px dashed #9d344a;outline-offset:4px}
+#perspectivas .pm-house-scene .pm-scene-hit.prep-target{stroke:#9d344a;stroke-width:2;stroke-dasharray:5 4}
+#perspectivas .pm-prep-tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;margin-top:8px}
+#perspectivas .pm-prep-tools button{min-width:0;min-height:39px;padding:5px 3px;font-size:12px;font-weight:750;border-radius:9px;line-height:1.15;white-space:normal}
+#perspectivas #pmPrepResolve{background:var(--prep-dest);color:var(--prep-ink);border-color:var(--prep-dest)}
+#perspectivas .pm-prep .pm-note{--pm-color:var(--prep-color);--pm-ink:#fff;--read-color:var(--prep-color);--read-ink:#fff}
+#perspectivas .pm-prep-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin:4px 0;color:#77505c;font-size:10px}
+#perspectivas #pmPrepClear{min-height:27px;padding:3px 6px;font-size:10px;background:none;box-shadow:none;border:1px solid #dbcbd0;white-space:nowrap}
+#perspectivas #pmPrepClear:disabled{opacity:.4}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button><button id="tabModalGame">8. Perspectivas Modais (<em>Game</em>)</button></nav>
 <section id="map">
@@ -764,6 +796,24 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <svg class="pm-wheel-overlay" viewBox="0 0 460 460" aria-hidden="true"><circle id="pmTravelerHalo" cx="230" cy="230" r="10" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="230" cy="230" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/></svg>
   </div>
   <div class="pm-wheel-legend"><span class="pm-legend-up">Acima <b>↑</b></span><span class="pm-legend-down">Abaixo <b>↓</b></span></div>
+<details id="pmPrepPanel" class="pm-prep">
+  <summary>Preparações harmônicas <span>V7 · SubV7</span></summary>
+  <div class="pm-prep-body">
+    <label class="pm-prep-target" for="pmPrepTarget">Preparar <select id="pmPrepTarget" aria-label="Grau de resolução"></select></label>
+    <div class="pm-prep-choices" role="group" aria-label="Escolha da preparação">
+      <button type="button" id="pmPrepDom" aria-pressed="true"><small id="pmPrepDomLabel">Dominante</small><strong id="pmPrepDomChord">G7</strong></button>
+      <button type="button" id="pmPrepSub" aria-pressed="false"><small id="pmPrepSubLabel">SubV7</small><strong id="pmPrepSubChord">Db7</strong></button>
+    </div>
+    <div class="pm-prep-path" aria-label="Percurso harmônico">
+      <div class="pm-prep-source"><small id="pmPrepClass"></small><strong id="pmPrepChord"></strong></div><div class="pm-prep-arrow"><small id="pmPrepInterval"></small><span id="pmPrepArrow">⟶</span></div><div class="pm-prep-dest"><small id="pmPrepDestDegree"></small><strong id="pmPrepDestChord"></strong></div>
+    </div>
+    <label class="pm-prep-mode" for="pmPrepScale">Escala <select id="pmPrepScale" aria-label="Escala do dominante"></select></label>
+    <div id="pmPrepNotes" class="pm-notes" aria-label="Notas da preparação"></div>
+    <div class="pm-prep-tools"><button type="button" id="pmPrepListen">♪ Ouvir acorde</button><button type="button" id="pmPrepMode">▶ Ouvir modo</button><button type="button" id="pmPrepResolve">Resolver →</button></div>
+    <div class="pm-prep-foot"><span id="pmPrepStatus" role="status" aria-live="polite"></span><button type="button" id="pmPrepClear" disabled>Limpar acorde</button></div>
+    <div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
+  </div>
+</details>
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
@@ -2067,7 +2117,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      $(prefix+'ReadRelative').setAttribute('aria-pressed',String(reading==='relative'));
      $(prefix+'ReadReal').setAttribute('aria-pressed',String(reading==='real'));
    }
-   paintCiReading();pmPaintReading();
+   paintCiReading();pmPaintReading();pmPrepRefresh();
  }
  for(const prefix of ['ci','pm']){
    $(prefix+'ReadRelative').onclick=()=>setModalReading('relative');
@@ -2311,7 +2361,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      }
      return el;
    });
-   pmPaintWheel();
+   pmPaintWheel();pmPrepRefresh();
  }
  function pmPaintWheel(){
    pmFieldItems.forEach((el,i)=>{
@@ -2447,6 +2497,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    frame();
  }
  function pmStop(){
+   pmPrepStop();
    pmGeneration++;pmPlaying=false;pmBridge=false;pmManual=false;pmManualReady=null;pmActiveHarmony=null;pmManualSerial++;
    clearTimeout(pmManualNoteTimer);releaseList(pmManualNotes);clearCues(pmUiTimers);releaseList(pmVoices);pmSixth=false;pmMelodyMidi=null;pmFocusNote=null;pmClearTravel();
    pmTiles.forEach(tile=>tile.classList.remove('playing'));
@@ -2744,7 +2795,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmMelodyDirection').textContent='Acorde sustentado';
    pmFeedback('Acorde original restaurado');
  }
- function pmBeginManual(initialMidi=null){
+ function pmBeginManual(initialMidi=null,voiceReference=null){
+   if(pmPrepSession)pmPrepStop();
    if(pmManual&&pmPlaying&&pmManualReady)return pmManualReady;
    const d=pmDegree,center=pmCenter,base=pmMidi(center);
    const keep=pmActiveHarmony?.d===d&&pmActiveHarmony?.base===base?pmActiveHarmony:null;
@@ -2758,7 +2810,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        if(!await keysContext()||token!==pmGeneration||$('perspectivas').hidden)return null;
        if(!keep){
          const at=audio.currentTime+.035;
-         pmActiveHarmony=pmAccompany(base,d,at,[]);
+         pmActiveHarmony=pmAccompany(base,d,at,[],voiceReference);
        }
        pmManualGate(false,undefined,initialMidi);
        return token;
@@ -2782,8 +2834,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      pmTiles.forEach(t=>t.classList.remove('playing'));pmManualGate(false);$('pmMelodyDirection').textContent='Acorde sustentado';
    },1080);
  }
- async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null,withScale=pmAutoScale){
-   if(!withScale&&!transition)return pmBeginManual();
+ async function pmPlayPhrase(d=pmDegree,center=pmCenter,transition=null,withScale=pmAutoScale,voiceReference=null){
+   if(!withScale&&!transition)return pmBeginManual(null,voiceReference);
    const origin={d:pmDegree,center:transition?.origin??pmCenter};
    const retain=!transition||!withScale,holdCenter=transition?origin.center:center,holdDegree=transition?origin.d:d;
    const keep=retain&&pmManual&&pmActiveHarmony?.d===holdDegree&&pmActiveHarmony?.base===pmMidi(holdCenter)?pmActiveHarmony:null;
@@ -2840,7 +2892,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
          if(!live())return;pmBridge=false;
          pmRenderControls();
        });
-     }else{harmony=keep||pmAccompany(pmMidi(center),d,at,events);if(keep){harmony.windows=majorModal(d)?pmMergeWindows(events):[];pmScheduleHarmony(harmony,at,events,true)}cue(pmUiTimers,at,()=>{if(live())pmActiveHarmony=harmony})}
+     }else{harmony=keep||pmAccompany(pmMidi(center),d,at,events,voiceReference);if(keep){harmony.windows=majorModal(d)?pmMergeWindows(events):[];pmScheduleHarmony(harmony,at,events,true)}cue(pmUiTimers,at,()=>{if(live())pmActiveHarmony=harmony})}
      if(!withScale)return;
      events.forEach(e=>{
        pmVoices.push(keyVoice(e.midi,e.at,e.length,e.velocity,'melody',-.075+.15*e.idx/7,{quickRelease:pmVertical&&majorModal(d)&&e.idx%7===0}));
@@ -2877,6 +2929,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  $('pmReplay').onclick=()=>pmPlayPhrase(pmDegree,pmCenter,null,true);
  $('pmAutoScale').onchange=()=>{
    pmAutoScale=$('pmAutoScale').checked;
+   if(pmPrepSession&&!pmAutoScale){++pmPrepGeneration;pmPrepCancelPhrase(pmPrepSession);return}
    if(!pmAutoScale&&pmPlaying&&!pmManual){
      if(pmBridge&&pmSelection&&pmSelection.d!==pmDegree){pmSelectRoute(pmSelection.d,pmSelection.dir);return}
      pmBeginManual();return;
@@ -2885,14 +2938,275 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  };
  $('pmVertical').onchange=()=>{
    pmVertical=$('pmVertical').checked;
+   if(pmPrepSession){++pmPrepGeneration;pmPrepCancelPhrase(pmPrepSession);return}
    if(pmPlaying&&!pmManual){pmBeginManual();return}
    if(pmPlaying&&pmActiveHarmony)pmManualGate(false,undefined,pmMelodyMidi);else pmPaintReading();
  };
  $('pmStack').onchange=()=>{
    pmStack=$('pmStack').checked;
+   if(pmPrepSession){++pmPrepGeneration;pmPrepCancelPhrase(pmPrepSession)}pmPrepRefresh();
    if(pmPlaying&&!pmManual)pmBeginManual();
    pmRenderMode();pmRenderControls();
  };
+ // Chromatic preparation layer. The seven diatonic centers and their stored
+ // voicings remain independent; preparation is a temporary route to a degree.
+ const pmPrepModes={
+   mix:{name:'Mixolídia',offset:[0,2,4,5,7,9,10],fn:['1','9','3','4','5','13','♭7'],kind:['NA','NT','NA','NE','NA','NT','NA'],sol:['Dó','Ré','Mi','Fá','Sol','Lá','Te'],degrees:[0,1,2,3,4,5,6],character:[6]},
+   mh:{name:'Menor harmônica · 5J abaixo',offset:[0,1,4,5,7,8,10],fn:['1','♭9','3','4','5','♭13','♭7'],kind:['NA','NT','NA','NE','NA','NT','NA'],sol:['Dó','Ra','Mi','Fá','Sol','Le','Te'],degrees:[0,1,2,3,4,5,6],character:[1,5]},
+   lyd:{name:'Lídia ♭7',offset:[0,2,4,6,7,9,10],fn:['1','9','3','♯11','5','13','♭7'],kind:['NA','NT','NA','NT','NA','NT','NA'],sol:['Dó','Ré','Mi','Fi','Sol','Lá','Te'],degrees:[0,1,2,3,4,5,6],character:[3,6]},
+   lyd9:{name:'Lídia ♭7 (♯9)',offset:[0,3,4,6,7,9,10],fn:['1','♯9','3','♯11','5','13','♭7'],kind:['NA','NT','NA','NT','NA','NT','NA'],sol:['Dó','Ri','Mi','Fi','Sol','Lá','Te'],degrees:[0,1,2,3,4,5,6],character:[1,3,6]},
+   hex:{name:'Hexatônica · tons inteiros',offset:[0,2,4,6,8,10],fn:['1','9','3','♯11','♯5','♭7'],kind:['NA','NT','NA','NT','NA','NA'],sol:['Dó','Ré','Mi','Fi','Si','Te'],degrees:[0,1,2,3,4,6],character:[3,4]}
+ };
+ const pmPrepLetters=['C','D','E','F','G','A','B'];
+ const pmPrepPC=n=>mod(semis[n[0]]+[...n.slice(1)].reduce((a,c)=>a+(c==='#'?1:c==='b'?-1:0),0),12);
+ function pmPrepSpell(root,step,semitones){
+   const letter=pmPrepLetters[mod(pmPrepLetters.indexOf(root[0])+step,7)],wanted=mod(pmPrepPC(root)+semitones,12);
+   const delta=mod(wanted-semis[letter]+6,12)-6;
+   return letter+(delta<0?'b'.repeat(-delta):'#'.repeat(delta));
+ }
+ const pmPrepNoteName=n=>notesPt[n[0]]+n.slice(1).replace(/#/g,'♯').replace(/b/g,'♭');
+ function pmPrepRoot(target,type){
+   const spelled=pmPrepSpell(target,type==='dom'?4:1,type==='dom'?7:1);
+   // Vittor's convenient enharmonic spellings for substitutes above Db, Gb and Ab.
+   if(type==='sub'&&/bb/.test(spelled))return ['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'][pmPrepPC(spelled)];
+   return spelled;
+ }
+ let pmPrepTarget=0,pmPrepType='dom',pmPrepScaleKey='mix',pmPrepLastDegree=0,pmPrepLastKey='',pmPrepGeneration=0,pmPrepSession=null;
+ const pmPrepExtensions=new Map(),pmPrepPlans=new Map();
+ const pmPrepModeKeys=(target,type)=>type==='sub'?['lyd','lyd9','hex']:target===6?['mix','mh']:[1,2,5].includes(target)?['mh']:['mix'];
+ function pmPrepData(){
+   const target=pmPrepTarget,type=pmPrepType,root=pmPrepRoot(pmRow[target],type),mode=pmPrepModes[pmPrepScaleKey];
+   const destPos=target===pmDegree?pmCenter:pmPlanRoute(pmDegree,pmCenter,target,pmSceneDirection(pmDegree,target)).center;
+   const destBass=pmBassMidi(destPos),higher=destBass+7;
+   const sourceBass=type==='sub'?destBass+1:destBass-5>=24?destBass-5:higher;
+   const rootMidi=pmMidi(destPos)+(sourceBass-destBass);
+   const cat=target===0?'primário':target===6?'estendido':'secundário';
+   const key=pmRow[0]+'|'+target+'|'+type+'|'+pmPrepScaleKey;
+   if(!pmPrepExtensions.has(key))pmPrepExtensions.set(key,new Set(pmPrepScaleKey==='lyd9'?[1]:[]));
+   return {target,type,root,mode,key,destPos,destBass,sourceBass,rootMidi,cat,added:pmPrepExtensions.get(key)};
+ }
+ const pmPrepIsExtension=(m,i)=>m.kind[i]==='NT'||m.kind[i]==='NE';
+ function pmPrepSymbol(data,rel=modalReading==='relative',adjust=null){
+   const m=data.mode,added=[...data.added].filter(i=>!adjust?.muted.has(i)).sort((a,b)=>a-b);
+   const sus=adjust?adjust.sus:added.some(i=>m.fn[i]==='4');
+   const b13=adjust?.b13||added.some(i=>m.fn[i]==='♭13');
+   const ext=added.map(i=>m.fn[i]).filter(x=>x!=='4'&&x!=='♭13');
+   if(m===pmPrepModes.hex)ext.unshift('♯5');
+   if(b13)ext.push('♭13');
+   return (rel?'C':data.root)+'7'+(sus?'sus4':'')+(ext.length?'('+ext.join(',')+')':'');
+ }
+ function pmPrepKind(data,i){
+   const m=data.mode,n=m.fn[i],sus=data.added.has(m.fn.indexOf('4'));
+   if(sus&&n==='3')return 'NE';if(sus&&n==='4')return 'NA';
+   return m.kind[i];
+ }
+ function pmPrepRefresh(force=false){
+   const panel=$('pmPrepPanel');
+   const key=pmRow[0],changedKey=key!==pmPrepLastKey;
+   if(changedKey){pmPrepLastKey=key;pmPrepTarget=pmDegree;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,pmPrepType)[0]}
+   if(pmDegree!==pmPrepLastDegree&&!pmPrepSession){pmPrepTarget=pmDegree;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,pmPrepType)[0];force=true}
+   pmPrepLastDegree=pmDegree;
+   if(!panel.open&&!force)return;
+   const target=$('pmPrepTarget');
+   target.replaceChildren(...pmRow.map((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=pmDegreeLabel(i)+' · '+n+pmBaseSuffix(i);return o}));
+   target.value=String(pmPrepTarget);
+   const opts=pmPrepModeKeys(pmPrepTarget,pmPrepType);
+   if(!opts.includes(pmPrepScaleKey))pmPrepScaleKey=opts[0];
+   const select=$('pmPrepScale');select.replaceChildren(...opts.map(k=>{const o=document.createElement('option');o.value=k;o.textContent=pmPrepModes[k].name;return o}));select.value=pmPrepScaleKey;
+   const data=pmPrepData(),dest=pmAllDegrees[data.target];
+   $('pmPrepDom').setAttribute('aria-pressed',String(data.type==='dom'));$('pmPrepSub').setAttribute('aria-pressed',String(data.type==='sub'));
+   $('pmPrepDomLabel').textContent='Dominante '+data.cat;$('pmPrepSubLabel').textContent='SubV7 '+data.cat;
+   $('pmPrepDomChord').textContent=(modalReading==='relative'?'C':pmPrepRoot(pmRow[data.target],'dom'))+'7';
+   $('pmPrepSubChord').textContent=(modalReading==='relative'?'C':pmPrepRoot(pmRow[data.target],'sub'))+'7';
+   $('pmPrepClass').textContent=(data.type==='sub'?'SubV7 ':'V7 ')+data.cat;
+   $('pmPrepDestDegree').textContent=pmDegreeLabel(data.target);
+   $('pmPrepDestChord').textContent=pmRow[data.target]+pmBaseSuffix(data.target);
+   $('pmPrepInterval').textContent=data.type==='sub'?'2m ↓':data.sourceBass<data.destBass?'4J ↑':'5J ↓';
+   $('pmPrepArrow').textContent=data.type==='sub'?'⇢':'⟶';
+   panel.querySelector('.pm-prep-body').style.setProperty('--prep-dest',dest.color);
+   panel.querySelector('.pm-prep-body').style.setProperty('--prep-ink',dest.ink);
+   const tiles=$('pmPrepNotes');tiles.replaceChildren();
+   const m=data.mode,len=m.offset.length,order=pmStack?[0,2,4,len-1,1,3,...(len===7?[5]:[])]:[...m.offset.keys(),len];
+   tiles.style.gridTemplateColumns='repeat('+order.length+',minmax(0,1fr))';
+   order.forEach(i=>{
+     const j=i===len?0:i,kind=pmPrepKind(data,j),tile=document.createElement('button');
+     tile.type='button';tile.className='pm-note';tile.dataset.index=i;tile.dataset.kind=kind;
+     tile.dataset.real=pmPrepNoteName(pmPrepSpell(data.root,m.degrees[j],m.offset[j]));tile.dataset.relative=m.sol[j];tile.dataset.fn=m.fn[j];
+     tile.dataset.characteristic=String(m.character.includes(j));tile.classList.toggle('characteristic',m.character.includes(j));
+     for(const [tag,cls,content] of [['span','pm-note-kind',kind],['span','modal-function',kind==='NE'?'('+m.fn[j]+')':m.fn[j]],['strong','modal-note-name',modalReading==='relative'?tile.dataset.relative:tile.dataset.real]]){
+       const el=document.createElement(tag);el.className=cls;el.textContent=content;tile.append(el);
+     }
+     const can=i<len&&pmPrepIsExtension(m,j);
+     let timer=0,held=false,x=0,y=0;const cancel=()=>{clearTimeout(timer);timer=0};
+     tile.addEventListener('pointerdown',e=>{if(e.button!==0)return;held=false;x=e.clientX;y=e.clientY;if(can)timer=setTimeout(()=>{held=true;pmPrepToggle(j)},460)});
+     tile.addEventListener('pointermove',e=>{if(Math.hypot(x-e.clientX,y-e.clientY)>10)cancel()});
+     for(const ev of ['pointerup','pointercancel','pointerleave'])tile.addEventListener(ev,cancel);
+     tile.addEventListener('contextmenu',e=>e.preventDefault());
+     tile.onclick=()=>{if(held){held=false;return}pmPrepTap(i)};
+     tile.onkeydown=e=>{if(can&&e.key==='Enter'&&e.shiftKey){e.preventDefault();pmPrepToggle(j)}};
+     tiles.append(tile);
+   });
+   pmPrepPaint();
+ }
+ function pmPrepPaint(adjust=null,index=null){
+   const data=pmPrepData(),active=pmPrepSession?.key===data.key;
+   $('pmPrepPanel').dataset.playing=String(active);
+   pmFieldItems.forEach((el,i)=>el.classList.toggle('prep-target',$('pmPrepPanel').open&&i===data.target));
+   for(let i=0;i<7;i++)$('pmSceneHit'+i).classList.toggle('prep-target',$('pmPrepPanel').open&&i===data.target);
+   $('pmPrepChord').textContent=pmPrepSymbol(data,modalReading==='relative',adjust);
+   $('pmPrepListen').textContent=active?'■ Parar acorde':'♪ Ouvir acorde';
+   $('pmPrepClear').disabled=!data.added.size;
+   $('pmPrepNotes').querySelectorAll('.pm-note').forEach(tile=>{
+      const i=+tile.dataset.index,j=i%data.mode.offset.length,on=i<data.mode.offset.length&&data.added.has(i);
+      tile.classList.toggle('incorporated',on);tile.classList.toggle('adapted-out',!!adjust?.muted.has(j)&&on);
+      tile.classList.toggle('playing',index===i);
+      tile.setAttribute('aria-pressed',String(on));
+      tile.setAttribute('aria-label',tile.querySelector('.modal-note-name').textContent+' · '+tile.dataset.fn+' · '+pmKindName[tile.dataset.kind]+(on?' · incorporada':''));
+   });
+   $('pmPrepStatus').textContent=adjust?.changed?'Adaptação vertical':active?'Acorde sustentado':'';
+ }
+ // A fixed bass and a compact upper register, using the same keys/pad timbre.
+ // Sort upper pitches by musical proximity and reject minor seconds/ninths.
+ function pmPrepSlots(data){
+   const m=data.mode,added=data.added,slots=[{role:'root',rel:0},{role:'third',rel:4},{role:'fifth',rel:m===pmPrepModes.hex?8:7},{role:'seventh',rel:10}];
+   const ninth=[...added].find(i=>/^([♭♯]?9)$/.test(m.fn[i]));
+   const third=slots[1],fifth=slots[2];
+   if(ninth!==undefined){slots[0]={role:'root',rel:m.offset[ninth],i:ninth}}
+   for(const i of added){const fn=m.fn[i];if(i===ninth)continue;
+     if(fn==='4'){third.rel=m.offset[i];third.i=i}
+     else if(fn==='♭13'){fifth.rel=m.offset[i];fifth.i=i}
+     else slots.push({role:'ext'+i,rel:m.offset[i],i});
+   }
+   return slots;
+ }
+ function pmPrepPlan(data,reference,previous){
+   const slots=pmPrepSlots(data),root=pmPrepPC(data.root),ref=(reference?.length?reference:[55,59,64,67]).slice().sort((a,b)=>a-b);
+   let best=Infinity,winning=null;
+   function search(i,pitches,cost){
+     if(cost>=best)return;
+     if(i===slots.length){
+       const sort=pitches.slice().sort((a,b)=>a-b);let c=cost;
+       sort.forEach((n,j)=>{const pos=j*(ref.length-1)/Math.max(1,sort.length-1),lo=Math.floor(pos),hi=Math.ceil(pos),target=ref[lo]+(ref[hi]-ref[lo])*(pos-lo);c+=Math.abs(n-target)*2});
+       if(c<best){best=c;winning=pitches.slice()}return;
+     }
+     const slot=slots[i];for(let n=48;n<=79;n++){
+       if(mod(n-root,12)!==slot.rel)continue;
+       let add=Math.max(0,53-n)*.8+Math.max(0,n-73)*1.8;
+       if(previous?.[slot.role]!=null)add+=Math.abs(n-previous[slot.role])*4;
+       for(const old of pitches){const delta=Math.abs(n-old);if(delta===0||delta%12===1)add+=10000}
+       search(i+1,[...pitches,n],cost+add);
+     }
+   }
+   search(0,[],0);
+   return slots.map((s,i)=>({...s,midi:winning[i]}));
+ }
+ function pmPrepCorrection(session,midi){
+   const data=session.data,m=data.mode,rel=midi==null?null:mod(midi-data.rootMidi,12),entries=session.entries,pitches=new Map(entries.map(e=>[e.role,e.midi])),muted=new Set();
+   let sus=entries.some(e=>e.role==='third'&&e.rel===5),b13=entries.some(e=>e.role==='fifth'&&e.rel===8&&m!==pmPrepModes.hex),changed=false;
+   if(!pmVertical||rel==null)return{pitches,muted,sus,b13,changed};
+   const voice=(e,desired,choices=[])=>{
+     if(e.rel===desired)return;
+     const candidates=[desired,...choices].flatMap((r,j)=>Array.from({length:39},(_,i)=>i+43).filter(n=>mod(n-data.rootMidi,12)===r).map(n=>({n,cost:Math.abs(n-e.midi)+j*7})));
+     const others=[...pitches].filter(([role])=>role!==e.role).map(([,n])=>n);
+     let pick=candidates.filter(({n})=>others.every(x=>Math.abs(n-x)%12!==1&&n!==x)).sort((a,b)=>a.cost-b.cost)[0];
+     if(!pick)pick=candidates.sort((a,b)=>a.cost-b.cost)[0];
+     if(pick){pitches.set(e.role,pick.n);changed=true}
+   };
+   for(const e of entries){
+     if(e.role==='third'&&rel===5&&m.fn.includes('4')){voice(e,5);sus=true;continue}
+     if(e.role==='third'&&e.rel===5&&rel===4){voice(e,4);sus=false;if(e.i!=null)muted.add(e.i);continue}
+     if(e.role==='fifth'&&m===pmPrepModes.mh&&rel===8){voice(e,8);b13=true;continue}
+     if(e.role==='fifth'&&m===pmPrepModes.mh&&rel===7&&e.rel===8){voice(e,7);b13=false;if(e.i!=null)muted.add(e.i);continue}
+     if(e.i==null||!(mod(rel-e.rel,12)===1||mod(rel-e.rel,12)===11))continue;
+     muted.add(e.i);
+     const safe=[0,4,m===pmPrepModes.hex?8:7,10].filter(r=>![1,11].includes(mod(rel-r,12)));
+     if(safe.length)voice(e,e.role==='root'&&safe.includes(0)?0:safe.sort((a,b)=>Math.min(mod(a-e.rel,12),mod(e.rel-a,12))-Math.min(mod(b-e.rel,12),mod(e.rel-b,12)))[0],safe);
+   }
+   return {pitches,muted,sus,b13,changed};
+ }
+ function pmPrepApply(s,midi,at,index=null,replace=false){
+   const adj=pmPrepCorrection(s,midi);
+   for(const [role,n] of adj.pitches)s.slots.get(role)?.retune(n,at,replace);
+   return adj;
+ }
+ function pmPrepStop(){
+   ++pmPrepGeneration;
+   if(pmPrepSession){clearCues(pmPrepSession.timers);releaseList(pmPrepSession.melody);releaseList(pmPrepSession.voices);pmPrepSession=null}
+   if($('pmPrepPanel').open)pmPrepPaint();
+   else{pmFieldItems.forEach(el=>el.classList.remove('prep-target'));for(let i=0;i<7;i++)$('pmSceneHit'+i).classList.remove('prep-target')}
+ }
+ function pmPrepCancelPhrase(s){
+   clearCues(s.timers);releaseList(s.melody);pmPrepApply(s,null,audio.currentTime+.012,null,true);pmPrepPaint();
+ }
+ function pmPrepRevoice(s){
+   const at=audio.currentTime+.024,prior=Object.fromEntries(s.entries.map(e=>[e.role,e.midi])),reference=s.entries.map(e=>e.midi);
+   s.entries=pmPrepPlan(s.data,reference,prior);
+   const next=new Set(s.entries.map(e=>e.role));
+   for(const [r,v] of s.slots){if(next.has(r))continue;v.release(at);s.slots.delete(r);s.voices=s.voices.filter(x=>x!==v)}
+   s.entries.forEach(e=>{const v=s.slots.get(e.role);if(v)v.retune(e.midi,at,true);else{const voice=pmCreatePad({kind:e.role.startsWith('ext')?'extension':e.role,i:e.i},e.midi,at);s.slots.set(e.role,voice);s.voices.push(voice)}});
+   pmPrepPlans.set(s.key,Object.fromEntries(s.entries.map(e=>[e.role,e.midi])));
+ }
+ async function pmPrepEnsure(){
+   const data=pmPrepData();if(pmPrepSession?.key===data.key)return pmPrepSession;
+   const reference=pmPrepSession?.entries.map(e=>e.midi)||(pmActiveHarmony?[...pmPitchAssignments(pmActiveHarmony,null).pitches.values()]:null);
+   pmStop();const generation=++pmPrepGeneration;
+   try{
+     if(!await keysContext()||generation!==pmPrepGeneration||$('perspectivas').hidden||!$('pmPrepPanel').open)return null;
+     const at=audio.currentTime+.035,entries=pmPrepPlan(data,reference,reference?null:pmPrepPlans.get(data.key));
+     const s={key:data.key,data,entries,slots:new Map(),voices:[bassVoice(data.sourceBass,at)],melody:[],timers:[]};
+     entries.forEach(e=>{const v=pmCreatePad({kind:e.role.startsWith('ext')?'extension':e.role,i:e.i},e.midi,at);s.slots.set(e.role,v);s.voices.push(v)});
+     pmPrepPlans.set(data.key,Object.fromEntries(entries.map(e=>[e.role,e.midi])));pmPrepSession=s;pmPrepPaint();return s;
+   }catch(e){pmPrepStop();$('pmPrepStatus').textContent='Não foi possível iniciar o som.';return null}
+ }
+ function pmPrepPitch(data,i){
+   const m=data.mode,len=m.offset.length,j=i%len;
+   return data.rootMidi+m.offset[j]+(i===len||pmStack&&pmPrepIsExtension(m,j)?12:0);
+ }
+ async function pmPrepPlayMode(){
+   const s=await pmPrepEnsure();if(!s)return;
+   pmPrepCancelPhrase(s);const token=++pmPrepGeneration,m=s.data.mode,len=m.offset.length;
+   const asc=pmStack?[0,2,4,len-1,1,3,...(len===7?[5]:[])]:[...m.offset.keys(),len],order=[...asc,...asc.slice(0,-1).reverse()];
+   await prepareModalSamples(asc.map(i=>pmPrepPitch(s.data,i)));if(token!==pmPrepGeneration||pmPrepSession!==s)return;
+   let at=audio.currentTime+.13;
+   order.forEach((i,j)=>{
+     const midi=pmPrepPitch(s.data,i),last=j===order.length-1,length=last?1.14:j===asc.length-1?.53:.40;
+     const adj=pmPrepApply(s,midi,at-.016,i);s.melody.push(keyVoice(midi,at,length,.111,'melody',-.07+.14*i/len));
+     cue(s.timers,at,()=>{if(pmPrepSession===s&&token===pmPrepGeneration)pmPrepPaint(adj,i)});
+     at+=j===asc.length-1?.45:.344;
+     if(last){const end=at+.84;pmPrepApply(s,null,end);cue(s.timers,end,()=>{if(pmPrepSession===s&&token===pmPrepGeneration)pmPrepPaint()})}
+   });
+ }
+ async function pmPrepTap(i){
+   const s=await pmPrepEnsure();if(!s)return;pmPrepCancelPhrase(s);const token=++pmPrepGeneration,midi=pmPrepPitch(s.data,i);
+   await prepareModalSamples([midi]);if(pmPrepSession!==s||token!==pmPrepGeneration)return;
+   const at=audio.currentTime+.05,adj=pmPrepApply(s,midi,at-.016,i,true);
+   s.melody.push(keyVoice(midi,at,.78,.113,'melody',0));pmPrepPaint(adj,i);
+   cue(s.timers,at+1.06,()=>{if(pmPrepSession===s&&token===pmPrepGeneration){pmPrepApply(s,null,audio.currentTime,null,true);pmPrepPaint()}});
+ }
+ async function pmPrepToggle(i){
+   const s=await pmPrepEnsure();if(!s||!pmPrepIsExtension(s.data.mode,i))return;
+   ++pmPrepGeneration;pmPrepCancelPhrase(s);const set=s.data.added;if(set.has(i))set.delete(i);else set.add(i);
+   pmPrepRevoice(s);pmPrepRefresh(true);$('pmPrepStatus').textContent=s.data.mode.fn[i]+(set.has(i)?' incorporada':' retirada');
+ }
+ async function pmPrepResolve(){
+   let s=pmPrepSession;
+   if(!s){s=await pmPrepEnsure();if(!s)return;const token=++pmPrepGeneration;cue(s.timers,audio.currentTime+1.20,()=>{if(pmPrepSession===s&&pmPrepGeneration===token)pmPrepResolve()});return}
+   const d=s.data.target,center=s.data.destPos,reference=s.entries.map(e=>e.midi),label=(s.data.type==='sub'?'SubV7 ':'V7 ')+s.data.cat;
+   pmPrepStop();pmSelection=null;pmDegree=d;pmCenter=center;pmRenderField();pmRenderMode();
+   pmPlayPhrase(d,center,null,pmAutoScale,reference);pmFeedback(label+' → '+pmRow[d]+pmBaseSuffix(d),'good');
+ }
+ function pmPrepChange(type){
+   const wasPlaying=!!pmPrepSession;pmPrepStop();pmPrepType=type;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,type)[0];pmPrepRefresh(true);
+   if(wasPlaying)pmAutoScale?pmPrepPlayMode():pmPrepEnsure();
+ }
+ $('pmPrepPanel').addEventListener('toggle',()=>{if($('pmPrepPanel').open)pmPrepRefresh(true);else pmPrepStop()});
+ $('pmPrepTarget').onchange=()=>{pmPrepStop();pmPrepTarget=+$('pmPrepTarget').value;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,pmPrepType)[0];pmPrepRefresh(true)};
+ $('pmPrepDom').onclick=()=>pmPrepChange('dom');$('pmPrepSub').onclick=()=>pmPrepChange('sub');
+ $('pmPrepScale').onchange=()=>{const wasPlaying=!!pmPrepSession;pmPrepStop();pmPrepScaleKey=$('pmPrepScale').value;pmPrepRefresh(true);if(wasPlaying)pmAutoScale?pmPrepPlayMode():pmPrepEnsure()};
+ $('pmPrepListen').onclick=()=>{if(pmPrepSession)pmPrepStop();else pmPrepEnsure()};
+ $('pmPrepMode').onclick=pmPrepPlayMode;$('pmPrepResolve').onclick=pmPrepResolve;
+ $('pmPrepClear').onclick=()=>{const data=pmPrepData();data.added.clear();if(pmPrepSession){++pmPrepGeneration;pmPrepCancelPhrase(pmPrepSession);pmPrepRevoice(pmPrepSession)}pmPrepRefresh(true)};
+
  $('tabPerspectivas').onclick=()=>tab(6);
  pmReset();
 
