@@ -277,8 +277,8 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 
 
  <div class="quick-sound" role="group" aria-label="Acompanhamento">
-  <label for="hatToggle"><input id="hatToggle" type="checkbox"> Hi-hat</label>
-  <label for="kickToggle"><input id="kickToggle" type="checkbox"> Clique / surdo</label>
+  <label for="hatToggle"><input id="hatToggle" type="checkbox" checked> Hi-hat</label>
+  <label for="kickToggle"><input id="kickToggle" type="checkbox" checked> Clique / surdo</label>
  </div>
 </div>
 <details class="advanced audio-settings">
@@ -328,10 +328,10 @@ let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
 let microMode='shifted',loopParts=[];
 let ghostLevel=.62; // QUI/TI equilibrados
-let kickOn=false,kickLevel=.45,kickTone='both',kickBus=null;
+let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
-let hatLevels=HAT_SOURCE.slice(),hatOn=false,hatLevel=.55,hatBus=null,hatHighlighted=-1;
+let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatLevel=.55,hatBus=null,hatHighlighted=-1;
 const HAT_SHIFTS=[0,12,-17,-17];
 
 // Bumbo/surdo da matriz de referencia: apenas oito ataques em 16 passos.
