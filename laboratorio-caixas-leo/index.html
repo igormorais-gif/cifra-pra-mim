@@ -248,8 +248,8 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 </svg>
 <div class="practice-player" role="group" aria-label="Reprodução e andamento">
  <div class="transport"><button id="play" class="btn">▶ Tocar</button><button id="reset" class="btn alt" aria-label="Voltar ao início" title="Voltar ao início">↺</button></div>
- <div class="tempo-controls"><div class="bpm-box"><button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button><label for="bpm"><output id="bpmValue">70</output> BPM</label><button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button></div>
- <input id="bpm" type="range" min="55" max="160" step="1" value="70" aria-label="Andamento em BPM"></div>
+ <div class="tempo-controls"><div class="bpm-box"><button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button><label for="bpm"><output id="bpmValue">100</output> BPM</label><button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button></div>
+ <input id="bpm" type="range" min="55" max="160" step="1" value="100" aria-label="Andamento em BPM"></div>
 </div>
 <div id="status" class="status" aria-live="polite">Pronto para tocar</div>
 <div class="practice-options">
@@ -320,7 +320,7 @@ const POSITIONS=['1','e','&','a','2','e','&','a'];
 const E=id=>document.getElementById(id);
 const play=E('play'), reset=E('reset'), status=E('status');
 const bpmSlider=E('bpm'), bpmValue=E('bpmValue'), syncSlider=E('sync'), syncValue=E('syncValue');
-const DEFAULT_BPM=70;
+const DEFAULT_BPM=100;
 let bpm=DEFAULT_BPM, syncMs=0, ctx=null, samples=null, running=false, loading=false, raf=0, timer=0;
 let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
