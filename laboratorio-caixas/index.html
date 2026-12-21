@@ -171,7 +171,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .step.active .stroke,.step.active .count{text-shadow:none}
 .step .beat-number{display:none}
 .playhead-track{margin-top:7px;height:3px}
-.top-rhythm.rhythm-picker{padding:8px 12px 10px;border-bottom:1px solid #35363c}.practice-options{padding:10px 12px;display:grid;gap:9px;background:#17181d}
+.top-rhythm.rhythm-picker{padding:8px 12px 10px;border-bottom:1px solid #35363c}.practice-options{padding:3px 12px 6px;display:grid;gap:9px;background:#1a1b20}
 .option-heading{font-size:12px;font-weight:700;color:#c8c8d1;white-space:nowrap}
 .rhythm-picker{padding:0;border:0;display:grid;grid-template-columns:76px 1fr;align-items:center;gap:6px}
 .rhythm-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
@@ -179,7 +179,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .microtop{display:grid;grid-template-columns:76px 1fr;gap:6px}
 .micromodes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;width:100%}
 .quick-sound{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.quick-sound label{display:flex;align-items:center;gap:7px;flex:1 1 140px;font-size:12px;font-weight:700;background:#25262d;border:1px solid #393a43;border-radius:8px;padding:7px 9px;min-height:39px}
+.quick-sound label{display:flex;align-items:center;gap:7px;flex:0 0 auto;font-size:13px;font-weight:700;background:#25262d;border:1px solid #393a43;border-radius:8px;padding:5px 9px;min-height:34px;cursor:pointer}
 .quick-sound label>span{display:flex;gap:5px;align-items:baseline;flex-wrap:wrap}
 .quick-sound small{color:var(--ghost-note);font-size:10px;white-space:nowrap}
 .quick-sound input{accent-color:#f2c453;width:18px;height:18px;margin:0}
@@ -196,7 +196,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .hat-vol-sliders{margin-top:8px}.hat-group label.inactive{opacity:.45}
 .arrival-panel{padding:10px 12px;border:0;border-bottom:1px solid #35363c}.arrival-panel .microtop{margin-top:8px}.arrival-heading strong{font-size:14px}.arrival-syllable{color:var(--note-color,#f4f4f6)}
 .foot{font-size:10px;margin:9px 3px 0}
-@media(max-width:450px){.shell{padding:9px 7px 18px}.stage{height:clamp(215px,35vh,290px)}.practice-player{gap:8px;padding:8px 8px 3px}.transport .btn{min-width:85px;padding:9px 8px;font-size:13px}.transport .btn.alt{min-width:35px}.bpm-box{gap:5px}.bpm-box button{width:31px}.tempo-board{padding:8px 8px 10px}.step{min-height:48px}.top-rhythm.rhythm-picker{padding:6px 9px 8px}.practice-options{padding:8px 9px}.rhythm-picker,.microtop{grid-template-columns:70px 1fr}.rhythm-buttons button,.micromodes button{font-size:11px}.grade-heading>span{font-size:9px}.quick-sound label{flex-basis:132px;padding:6px 8px}.advanced-content{padding:0 10px 10px}}
+@media(max-width:450px){.shell{padding:9px 7px 18px}.stage{height:clamp(215px,35vh,290px)}.practice-player{gap:8px;padding:8px 8px 3px}.transport .btn{min-width:85px;padding:9px 8px;font-size:13px}.transport .btn.alt{min-width:35px}.bpm-box{gap:5px}.bpm-box button{width:31px}.tempo-board{padding:8px 8px 10px}.step{min-height:48px}.top-rhythm.rhythm-picker{padding:6px 9px 8px}.practice-options{padding:3px 8px 6px}.rhythm-picker,.microtop{grid-template-columns:70px 1fr}.rhythm-buttons button,.micromodes button{font-size:11px}.grade-heading>span{font-size:9px}.quick-sound label{padding:5px 8px}.advanced-content{padding:0 10px 10px}}
 </style></head><body><main class="shell"><h1>Laboratório de caixas</h1>
 <section class="panel" aria-label="Prática de caixa">
 <svg class="stage" viewBox="0 0 690 620" role="img" aria-label="Caixa vista de cima com duas baquetas tocadas em movimento independente">
@@ -252,6 +252,12 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
  <input id="bpm" type="range" min="55" max="160" step="1" value="70" aria-label="Andamento em BPM"></div>
 </div>
 <div id="status" class="status" aria-live="polite">Pronto para tocar</div>
+<div class="practice-options">
+ <div class="quick-sound" role="group" aria-label="Acompanhamento">
+  <label for="hatToggle"><input id="hatToggle" type="checkbox" checked> Hi-hat</label>
+  <label for="kickToggle"><input id="kickToggle" type="checkbox" checked> Clique / surdo</label>
+ </div>
+</div>
 <section class="rhythm-picker top-rhythm" aria-label="Escolher a levada de caixa">
   <div class="option-heading">Levada</div>
   <div class="rhythm-buttons" role="group" aria-label="Selecionar levada">
@@ -273,14 +279,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
   <div id="arrivalRows" class="arrival-rows"></div><div id="arrivalLive" class="arrival-live" aria-live="off">Toque para acompanhar.</div><p id="arrivalCaption" class="arrival-caption"></p>
   <details class="nested-details microdetails"><summary>Tempos e dinâmica dos 16 golpes</summary><div class="microgrid" id="microSliders"></div><div class="micro-ruler"><span>Caixa: <b>0 · +12 · −17 · −17 ms</b></span><span>Surdo: <b>0 · −8 · 0 · −17 · 0 · −17 · 0 · 0 ms</b></span></div></details>
  </section>
-<div class="practice-options">
-
-
- <div class="quick-sound" role="group" aria-label="Acompanhamento">
-  <label for="hatToggle"><input id="hatToggle" type="checkbox" checked> Hi-hat</label>
-  <label for="kickToggle"><input id="kickToggle" type="checkbox" checked> Clique / surdo</label>
- </div>
-</div>
 <details class="advanced audio-settings">
  <summary>Mixagem e ajustes de áudio</summary>
  <div class="advanced-content">
