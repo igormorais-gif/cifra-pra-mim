@@ -585,6 +585,57 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
 #perspectivas .pm-prep-foot{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:30px;margin:4px 0;color:#77505c;font-size:10px}
 #perspectivas #pmPrepClear{min-height:27px;padding:3px 6px;font-size:10px;background:none;box-shadow:none;border:1px solid #dbcbd0;white-space:nowrap}
 #perspectivas #pmPrepClear:disabled{opacity:.4}
+/* Outer preparation orbit. The same diatonic geometry is retained in the
+   inner circle, and its original size is available with the orbit hidden. */
+#perspectivas .pm-orbit-options{display:flex;align-items:center;justify-content:center;gap:8px;margin:3px 0 3px}
+#perspectivas #pmOrbitToggle{min-height:29px;padding:3px 10px;border:1px solid #d9c5cb;border-radius:99px;background:#fffdf9;color:#703346;font-size:11px;font-weight:750;white-space:nowrap;box-shadow:none}
+#perspectivas #pmOrbitToggle[aria-pressed=true]{background:#f6e6e9;border-color:#a4495e;color:#782d41}
+#perspectivas .pm-orbit-key{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:700;color:#72535c}
+#perspectivas .pm-orbit-key span{display:flex;align-items:center;gap:3px}
+#perspectivas .pm-orbit-key i{width:12px;height:12px;border-radius:50%;display:inline-block}
+#perspectivas .pm-orbit-key .dom{background:#a13c52;border:1px solid #832d44}
+#perspectivas .pm-orbit-key .sub{background:#fff5f4;border:1px dashed #a13c52}
+#perspectivas .pm-wheel[data-preps=true]{max-width:550px;background:radial-gradient(circle at 50% 50%,#f0eff3 0%,#fffdf9 56%,#fdf4f1 80%,#fffdf9 100%);margin:0 auto}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node{width:13.1%;gap:1px;line-height:1.04}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="0"]{width:15.6%}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-grade{font-size:clamp(8px,2.3vw,12px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-chord{font-size:clamp(10px,2.8vw,15px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-mode{font-size:clamp(8px,2.25vw,12px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="6"] .pm-wheel-grade{font-size:clamp(7px,1.85vw,10px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="6"] .pm-wheel-chord{font-size:clamp(8px,2.25vw,12px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="0"] .pm-wheel-grade{font-size:clamp(11px,3.2vw,17px)}
+#perspectivas .pm-wheel[data-preps=true] .pm-spoke,#perspectivas .pm-wheel[data-preps=true][data-origin]:not([data-origin="0"]) .pm-spoke{width:clamp(34px,9.4%,50px);gap:1px}
+#perspectivas .pm-wheel[data-preps=true] .pm-route,#perspectivas .pm-wheel[data-preps=true][data-origin]:not([data-origin="0"]) .pm-route{height:clamp(18px,4.8vw,26px);font-size:clamp(9px,2.3vw,12px);column-gap:1px;padding:0 2px}
+#perspectivas .pm-prep-orbit-node{position:absolute;left:var(--x);top:var(--y);width:9.4%;aspect-ratio:1;min-width:0;min-height:0;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:1px;line-height:1;white-space:nowrap;z-index:4;pointer-events:auto;touch-action:manipulation;transition:transform .18s,box-shadow .18s,background .18s,opacity .18s;box-shadow:0 2px 5px #67334014}
+#perspectivas .pm-prep-orbit-node[data-type=dom]{background:#a13c52;color:#fff;border:1.5px solid #fdf4f4}
+#perspectivas .pm-prep-orbit-node[data-type=sub]{background:#fff5f4;color:#813247;border:1.5px dashed #a13c52}
+#perspectivas .pm-prep-orbit-node small{font-size:clamp(7px,1.85vw,10px);font-weight:750;letter-spacing:-.035em}
+#perspectivas .pm-prep-orbit-node strong{font-size:clamp(10px,2.72vw,15px);font-weight:850;letter-spacing:-.055em}
+#perspectivas .pm-prep-orbit-node[data-type=sub][data-target="0"] small{font-size:clamp(6.5px,1.65vw,9px)}
+#perspectivas .pm-prep-orbit-node[aria-pressed=true]{transform:translate(-50%,-50%) scale(1.14);z-index:6;box-shadow:0 0 0 2px #fffdf9,0 0 0 4px #9d344a,0 5px 13px #a335534d;background:#8d2b42;color:#fff;border-color:#fff}
+#perspectivas .pm-prep-orbit-node:focus-visible{outline:2px solid #38334a;outline-offset:2px}
+#perspectivas .pm-prep-edge{opacity:.72;transition:opacity .2s,stroke-width .2s}
+#perspectivas .pm-prep-edge[data-target="0"]{opacity:.26}
+#perspectivas .pm-prep-edge.selected{opacity:1;stroke-width:4}
+#perspectivas[data-prep-focused=true] .pm-prep-edge:not(.selected){opacity:.18}
+#perspectivas[data-prep-focused=true] .pm-prep-orbit-node:not([aria-pressed=true]){opacity:.67}
+#perspectivas[data-prep-focused=true] #pmSpokeLines,#perspectivas[data-prep-focused=true] .pm-spoke{visibility:hidden;pointer-events:none}
+#perspectivas[data-prep-focused=true] .pm-wheel-node.current:not(.prep-target){outline:none;box-shadow:none}
+#perspectivas[data-prep-focused=true] .pm-wheel-node.prep-target{outline:2.5px solid #9d344a;outline-offset:3px;box-shadow:0 0 0 6px #a13c5222}
+#perspectivas[data-prep-focused=true] #pmCurrent,#perspectivas[data-prep-focused=true] .pm-play-tools,#perspectivas[data-prep-focused=true] #pmNotes,#perspectivas[data-prep-focused=true] #pmRegularGuide,#perspectivas[data-prep-focused=true] #pmRegularGesture{display:none!important}
+#perspectivas #pmPrepPanel{margin:6px 3px 10px;border:0;background:transparent;overflow:visible}
+#perspectivas #pmPrepPanel .pm-prep-body{padding:0}
+#perspectivas #pmPrepPanel summary{padding:6px 4px;color:#6b3344;font-size:12px}
+#perspectivas #pmPrepPanel summary span{font-size:10px}
+#perspectivas #pmPrepPanel .pm-prep-target,#perspectivas #pmPrepPanel .pm-prep-choices{display:none}
+#perspectivas #pmPrepPanel .pm-prep-path{margin-top:3px}
+#perspectivas #pmPrepPanel .pm-prep-source,#perspectivas #pmPrepPanel .pm-prep-dest{min-height:62px}
+#perspectivas #pmPrepPanel .pm-prep-dest{border:0;box-shadow:none;cursor:pointer}
+#perspectivas #pmPrepPanel .pm-prep-dest:focus-visible{outline:2px solid #9d344a;outline-offset:2px}
+#perspectivas #pmPrepPanel .pm-prep-source strong,#perspectivas #pmPrepPanel .pm-prep-dest strong{font-size:clamp(18px,5vw,28px)}
+#perspectivas #pmPrepPanel .pm-gesture-hint{margin-bottom:3px}
+@media(max-width:360px){#perspectivas .pm-wheel[data-preps=true] .pm-wheel-mode{font-size:7.5px}#perspectivas .pm-wheel[data-preps=true] .pm-wheel-node[data-degree="6"] .pm-wheel-grade{font-size:6.5px}#perspectivas .pm-prep-orbit-node small{font-size:6.5px}}
+@media(prefers-reduced-motion:reduce){#perspectivas .pm-prep-orbit-node,#perspectivas .pm-prep-edge{transition:none}}
 </style></head><body><main><header class="lab-heading"><h1>Laboratório de Intervalos Musicais</h1><p class="lab-byline">Por Igor Morais</p></header>
 <nav><button id="tabMap" class="active">1. Mapeamento</button><button id="tabEx">2. Praticando Intervalos</button><button id="tabGame">3. Jogo da Velha (Acordes)</button><button id="tabEar">4. Internalizando Intervalos</button><button id="tabCadeI">5. Cadê o I?</button><button id="tabPista">6. Pista Intervalar (<em>Game</em>)</button><button id="tabPerspectivas">7. Perspectivas Modais</button><button id="tabModalGame">8. Perspectivas Modais (<em>Game</em>)</button></nav>
 <section id="map">
@@ -784,11 +835,14 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
  <div class="pm-tools"><label for="pmKey">Tonalidade <select id="pmKey"></select></label><button id="pmStart" class="pm-start">▶ Ouvir Jônio</button></div>
  <div class="pm-board">
   <div class="pm-wheel-hint-line"><p id="pmWheelHint" class="pm-wheel-hint">A partir de I7M · Jônio</p><button type="button" id="pmRecenterBass" hidden aria-label="Recentrar explicitamente a oitava do baixo atual">↕ Recentrar</button></div>
-  <div class="pm-wheel" id="pmWheel" aria-label="Roda de escuta do campo harmônico">
+  <div class="pm-orbit-options"><button type="button" id="pmOrbitToggle" aria-pressed="true" aria-label="Mostrar ou ocultar órbita de dominantes e SubV7">Preparações</button><div class="pm-orbit-key" id="pmOrbitKey"><span><i class="dom"></i> V7</span><span><i class="sub"></i> SubV7</span></div></div>
+  <div class="pm-wheel" id="pmWheel" aria-label="Roda de escuta do campo harmônico e suas preparações">
     <svg class="pm-wheel-svg" viewBox="0 0 460 460" aria-hidden="true">
      <defs><linearGradient id="pmTravelGradient" gradientUnits="userSpaceOnUse" x1="230" y1="230" x2="230" y2="42"><stop id="pmTrailFrom" offset="0" stop-color="#303E92"/><stop id="pmTrailTo" offset="1" stop-color="#F3BE83"/></linearGradient></defs>
      <circle cx="230" cy="230" r="188" fill="none" stroke="#c9c7ce" stroke-width="1.6" stroke-dasharray="3 6"/>
      <circle cx="230" cy="230" r="155" fill="none" stroke="#e8e4db" stroke-width="1" stroke-dasharray="1 7"/>
+     <circle id="pmOuterRing" cx="230" cy="230" r="268" fill="none" stroke="#d7b5ba" stroke-width="1.4" stroke-dasharray="3 6"/>
+     <g id="pmPrepEdges"></g>
      <g id="pmSpokeLines"></g>
      <path id="pmTravelLine" d="M230 230 L230 230" fill="none" stroke="url(#pmTravelGradient)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
     </svg>
@@ -796,24 +850,7 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
     <svg class="pm-wheel-overlay" viewBox="0 0 460 460" aria-hidden="true"><circle id="pmTravelerHalo" cx="230" cy="230" r="10" fill="#fffdf9" opacity="0"/><circle id="pmTraveler" cx="230" cy="230" r="6" fill="#303E92" stroke="#fffdf9" stroke-width="2" opacity="0"/></svg>
   </div>
   <div class="pm-wheel-legend"><span class="pm-legend-up">Acima <b>↑</b></span><span class="pm-legend-down">Abaixo <b>↓</b></span></div>
-<details id="pmPrepPanel" class="pm-prep">
-  <summary>Preparações harmônicas <span>V7 · SubV7</span></summary>
-  <div class="pm-prep-body">
-    <label class="pm-prep-target" for="pmPrepTarget">Preparar <select id="pmPrepTarget" aria-label="Grau de resolução"></select></label>
-    <div class="pm-prep-choices" role="group" aria-label="Escolha da preparação">
-      <button type="button" id="pmPrepDom" aria-pressed="true"><small id="pmPrepDomLabel">Dominante</small><strong id="pmPrepDomChord">G7</strong></button>
-      <button type="button" id="pmPrepSub" aria-pressed="false"><small id="pmPrepSubLabel">SubV7</small><strong id="pmPrepSubChord">Db7</strong></button>
-    </div>
-    <div class="pm-prep-path" aria-label="Percurso harmônico">
-      <div class="pm-prep-source"><small id="pmPrepClass"></small><strong id="pmPrepChord"></strong></div><div class="pm-prep-arrow"><small id="pmPrepInterval"></small><span id="pmPrepArrow">⟶</span></div><div class="pm-prep-dest"><small id="pmPrepDestDegree"></small><strong id="pmPrepDestChord"></strong></div>
-    </div>
-    <label class="pm-prep-mode" for="pmPrepScale">Escala <select id="pmPrepScale" aria-label="Escala do dominante"></select></label>
-    <div id="pmPrepNotes" class="pm-notes" aria-label="Notas da preparação"></div>
-    <div class="pm-prep-tools"><button type="button" id="pmPrepListen">♪ Ouvir acorde</button><button type="button" id="pmPrepMode">▶ Ouvir modo</button><button type="button" id="pmPrepResolve">Resolver →</button></div>
-    <div class="pm-prep-foot"><span id="pmPrepStatus" role="status" aria-live="polite"></span><button type="button" id="pmPrepClear" disabled>Limpar acorde</button></div>
-    <div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
-  </div>
-</details>
+
   <div class="pm-landscape" aria-label="O mesmo percurso na paisagem harmônica">
       <div class="pm-landscape-head"><span id="pmSceneCaption">Campo harmônico</span><strong id="pmSceneInterval"></strong></div>
       <svg class="ci-scene pm-house-scene" viewBox="0 0 540 262" role="group" id="pmHouseScene" aria-label="Paisagem harmônica: casa, jardim e longe de casa">
@@ -941,7 +978,26 @@ nav button{white-space:normal;line-height:1.22;align-self:stretch;text-wrap:bala
    <div id="pmCurrent" class="pm-current"><div class="pm-current-left"><small id="pmDegree">I7M</small><button type="button" id="pmBaseToggle" class="pm-base-toggle" aria-label="Trocar o acorde de base entre sétima maior e sexta"><strong id="pmChord">C7M</strong><span id="pmBaseSwitchMark" aria-hidden="true">⇄ 6</span></button><span id="pmMode">Jônio</span></div><div class="pm-current-right"><small id="pmAccomp"></small><div id="pmNoteInfo" hidden><small id="pmFocusKind"></small><strong id="pmFocusFn"></strong></div><span id="pmMelodyDirection" role="status" aria-live="polite"></span><button id="pmClearChord" type="button" disabled aria-label="Limpar extensões do acorde atual">Limpar acorde</button></div></div>
   <div class="modal-reading-head pm-reading-head"><div class="modal-reading-switch" role="group" aria-label="Leitura das notas"><button id="pmReadRelative" aria-pressed="false">Dó móvel</button><button id="pmReadReal" aria-pressed="true">Notas reais</button></div></div>
   <div class="pm-play-tools" role="group" aria-label="Escuta do modo atual"><button id="pmChordHold" aria-pressed="false">♪ Ouvir acorde</button><button id="pmReplay">▶ Ouvir modo</button></div>
-   <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmAutoScale" type="checkbox" checked> Ouvir escala</label><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
+   <div class="pm-listen-options" role="group" aria-label="Opções da escuta"><label><input id="pmAutoScale" type="checkbox" checked> Ouvir escala</label><label><input id="pmVertical" type="checkbox" checked> Adaptação vertical</label><label><input id="pmStack" type="checkbox"> Sobrepor modos</label></div><div id="pmNotes" class="pm-notes" aria-label="Toque as notas do modo"></div><div id="pmRegularGuide" class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div><div id="pmRegularGesture" class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
+<details id="pmPrepPanel" class="pm-prep" hidden>
+  <summary>Preparação selecionada <span>Fechar</span></summary>
+  <div class="pm-prep-body">
+    <label class="pm-prep-target" for="pmPrepTarget">Preparar <select id="pmPrepTarget" aria-label="Grau de resolução"></select></label>
+    <div class="pm-prep-choices" role="group" aria-label="Escolha da preparação">
+      <button type="button" id="pmPrepDom" aria-pressed="true"><small id="pmPrepDomLabel">Dominante</small><strong id="pmPrepDomChord">G7</strong></button>
+      <button type="button" id="pmPrepSub" aria-pressed="false"><small id="pmPrepSubLabel">SubV7</small><strong id="pmPrepSubChord">Db7</strong></button>
+    </div>
+    <div class="pm-prep-path" aria-label="Percurso harmônico">
+      <div class="pm-prep-source"><small id="pmPrepClass"></small><strong id="pmPrepChord"></strong></div><div class="pm-prep-arrow"><small id="pmPrepInterval"></small><span id="pmPrepArrow">⟶</span></div><button type="button" class="pm-prep-dest" id="pmPrepDestCard" aria-label="Resolver no grau indicado"><small id="pmPrepDestDegree"></small><strong id="pmPrepDestChord"></strong></button>
+    </div>
+    <label class="pm-prep-mode" for="pmPrepScale">Escala <select id="pmPrepScale" aria-label="Escala do dominante"></select></label>
+    <div id="pmPrepNotes" class="pm-notes" aria-label="Notas da preparação"></div>
+    <div class="pm-prep-tools"><button type="button" id="pmPrepListen">♪ Ouvir acorde</button><button type="button" id="pmPrepMode">▶ Ouvir modo</button><button type="button" id="pmPrepResolve">Resolver →</button></div>
+    <div class="pm-prep-foot"><span id="pmPrepStatus" role="status" aria-live="polite"></span><button type="button" id="pmPrepClear" disabled>Limpar acorde</button></div>
+    <div class="pm-notes-caption pm-note-guide"><span>NA · acorde &nbsp; NT · tensão &nbsp; ND · disponível &nbsp; NE · evitada</span><span>• Característica</span></div>
+    <div class="pm-gesture-hint">Toque para ouvir · segure para incorporar ou retirar</div>
+  </div>
+</details>
   <p id="pmFeedback" class="pm-feedback" role="status" aria-live="polite"></p>
  </div>
 </section>
@@ -2258,6 +2314,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmRecenterBass').hidden=pmCenter===pmCanonicalCenter(pmDegree);
  }
  function pmRecenterBass(){
+   if(pmPrepFocused())pmPrepExit();
    const wasPlaying=pmPlaying;
    pmStop();pmCenter=pmCanonicalCenter(pmDegree);pmSelection=null;
    pmRenderField();pmRenderMode();pmRenderControls();
@@ -2288,18 +2345,20 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return {origin:o,center:o+step,rebased:o!==origin};
  }
  function pmSelectRoute(d,dir){
+   if(pmPrepDestinationClick(d))return;
    const from=pmDegree;if(d===from)return pmPlayPhrase();
    const label=pmInterval(from,d,dir),route=pmPlanRoute(from,pmCenter,d,dir);
    pmSelection={from,d,dir,label};
    pmPlayPhrase(d,route.center,{label,dir,origin:route.origin,rebased:route.rebased});
  }
- function pmSelectNode(i){if(i===pmDegree)pmPlayPhrase();else pmSelectRoute(i,1)}
+ function pmSelectNode(i){if(pmPrepDestinationClick(i))return;if(i===pmDegree)pmPlayPhrase();else pmSelectRoute(i,1)}
  function pmSceneDirection(from,to){
    // Among the two diatonic directions, choose a second, third or fourth.
    // At the tritone, prefer the augmented fourth over the diminished fifth.
    return mod(to-from,7)<=3?1:-1;
  }
  function pmSelectScene(i){
+   if(pmPrepDestinationClick(i))return;
    if(i===pmDegree)return pmPlayPhrase();
    pmSelectRoute(i,pmSceneDirection(pmDegree,i));
  }
@@ -2326,6 +2385,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return 'M'+sx+' '+sy+' L'+lx+' '+ly+' L'+ex+' '+ey;
  }
  function pmRenderField(){
+   pmApplyOrbitViewport();
    const field=$('pmField');field.replaceChildren();
    const lines=$('pmSpokeLines');lines.replaceChildren();pmRouteItems=[];
    const from=pmDegree,[sx,sy]=pmOrbit[from];
@@ -2334,7 +2394,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmFieldItems=pmAllDegrees.map((d,i)=>{
      const el=document.createElement('button');el.type='button';el.className='pm-wheel-node';el.dataset.degree=i;el.style.setProperty('--f',d.color);el.style.setProperty('--i',d.ink);
      const [x,y]=pmOrbit[i];
-     el.style.setProperty('--x',x/460*100+'%');el.style.setProperty('--y',y/460*100+'%');
+     el.style.setProperty('--x',pmOrbitPercentage(x));el.style.setProperty('--y',pmOrbitPercentage(y));
      for(const [cl,val] of [['pm-wheel-grade',pmDegreeLabel(i)],['pm-wheel-chord',pmRow[i]+pmBaseSuffix(i)],['pm-wheel-mode',modes[i]]]){
        const span=document.createElement('span');span.className=cl;span.textContent=val;el.append(span);
      }
@@ -2350,7 +2410,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
        const route=document.createElement('div');route.className='pm-spoke';
        route.style.setProperty('--f',d.color);route.style.setProperty('--i',d.ink);
        const [rx,ry]=pmRoutePoint(from,i);
-       route.style.setProperty('--x',rx/460*100+'%');route.style.setProperty('--y',ry/460*100+'%');
+       route.style.setProperty('--x',pmOrbitPercentage(rx));route.style.setProperty('--y',pmOrbitPercentage(ry));
        for(const dir of [1,-1]){
          const label=pmInterval(from,i,dir),b=document.createElement('button');b.type='button';b.className='pm-route';b.dataset.direction=dir>0?'up':'down';
          b.setAttribute('aria-label',pmIntervalName(label)+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(i)+' · '+modes[i]);b.setAttribute('aria-pressed','false');
@@ -2361,7 +2421,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      }
      return el;
    });
-   pmPaintWheel();pmPrepRefresh();
+   pmRenderPrepOrbit();pmPaintWheel();pmPrepRefresh();
  }
  function pmPaintWheel(){
    pmFieldItems.forEach((el,i)=>{
@@ -2372,6 +2432,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
      el.setAttribute('aria-label',pmDegreeLabel(i)+' · '+(relative?'C'+pmBaseSuffix(i)+' · '+modes[i]:pmRow[i]+pmBaseSuffix(i)+' · '+modes[i])+(i!==pmDegree?' · ouvir intervalo ascendente':pmAutoScale?' · ouvir modo':' · ouvir acorde'));
    });
    pmRouteItems.forEach(({from,d,dir,b})=>b.setAttribute('aria-label',pmIntervalName(pmInterval(from,d,dir))+(dir>0?' acima':' abaixo')+' · '+pmDegreeLabel(d)+' · '+modes[d]));
+   pmPaintPrepOrbit();
  }
  function pmPaintReading(){
    const data=pmAllDegrees[pmDegree];
@@ -2428,6 +2489,7 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    $('pmStart').setAttribute('aria-pressed',String(pmPlaying));
    $('pmChordHold').textContent=pmManual&&pmPlaying?'■ Parar acorde':pmPlaying?'♪ Só acorde':'♪ Ouvir acorde';
    $('pmChordHold').setAttribute('aria-pressed',String(pmManual&&pmPlaying));
+   if(pmPrepFocused()){$('pmStart').textContent=pmPrepSession?'■ Parar':'▶ Ouvir preparação';$('pmStart').setAttribute('aria-pressed',String(!!pmPrepSession))}
  }
  function pmPaintScene(){
    for(let i=0;i<7;i++){
@@ -2915,9 +2977,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const opt=document.createElement('option');opt.value=row[0];opt.textContent=noteName(row[0])+' maior';$('pmKey').append(opt);
  }
  $('pmKey').value='C';$('pmKey').onchange=()=>{
-   pmStop();pmRow=harmony.find(row=>row[0]===$('pmKey').value)||harmony[0];pmBase=modalRoot(pmRow[0]);pmReset();
+   if(pmPrepFocused())pmPrepExit();pmStop();pmRow=harmony.find(row=>row[0]===$('pmKey').value)||harmony[0];pmBase=modalRoot(pmRow[0]);pmReset();
  };
- $('pmStart').onclick=()=>{if(pmPlaying)pmStop();else pmPlayPhrase()};
+ $('pmStart').onclick=()=>{if(pmPrepFocused()){if(pmPrepSession)pmPrepStop();else if(pmAutoScale)pmPrepPlayMode();else pmPrepEnsure();return}if(pmPlaying)pmStop();else pmPlayPhrase()};
  $('pmClearChord').onclick=pmClearCurrentChord;
  $('pmBaseToggle').onclick=pmToggleMajorSixth;
  $('pmRecenterBass').onclick=pmRecenterBass;
@@ -3051,6 +3113,15 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
  function pmPrepPaint(adjust=null,index=null){
    const data=pmPrepData(),active=pmPrepSession?.key===data.key;
    $('pmPrepPanel').dataset.playing=String(active);
+   pmPaintPrepOrbit();pmRenderControls();
+   if(pmPrepFocused()){
+     $('pmWheelHint').textContent=pmPrepSymbol(data,false,adjust)+' → '+pmRow[data.target]+pmBaseSuffix(data.target)+' · '+data.cat;
+     $('pmRecenterBass').hidden=true;
+     $('pmSceneCaption').textContent=(data.type==='sub'?'SubV7 ':'V7 ')+data.cat+' · '+pmPrepSymbol(data,false,adjust);
+     $('pmSceneInterval').textContent='→ '+pmRow[data.target]+pmBaseSuffix(data.target);
+     pmFieldItems[data.target]?.setAttribute('aria-label','Resolver em '+pmRow[data.target]+pmBaseSuffix(data.target));
+     $('pmSceneHit'+data.target).setAttribute('aria-label','Resolver em '+pmRow[data.target]+pmBaseSuffix(data.target));
+   }
    pmFieldItems.forEach((el,i)=>el.classList.toggle('prep-target',$('pmPrepPanel').open&&i===data.target));
    for(let i=0;i<7;i++)$('pmSceneHit'+i).classList.toggle('prep-target',$('pmPrepPanel').open&&i===data.target);
    $('pmPrepChord').textContent=pmPrepSymbol(data,modalReading==='relative',adjust);
@@ -3130,13 +3201,14 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    return adj;
  }
  function pmPrepStop(){
-   ++pmPrepGeneration;
+   pmPrepCancelFlight();++pmPrepGeneration;
    if(pmPrepSession){clearCues(pmPrepSession.timers);releaseList(pmPrepSession.melody);releaseList(pmPrepSession.voices);pmPrepSession=null}
    if($('pmPrepPanel').open)pmPrepPaint();
    else{pmFieldItems.forEach(el=>el.classList.remove('prep-target'));for(let i=0;i<7;i++)$('pmSceneHit'+i).classList.remove('prep-target')}
+   pmPaintPrepOrbit();pmRenderControls();
  }
  function pmPrepCancelPhrase(s){
-   clearCues(s.timers);releaseList(s.melody);pmPrepApply(s,null,audio.currentTime+.012,null,true);pmPrepPaint();
+   pmPrepCancelFlight();clearCues(s.timers);releaseList(s.melody);pmPrepApply(s,null,audio.currentTime+.012,null,true);pmPrepPaint();
  }
  function pmPrepRevoice(s){
    const at=audio.currentTime+.024,prior=Object.fromEntries(s.entries.map(e=>[e.role,e.midi])),reference=s.entries.map(e=>e.midi);
@@ -3146,9 +3218,9 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    s.entries.forEach(e=>{const v=s.slots.get(e.role);if(v)v.retune(e.midi,at,true);else{const voice=pmCreatePad({kind:e.role.startsWith('ext')?'extension':e.role,i:e.i},e.midi,at);s.slots.set(e.role,voice);s.voices.push(voice)}});
    pmPrepPlans.set(s.key,Object.fromEntries(s.entries.map(e=>[e.role,e.midi])));
  }
- async function pmPrepEnsure(){
+ async function pmPrepEnsure(referenceOverride=null){
    const data=pmPrepData();if(pmPrepSession?.key===data.key)return pmPrepSession;
-   const reference=pmPrepSession?.entries.map(e=>e.midi)||(pmActiveHarmony?[...pmPitchAssignments(pmActiveHarmony,null).pitches.values()]:null);
+   const reference=(Array.isArray(referenceOverride)?referenceOverride:null)||pmPrepSession?.entries.map(e=>e.midi)||(pmActiveHarmony?[...pmPitchAssignments(pmActiveHarmony,null).pitches.values()]:null);
    pmStop();const generation=++pmPrepGeneration;
    try{
      if(!await keysContext()||generation!==pmPrepGeneration||$('perspectivas').hidden||!$('pmPrepPanel').open)return null;
@@ -3162,8 +3234,8 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    const m=data.mode,len=m.offset.length,j=i%len;
    return data.rootMidi+m.offset[j]+(i===len||pmStack&&pmPrepIsExtension(m,j)?12:0);
  }
- async function pmPrepPlayMode(){
-   const s=await pmPrepEnsure();if(!s)return;
+ async function pmPrepPlayMode(referenceOverride=null){
+   const s=await pmPrepEnsure(referenceOverride);if(!s)return;
    pmPrepCancelPhrase(s);const token=++pmPrepGeneration,m=s.data.mode,len=m.offset.length;
    const asc=pmStack?[0,2,4,len-1,1,3,...(len===7?[5]:[])]:[...m.offset.keys(),len],order=[...asc,...asc.slice(0,-1).reverse()];
    await prepareModalSamples(asc.map(i=>pmPrepPitch(s.data,i)));if(token!==pmPrepGeneration||pmPrepSession!==s)return;
@@ -3189,23 +3261,137 @@ else if(['#internalizando','#descendentes'].includes(location.hash)){tab(3);draw
    pmPrepRevoice(s);pmPrepRefresh(true);$('pmPrepStatus').textContent=s.data.mode.fn[i]+(set.has(i)?' incorporada':' retirada');
  }
  async function pmPrepResolve(){
-   let s=pmPrepSession;
-   if(!s){s=await pmPrepEnsure();if(!s)return;const token=++pmPrepGeneration;cue(s.timers,audio.currentTime+1.20,()=>{if(pmPrepSession===s&&pmPrepGeneration===token)pmPrepResolve()});return}
-   const d=s.data.target,center=s.data.destPos,reference=s.entries.map(e=>e.midi),label=(s.data.type==='sub'?'SubV7 ':'V7 ')+s.data.cat;
-   pmPrepStop();pmSelection=null;pmDegree=d;pmCenter=center;pmRenderField();pmRenderMode();
-   pmPlayPhrase(d,center,null,pmAutoScale,reference);pmFeedback(label+' → '+pmRow[d]+pmBaseSuffix(d),'good');
+   if(pmPrepResolving||!pmPrepFocused())return;
+   let session=pmPrepSession;
+   if(!session){session=await pmPrepEnsure();if(!session)return}
+   if(pmPrepSession!==session||!pmPrepFocused())return;
+   pmPrepCancelPhrase(session);pmPrepResolving=true;const token=++pmPrepGeneration;
+   const data=session.data,d=data.target,center=data.destPos,reference=session.entries.map(e=>e.midi),label=(data.type==='sub'?'SubV7 ':'V7 ')+data.cat;
+   pmPrepAnimateArrival(data,token);
+   $('pmPrepStatus').textContent='Resolvendo…';
+   cue(session.timers,audio.currentTime+pmBeat,()=>{
+     if(pmPrepSession!==session||pmPrepGeneration!==token)return;
+     pmPrepExit();pmClearTravel();pmSelection=null;pmDegree=d;pmCenter=center;pmRenderField();pmRenderMode();
+     pmPlayPhrase(d,center,null,pmAutoScale,reference);pmFeedback(label+' → '+pmRow[d]+pmBaseSuffix(d),'good');
+   });
  }
  function pmPrepChange(type){
    const wasPlaying=!!pmPrepSession;pmPrepStop();pmPrepType=type;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,type)[0];pmPrepRefresh(true);
    if(wasPlaying)pmAutoScale?pmPrepPlayMode():pmPrepEnsure();
  }
- $('pmPrepPanel').addEventListener('toggle',()=>{if($('pmPrepPanel').open)pmPrepRefresh(true);else pmPrepStop()});
+ $('pmPrepPanel').addEventListener('toggle',()=>{if(pmPrepFocused())pmPrepRefresh(true);else if(!$('pmPrepPanel').hidden)pmPrepExit()});
  $('pmPrepTarget').onchange=()=>{pmPrepStop();pmPrepTarget=+$('pmPrepTarget').value;pmPrepScaleKey=pmPrepModeKeys(pmPrepTarget,pmPrepType)[0];pmPrepRefresh(true)};
  $('pmPrepDom').onclick=()=>pmPrepChange('dom');$('pmPrepSub').onclick=()=>pmPrepChange('sub');
  $('pmPrepScale').onchange=()=>{const wasPlaying=!!pmPrepSession;pmPrepStop();pmPrepScaleKey=$('pmPrepScale').value;pmPrepRefresh(true);if(wasPlaying)pmAutoScale?pmPrepPlayMode():pmPrepEnsure()};
  $('pmPrepListen').onclick=()=>{if(pmPrepSession)pmPrepStop();else pmPrepEnsure()};
  $('pmPrepMode').onclick=pmPrepPlayMode;$('pmPrepResolve').onclick=pmPrepResolve;
  $('pmPrepClear').onclick=()=>{const data=pmPrepData();data.added.clear();if(pmPrepSession){++pmPrepGeneration;pmPrepCancelPhrase(pmPrepSession);pmPrepRevoice(pmPrepSession)}pmPrepRefresh(true)};
+
+ // Secondary/extended preparations live in an outer chromatic orbit.  The
+ // tonic's two preparations sit in the upper gaps because I is at the center.
+ let pmPrepOrbitVisible=true,pmPrepOrbitNodes=[],pmPrepOrbitEdges=[],pmPrepFlight=0,pmPrepResolving=false;
+ const pmPrepOrbitBounds={min:-80,size:620,outer:268};
+ function pmOrbitPercentage(n){return (pmPrepOrbitVisible?(n-pmPrepOrbitBounds.min)/pmPrepOrbitBounds.size:n/460)*100+'%'}
+ function pmOuterPoint(target,type){
+   const theta=target===0?(type==='dom'?-120:-60):-90+(target-1)*60+(type==='dom'?-16:16);
+   const a=theta*Math.PI/180;
+   return [230+pmPrepOrbitBounds.outer*Math.cos(a),230+pmPrepOrbitBounds.outer*Math.sin(a)];
+ }
+ function pmPrepEdgePath(target,type,clip=true){
+   const [sx,sy]=pmOuterPoint(target,type),[tx,ty]=pmOrbit[target],len=Math.hypot(tx-sx,ty-sy)||1;
+   const ux=(tx-sx)/len,uy=(ty-sy)/len,from=clip?31:0,to=clip?(target===0?51:43):0;
+   return 'M'+(sx+ux*from)+' '+(sy+uy*from)+' L'+(tx-ux*to)+' '+(ty-uy*to);
+ }
+ function pmApplyOrbitViewport(){
+   const w=$('pmWheel'),view=pmPrepOrbitVisible?'-80 -80 620 620':'0 0 460 460';
+   w.dataset.preps=String(pmPrepOrbitVisible);
+   w.querySelectorAll('svg.pm-wheel-svg,svg.pm-wheel-overlay').forEach(svg=>svg.setAttribute('viewBox',view));
+   $('pmOuterRing').setAttribute('visibility',pmPrepOrbitVisible?'visible':'hidden');
+   $('pmOrbitToggle').setAttribute('aria-pressed',String(pmPrepOrbitVisible));
+   $('pmOrbitKey').hidden=!pmPrepOrbitVisible;
+ }
+ function pmRenderPrepOrbit(){
+   pmPrepOrbitNodes=[];pmPrepOrbitEdges=[];
+   const field=$('pmField'),lines=$('pmPrepEdges');lines.replaceChildren();
+   if(!pmPrepOrbitVisible)return;
+   const ns='http://www.w3.org/2000/svg';
+   for(let d=0;d<7;d++){
+     const marker=document.createElementNS(ns,'marker'),markerId='pmPrepArrow'+d;
+     for(const [k,v] of Object.entries({id:markerId,viewBox:'0 0 10 10',refX:9,refY:5,markerWidth:4,markerHeight:4,orient:'auto'}))marker.setAttribute(k,v);
+     const tip=document.createElementNS(ns,'path');tip.setAttribute('d','M1 1 L9 5 L1 9 Z');tip.setAttribute('fill',pmAllDegrees[d].color);marker.append(tip);lines.append(marker);
+     for(const type of ['dom','sub']){
+       const [x,y]=pmOuterPoint(d,type),edge=document.createElementNS(ns,'path');
+       for(const [k,v] of Object.entries({d:pmPrepEdgePath(d,type),class:'pm-prep-edge','data-target':d,'data-type':type,fill:'none',stroke:pmAllDegrees[d].color,'stroke-width':2.6,'stroke-linecap':'round','marker-end':'url(#'+markerId+')'}))edge.setAttribute(k,v);
+       if(type==='sub')edge.setAttribute('stroke-dasharray','4 4');
+       lines.append(edge);pmPrepOrbitEdges.push({target:d,type,el:edge});
+       const button=document.createElement('button');button.type='button';button.className='pm-prep-orbit-node';button.dataset.target=d;button.dataset.type=type;
+       button.style.setProperty('--x',pmOrbitPercentage(x));button.style.setProperty('--y',pmOrbitPercentage(y));
+       const quality=document.createElement('small'),chord=document.createElement('strong');quality.textContent=(type==='dom'?'V7':'SubV7')+(d===0?'/I':'');chord.textContent=pmPrepRoot(pmRow[d],type)+'7';button.append(quality,chord);
+       button.onclick=()=>pmChoosePrepOrbit(d,type);
+       field.append(button);pmPrepOrbitNodes.push({target:d,type,el:button,chord});
+     }
+   }
+   pmPaintPrepOrbit();
+ }
+ function pmPaintPrepOrbit(){
+   const panel=$('pmPrepPanel'),focused=panel.open&&!panel.hidden;
+   for(const item of pmPrepOrbitNodes){
+     const {target:d,type,el,chord}=item,selected=focused&&d===pmPrepTarget&&type===pmPrepType;
+     const cat=d===0?'primário':d===6?'estendido':'secundário',name=pmPrepRoot(pmRow[d],type)+'7';
+     chord.textContent=name;el.setAttribute('aria-pressed',String(selected));
+     const label=name+' · '+(type==='dom'?'Dominante':'SubV7')+' '+cat+' de '+pmDegreeLabel(d)+' · '+pmRow[d]+pmBaseSuffix(d);
+     el.setAttribute('aria-label',label);el.title=label;
+   }
+   for(const item of pmPrepOrbitEdges)item.el.classList.toggle('selected',focused&&item.target===pmPrepTarget&&item.type===pmPrepType);
+ }
+ function pmPrepFocused(){const p=$('pmPrepPanel');return p.open&&!p.hidden}
+ function pmPrepExit(){
+   const panel=$('pmPrepPanel');panel.hidden=true;panel.open=false;$('perspectivas').dataset.prepFocused='false';
+   pmPrepStop();pmPaintWheel();pmPaintBassRegister();pmPaintScene();pmRenderControls();
+ }
+ function pmPrepDestinationClick(d){
+   if(!pmPrepFocused())return false;
+   if(d===pmPrepTarget){pmPrepResolve();return true}
+   pmPrepExit();return false;
+ }
+ function pmChoosePrepOrbit(d,type){
+   const panel=$('pmPrepPanel'),same=pmPrepFocused()&&pmPrepTarget===d&&pmPrepType===type;
+   // No new question or menu is required: the circle itself chooses and plays.
+   const reference=!same&&pmPrepSession?pmPrepSession.entries.map(e=>e.midi):null;
+   if(!same){pmPrepStop();pmPrepTarget=d;pmPrepType=type;pmPrepScaleKey=pmPrepModeKeys(d,type)[0]}
+   panel.hidden=false;panel.open=true;$('perspectivas').dataset.prepFocused='true';
+   pmPrepRefresh(true);pmPaintPrepOrbit();pmFeedback('');
+   if(pmAutoScale)pmPrepPlayMode(reference);else pmPrepEnsure(reference);
+ }
+ function pmPrepToggleOrbit(){
+   if(pmPrepFocused())pmPrepExit();
+   pmPrepOrbitVisible=!pmPrepOrbitVisible;
+   pmRenderField();pmRenderMode();pmRenderControls();
+ }
+ function pmPrepCancelFlight(){
+   const wasResolving=pmPrepResolving;pmPrepResolving=false;
+   if(pmPrepFlight||wasResolving){if(pmPrepFlight)cancelAnimationFrame(pmPrepFlight);pmPrepFlight=0;
+      $('pmTravelLine').setAttribute('opacity','0');
+      $('pmTraveler').setAttribute('opacity','0');$('pmTravelerHalo').setAttribute('opacity','0');
+   }
+ }
+ function pmPrepAnimateArrival(data,token){
+   const start=pmOuterPoint(data.target,data.type),end=pmOrbit[data.target],line=$('pmTravelLine');
+   const grad=$('pmTravelGradient');for(const [k,v] of [['x1',start[0]],['y1',start[1]],['x2',end[0]],['y2',end[1]]])grad.setAttribute(k,v);
+   $('pmTrailFrom').setAttribute('stop-color','#9d344a');$('pmTrailTo').setAttribute('stop-color',pmAllDegrees[data.target].color);
+   $('pmTraveler').setAttribute('fill','#9d344a');line.setAttribute('d',pmPrepEdgePath(data.target,data.type,false));line.setAttribute('opacity','1');
+   const len=line.getTotalLength(),at=audio.currentTime,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+   function frame(){
+     if(token!==pmPrepGeneration||!pmPrepResolving){pmPrepFlight=0;return}
+     const p=reduce?1:Math.max(0,Math.min(1,(audio.currentTime-at)/pmBeat)),ease=p*p*(3-2*p);
+     line.setAttribute('stroke-dasharray',len+' '+len);line.setAttribute('stroke-dashoffset',len*(1-ease));
+     for(const id of ['pmTraveler','pmTravelerHalo']){const ball=$(id);ball.setAttribute('cx',start[0]+(end[0]-start[0])*ease);ball.setAttribute('cy',start[1]+(end[1]-start[1])*ease);ball.setAttribute('opacity',Math.min(1,p*8,(1-p)*8))}
+     if(p<1)pmPrepFlight=requestAnimationFrame(frame);else pmPrepFlight=0;
+   }
+   frame();
+ }
+ $('pmOrbitToggle').onclick=pmPrepToggleOrbit;
+ $('pmPrepDestCard').onclick=pmPrepResolve;
 
  $('tabPerspectivas').onclick=()=>tab(6);
  pmReset();
