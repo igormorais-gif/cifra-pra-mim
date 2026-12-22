@@ -381,7 +381,7 @@ let origin=0, phaseOnPause=0, nextIndex=0, currentActive=-1;
 let scheduled=[];
 let microMode='shifted',loopParts=[];
 let ghostLevel=.62; // QUI/TI equilibrados
-let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null,kickPresence=null;
+let kickOn=true,kickLevel=.45,kickTone='both',kickBus=null;
 
 const HAT_SOURCE=[90,62,75,58,94,52,62,65,83,83,79,100,60,85,100,46];
 let hatLevels=HAT_SOURCE.slice(),hatOn=true,hatLevel=.55,hatBus=null,hatHighlighted=-1;
@@ -481,13 +481,7 @@ function sampleAttack(buffer){
 async function ensureAudio(){
   ctx??=new(window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
   if(ctx.state==='suspended')await ctx.resume();
-  if(!kickBus){
-   kickBus=ctx.createGain();kickPresence=ctx.createBiquadFilter();
-   kickPresence.type='peaking';kickPresence.frequency.value=1550;kickPresence.Q.value=1.2;
-   const mix=kickMix();
-   kickPresence.gain.value=mix.db;kickBus.gain.value=kickOn?kickLevel*mix.factor:0;
-   kickBus.connect(kickPresence);kickPresence.connect(ctx.destination);
-  }
+  if(!kickBus){kickBus=ctx.createGain();kickBus.gain.value=kickOn?kickLevel:0;kickBus.connect(ctx.destination);}
  if(!hatBus){hatBus=ctx.createGain();hatBus.gain.value=hatOn?hatLevel:0;hatBus.connect(ctx.destination);}
   if(samples)return;
   const [ghost,accent]=await Promise.all([
@@ -1014,19 +1008,8 @@ E('ghostLevel').addEventListener('input',event=>{
  E('ghostLevelVal').textContent=Math.round(ghostLevel*100)+'%';
 });
 E('ghostLevel').addEventListener('change',()=>{if(running)launchLoop();});
-/* O surdo tem a mesma matriz e o mesmo relógio em todas as levadas.
-   A caixa reta e a Ilha mascaram seus transientes com mais acentos.
-   Compensa apenas o canal do clique, preservando a caixa e o baixo do surdo. */
-function kickMix(){
- if(rhythmKind==='mocidade')return {factor:1,db:0};
- if(kickTone==='low')return {factor:1.55,db:0};
- return rhythmKind==='reta'?{factor:1.55,db:9}:{factor:1.12,db:12};
-}
 function setKickGain(){
- if(!kickBus||!ctx)return;
- const mix=kickMix(),now=ctx.currentTime;
- kickBus.gain.setTargetAtTime(kickOn?kickLevel*mix.factor:0,now,.015);
- if(kickPresence)kickPresence.gain.setTargetAtTime(mix.db,now,.015);
+ if(kickBus&&ctx)kickBus.gain.setTargetAtTime(kickOn?kickLevel:0,ctx.currentTime,.015);
 }
 E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);updateHatGrid();});
  E('hatVolume').addEventListener('input',e=>{hatLevel=Number(e.target.value)/100;E('hatVolumeValue').textContent=e.target.value+'%';if(hatBus&&ctx)hatBus.gain.setTargetAtTime(hatOn?hatLevel:0,ctx.currentTime,.015);});
@@ -1035,7 +1018,6 @@ E('hatToggle').addEventListener('change',e=>{hatOn=e.target.checked;if(hatBus&&c
  E('kickToggle').addEventListener('change',event=>{kickOn=event.target.checked;setKickGain();renderSurdoPattern();});
 E('kickTimbre').addEventListener('change',event=>{
  kickTone=event.target.value;
- setKickGain();
  if(running)launchLoop();
 });
 E('kickVolume').addEventListener('input',event=>{
