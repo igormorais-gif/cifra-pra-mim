@@ -780,7 +780,7 @@ function renderLoopBuffers(){
  if(peak>.90){const factor=.90/peak;for(let i=0;i<frames;i++)data[i]*=factor;}
  return {drum,click,bass,hiHat,seconds:frames/rate};
 }
-function launchLoop(startAtPhrase=false){
+function launchLoop(startAtPhrase=false,keepKick=false){
  if(!ctx||!samples||!running)return;
  const buffers=renderLoopBuffers();
  if(hEnabled)hBuildBuffer(buffers.drum.length,loopStepCount());
@@ -788,7 +788,9 @@ function launchLoop(startAtPhrase=false){
  if(startAtPhrase)origin=when-phaseOnPause*tick();
  const offset=((when-origin)%buffers.seconds+buffers.seconds)%buffers.seconds;
  const old=loopParts;
- loopParts=[];
+ // A levada da caixa não altera a trilha do surdo quando o microtiming é o mesmo.
+ const retainedKick=keepKick?old.find(part=>part.bus===kickBus):null;
+ loopParts=retainedKick?[retainedKick]:[];
  const launch=function(buffer,bus){
   if(!bus)return;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
@@ -798,14 +800,15 @@ function launchLoop(startAtPhrase=false){
   gain.gain.linearRampToValueAtTime(1,when+.028);
   source.start(when,offset);
   source.onended=()=>{try{source.disconnect();gain.disconnect();}catch(_e){}};
-  loopParts.push({source,gain});
+  loopParts.push({source,gain,bus});
  };
  launch(buffers.drum,typeof drumBus!=='undefined'&&drumBus?drumBus:ctx.destination);
- launch(buffers.bass,kickBus);
+ if(!retainedKick)launch(buffers.bass,kickBus);
  launch(buffers.hiHat,hatBus);
  hLaunch(when,buffers.drum.length,loopStepCount());
  if(typeof pulseOn!=='undefined')launch(buffers.click,pulseBus);
  for(const part of old){
+  if(part===retainedKick)continue;
   try{
    part.gain.gain.cancelScheduledValues(when);
    part.gain.gain.setValueAtTime(1,when);
@@ -907,6 +910,7 @@ function updateArrivalTimeline(){
 
 function setRhythm(kind){
  if(!RHYTHMS[kind]||kind===rhythmKind)return;
+ const previousMicroMode=microMode;
  rhythmKind=kind;
  STROKE=RHYTHMS[kind].slice();
  SIDE=STROKE.map(s=>(s==='TA'||s==='TI')?'R':'L');
@@ -921,7 +925,7 @@ function setRhythm(kind){
   updateHatGrid();
  }
  updateArrivalTimeline();renderSurdoPattern();
- if(running){launchLoop();microStatus();}
+ if(running){setKickGain();launchLoop(false,previousMicroMode===microMode);microStatus();}
  else{status.textContent='Pronto para tocar';render();}
 }
 function setMicroMode(next){
