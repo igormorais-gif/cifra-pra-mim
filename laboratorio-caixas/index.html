@@ -668,14 +668,16 @@ function renderLoopBuffers(){
  if(peak>.90){const factor=.90/peak;for(let i=0;i<frames;i++)data[i]*=factor;}
  return {drum,click,bass,hiHat,seconds:frames/rate};
 }
-function launchLoop(startAtPhrase=false){
+function launchLoop(startAtPhrase=false,keepKick=false){
  if(!ctx||!samples||!running)return;
  const buffers=renderLoopBuffers();
  const when=ctx.currentTime+.09;
  if(startAtPhrase)origin=when-phaseOnPause*tick();
  const offset=((when-origin)%buffers.seconds+buffers.seconds)%buffers.seconds;
  const old=loopParts;
- loopParts=[];
+ // A troca de caixa mantém o mesmo AudioBufferSourceNode do clique/surdo.
+ const retainedKick=keepKick?old.find(part=>part.bus===kickBus):null;
+ loopParts=retainedKick?[retainedKick]:[];
  const launch=function(buffer,bus){
   if(!bus)return;
   const source=ctx.createBufferSource(),gain=ctx.createGain();
@@ -685,13 +687,14 @@ function launchLoop(startAtPhrase=false){
   gain.gain.linearRampToValueAtTime(1,when+.028);
   source.start(when,offset);
   source.onended=()=>{try{source.disconnect();gain.disconnect();}catch(_e){}};
-  loopParts.push({source,gain});
+  loopParts.push({source,gain,bus});
  };
  launch(buffers.drum,typeof drumBus!=='undefined'&&drumBus?drumBus:ctx.destination);
- launch(buffers.bass,kickBus);
+ if(!retainedKick)launch(buffers.bass,kickBus);
  launch(buffers.hiHat,hatBus);
  if(typeof pulseOn!=='undefined')launch(buffers.click,pulseBus);
  for(const part of old){
+  if(part===retainedKick)continue;
   try{
    part.gain.gain.cancelScheduledValues(when);
    part.gain.gain.setValueAtTime(1,when);
@@ -800,13 +803,8 @@ function setRhythm(kind){
  renderPatternMeter();renderMicroControls();updateArrivalTimeline();updateHatGrid();
  document.querySelectorAll('[data-rhythm]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.rhythm===kind)));
  E('drumMark').textContent=kind==='ilha'?'UNIÃO DA ILHA DO GOVERNADOR · ANTIGA':kind==='reta'?'CAIXA RETA':'MOCIDADE INDEPENDENTE DE PADRE MIGUEL';
- if(kind==='reta'){
-  microMode='shifted';
-  document.querySelectorAll('[data-micro]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.micro===microMode)));
-  updateHatGrid();
- }
  updateArrivalTimeline();renderSurdoPattern();
- if(running){launchLoop();microStatus();}
+ if(running){setKickGain();launchLoop(false,true);microStatus();}
  else{status.textContent='Pronto para tocar';render();}
 }
 function setMicroMode(next){
