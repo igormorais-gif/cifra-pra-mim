@@ -300,6 +300,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 
 </section><p class="foot">Amostras de caixa: Virtuosity Drums (CC0).</p></main>
 <script src="../src/essencia-audio-boot.js?v=20261113-b"></script>
+<script src="../ilha-rufada-bank-v1.js"></script>
 <script>
 'use strict';
 /* V15: sincronia com saída de áudio, acentos visíveis, manulação e gesto corrigidos. */
@@ -334,8 +335,24 @@ function ilhaSamples(){
 /* Perto da duração original, conserva o áudio sem mudança de altura.
    Fora dessa faixa, overlap-add alinhado pela correlação preserva o espectro
    dos rebotes gravados, adaptando o gesto ao espaço das duas semicolcheias. */
+const ilhaRollCache=new Map();
 function ilhaFitRoll(input,seconds){
  const size=Math.max(1,Math.round(seconds*ILHA_RATE));
+ const bank=window.ILHA_ROLL_BANK;
+ if(bank){
+  const wanted=size/ILHA_RATE*1000;
+  const durations=Object.keys(bank).map(Number).sort((a,b)=>a-b);
+  const chosen=wanted>=265&&wanted<=281?281:(durations.find(ms=>ms>=wanted)||durations[durations.length-1]);
+  if(!ilhaRollCache.has(chosen)){
+   const raw=atob(bank[chosen]),pcm=new Float32Array(raw.length/2);
+   for(let j=0;j<pcm.length;j++){const q=raw.charCodeAt(2*j)|(raw.charCodeAt(2*j+1)<<8);pcm[j]=(q>=32768?q-65536:q)/32768;}
+   ilhaRollCache.set(chosen,pcm);
+  }
+  const wave=ilhaRollCache.get(chosen),out=new Float32Array(size);
+  out.set(wave.subarray(0,size));
+  return out;
+ }
+ // Fallback only if the shared pitch-preserving assets are unavailable.
  if(Math.abs(size-input.length)<input.length*.13){
   const out=new Float32Array(size);out.set(input.subarray(0,size));
   const fade=Math.min(168,size);
@@ -589,15 +606,26 @@ function renderLoopBuffers(){
    data[dest]+=smoothed*vol*onset*tail*fade;
   }
  }
- // Ganho de calibração apenas para a Ilha: a amostra de toque leve da Mocidade
- // tem pico intrinsecamente mais baixo. Mantemos a dinâmica aprovada da Ilha.
- const ilhaNorm={};
+ // Os golpes da Ilha usam exatamente os mesmos envelopes, filtros e amostras da Mocidade.
+ // Calibração por pico do próprio golpe processado, sem alterar o timbre.
+ const ilhaPeak={};
  if(rhythmKind==='ilha'){
-  for(const k of ['accent','ghost']){
-   const a=samples[k],wave=a.buffer.getChannelData(0),first=Math.floor(a.offset*a.buffer.sampleRate);
-   let peak=0;
-   for(let j=first;j<Math.min(wave.length,first+Math.ceil(.16*a.buffer.sampleRate));j++)peak=Math.max(peak,Math.abs(wave[j]));
-   ilhaNorm[k]=.9/Math.max(.015,peak);
+  for(const kind of ['accent','ghost']){
+   const a=samples[kind],input=a.buffer.getChannelData(0),inputRate=a.buffer.sampleRate;
+   const trim=a.offset*inputRate,duration=kind==='accent'?.195:.150;
+   const hold=kind==='accent'?.098:.066,decay=kind==='accent'?.023:.030;
+   const attack=kind==='accent'?.0023:.001,cutoff=kind==='accent'?7600:11000;
+   const alpha=1-Math.exp(-2*Math.PI*cutoff/rate);let smoothed=0,peak=0;
+   const length=Math.min(Math.ceil(duration*rate),Math.floor((input.length-trim)/inputRate*rate));
+   for(let p=0;p<length;p++){
+    const pos=trim+p*inputRate/rate,j=Math.floor(pos),f=pos-j,t=p/rate;
+    if(j+1>=input.length)break;
+    const raw=input[j]*(1-f)+input[j+1]*f;
+    smoothed+=alpha*(raw-smoothed);
+    const env=(t<attack?Math.sin(Math.PI*.5*t/attack):1)*(t<=hold?1:Math.exp(-(t-hold)/decay))*Math.max(0,Math.min(1,(duration-t)/.009));
+    peak=Math.max(peak,Math.abs(smoothed*env));
+   }
+   ilhaPeak[kind]=Math.max(.001,peak);
   }
  }
  for(let i=0;i<steps;i++){
@@ -608,7 +636,13 @@ function renderLoopBuffers(){
    const until=next<steps?hitTimes[next]-start:next*unit+activeOffset(next%steps)-start;
    if(syllable!=='CRR'){
     const kind=DYNAMIC[k],sampleKey=syllable==='PA'?'accent':'ghost';
-    addSample(samples[sampleKey],start,ILHA_GAIN[k]*.83*ilhaNorm[sampleKey],kind,Math.min(until,syllable==='PA'?.127:.097));
+    const bluePeak=ilhaPeak.accent*.80*.40;
+    const gain=kind==='accent'?.80*ILHA_GAIN[k]/1.12:
+      kind==='secondary'?(bluePeak/ilhaPeak.accent)*1.07*ILHA_GAIN[k]/.49:
+      (bluePeak/ilhaPeak.ghost)*ILHA_GAIN[k]/.46;
+    // PA forte e PA laranja têm a mesma forma de onda do TA, apenas ganham volumes diferentes.
+    // CO usa a mesma forma de onda de TI/QUI e não perde o final natural do golpe.
+    addSample(samples[sampleKey],start,gain,sampleKey);
     continue;
    }
    const input=ilhaFitRoll(ilhaSamples().roll,until);
@@ -617,7 +651,7 @@ function renderLoopBuffers(){
     const pos=p*ILHA_RATE/rate,j=Math.floor(pos),f=pos-j;
     const val=(input[j]||0)*(1-f)+(input[j+1]||0)*f;
     const fade=Math.min(1,(length-p)/Math.max(1,.006*rate));
-    data[((first+p)%frames+frames)%frames]+=val*ILHA_GAIN[k]*.83*fade;
+    data[((first+p)%frames+frames)%frames]+=val*ILHA_GAIN[k]*.83*.52*fade;
    }
    continue;
   }
@@ -670,8 +704,6 @@ function renderLoopBuffers(){
  }
  let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(data[i]));
  if(peak>.90){const factor=.90/peak;for(let i=0;i<frames;i++)data[i]*=factor;}
- // Ganho geral da caixa da Ilha: -5,68 dB, sem alterar a dinâmica entre golpes.
- if(rhythmKind==='ilha'){for(let i=0;i<frames;i++)data[i]*=.52;}
  return {drum,click,bass,hiHat,seconds:frames/rate};
 }
 function launchLoop(startAtPhrase=false,keepKick=false){
