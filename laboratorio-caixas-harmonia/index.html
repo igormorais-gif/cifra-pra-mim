@@ -233,51 +233,60 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 </style></head><body><main class="shell"><h1>Laboratório de Caixas &amp; Harmonia</h1>
 <section class="panel" aria-label="Prática de caixa">
 <svg class="stage" viewBox="0 0 690 620" role="img" aria-label="Caixa vista de cima com duas baquetas tocadas em movimento independente">
-<defs><radialGradient id="skin" cx="48%" cy="41%" r="69%"><stop stop-color="#f8f6ee"/><stop offset=".73" stop-color="#e5e4de"/><stop offset="1" stop-color="#a7a9ad"/></radialGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9dca5"/><stop offset=".35" stop-color="#e0b973"/><stop offset=".78" stop-color="#bd8649"/><stop offset="1" stop-color="#8b5c30"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5e7e9"/><stop offset=".44" stop-color="#757c85"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#535963"/></linearGradient><filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter><filter id="stickShadow"><feGaussianBlur stdDeviation="3"/></filter></defs>
+<defs><radialGradient id="skin" cx="48%" cy="41%" r="69%"><stop stop-color="#f8f6ee"/><stop offset=".73" stop-color="#e5e4de"/><stop offset="1" stop-color="#a7a9ad"/></radialGradient><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f9dca5"/><stop offset=".35" stop-color="#e0b973"/><stop offset=".78" stop-color="#bd8649"/><stop offset="1" stop-color="#8b5c30"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5e7e9"/><stop offset=".44" stop-color="#757c85"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#535963"/></linearGradient><filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter><filter id="stickShadow"><feGaussianBlur stdDeviation="3"/></filter>
+<linearGradient id="armPalm" gradientUnits="userSpaceOnUse"><stop stop-color="#a66c50"/><stop offset=".24" stop-color="#c78f6b"/><stop offset=".44" stop-color="#d9a482"/><stop offset=".72" stop-color="#c28a68"/><stop offset="1" stop-color="#976249"/></linearGradient>
+<linearGradient id="armDorsal" gradientUnits="userSpaceOnUse"><stop stop-color="#a66c50"/><stop offset=".26" stop-color="#c58d6c"/><stop offset=".47" stop-color="#d7a17f"/><stop offset=".76" stop-color="#c08768"/><stop offset="1" stop-color="#956049"/></linearGradient>
+<radialGradient id="palmSkin" cx=".45" cy=".24" r=".87"><stop stop-color="#e9b798"/><stop offset=".5" stop-color="#cf9776"/><stop offset="1" stop-color="#a56a50"/></radialGradient>
+<radialGradient id="backSkin" cx=".42" cy=".22" r=".88"><stop stop-color="#e9b696"/><stop offset=".55" stop-color="#cb9270"/><stop offset="1" stop-color="#a26950"/></radialGradient>
+<linearGradient id="fingerSkin" x1="0" y1="0" x2=".5" y2="1"><stop stop-color="#e5b08b"/><stop offset=".54" stop-color="#c99270"/><stop offset="1" stop-color="#a86d51"/></linearGradient>
+<linearGradient id="thumbSkin" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#ecc0a0"/><stop offset=".48" stop-color="#d5a080"/><stop offset="1" stop-color="#b77c5b"/></linearGradient>
+<radialGradient id="membraneShade"><stop stop-color="#777b77" stop-opacity=".25"/><stop offset=".48" stop-color="#a2a5a0" stop-opacity=".17"/><stop offset="1" stop-color="#b9bbb5" stop-opacity="0"/></radialGradient>
+<radialGradient id="membraneLight"><stop stop-color="#fffdf6" stop-opacity=".8"/><stop offset="1" stop-color="#fffdf6" stop-opacity="0"/></radialGradient></defs>
 <rect width="690" height="620" fill="#111216"/><ellipse cx="345" cy="315" rx="266" ry="263" fill="#050506" opacity=".72" filter="url(#drop)"/>
 <circle cx="345" cy="305" r="245" fill="#41464f"/><circle cx="345" cy="305" r="234" fill="url(#skin)"/><circle cx="345" cy="305" r="244" fill="none" stroke="url(#metal)" stroke-width="18"/><circle cx="345" cy="305" r="233" fill="none" stroke="#c9cdd0" stroke-width="4"/><circle cx="345" cy="305" r="254" fill="none" stroke="#555c64" stroke-width="5"/>
 <g fill="#c9ced1" stroke="#535a61" stroke-width="2.8"><circle cx="345" cy="51" r="9"/><circle cx="525" cy="125" r="9"/><circle cx="599" cy="305" r="9"/><circle cx="525" cy="485" r="9"/><circle cx="345" cy="559" r="9"/><circle cx="165" cy="485" r="9"/><circle cx="91" cy="305" r="9"/><circle cx="165" cy="125" r="9"/></g>
 <g opacity=".19" stroke="#6f7d84" stroke-width="2.6"><path d="M247 167L482 178"/><path d="M245 174L478 185"/><path d="M241 181L475 192"/><path d="M240 188L473 199"/></g>
 <text id="drumMark" x="345" y="142" text-anchor="middle" class="mark">MOCIDADE INDEPENDENTE DE PADRE MIGUEL</text>
-<g id="leftHand"><path id="leftArm" d="M-48 569 C12 545 82 531 150 495 L156 535 C79 571 6 604 -38 654 Z" fill="#986447" stroke="#573d34" stroke-width="1.5"/><path d="M-46 574 Q12 553 48 542" fill="none" stroke="#b77e5e" stroke-width="7" opacity=".45"/></g>
-<g id="rightHand"><path id="rightArm" d="M738 569 C678 545 608 531 540 495 L534 535 C611 571 684 604 728 654 Z" fill="#986447" stroke="#573d34" stroke-width="1.5"/><path d="M736 574 Q678 553 642 542" fill="none" stroke="#b77e5e" stroke-width="7" opacity=".45"/></g>
+<g id="impactLeft" opacity="0" pointer-events="none"><ellipse id="impactLeftRing" cx="285" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><ellipse id="impactLeftLight" cx="288" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
+<g id="impactRight" opacity="0" pointer-events="none"><ellipse id="impactRightRing" cx="405" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><ellipse id="impactRightLight" cx="408" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
+<g id="leftHand"><path id="leftArm" fill="url(#armPalm)" stroke="#895b47" stroke-width="1.4" stroke-linejoin="round"/><path id="leftArmLine" fill="none" stroke="#efc3a4" stroke-width="4.5" stroke-linecap="round" opacity=".16"/><path id="leftArmTendon" fill="none" stroke="#99674e" stroke-width="1.15" stroke-linecap="round" opacity=".24"/></g>
+<g id="rightHand"><path id="rightArm" fill="url(#armDorsal)" stroke="#895b47" stroke-width="1.4" stroke-linejoin="round"/><path id="rightArmLine" fill="none" stroke="#efc3a4" stroke-width="4.5" stroke-linecap="round" opacity=".16"/><path id="rightArmTendon" fill="none" stroke="#99674e" stroke-width="1.15" stroke-linecap="round" opacity=".24"/></g>
+<!-- A esquerda segura a baqueta com a palma à vista; a direita mostra o dorso. -->
+<g id="leftGripBack" transform="translate(168 518) rotate(-57)">
+ <path d="M-45 -14 Q-37 -22 -23 -25 C-15 -29 -7 -30 2 -27 L16 -21 C26 -15 29 -5 25 5 C27 17 18 28 7 30 C-6 33 -19 26 -28 22 Q-38 18 -45 18Z" fill="url(#palmSkin)" stroke="#98634c" stroke-width="1.45"/>
+ <path d="M-35 -9 Q-26 -24 -11 -23 Q-3 -22 4 -15 Q-12 -12 -16 3 Q-19 15 -11 24 Q-30 19 -35 5Z" fill="#edb89a" opacity=".52"/>
+ <path d="M-30 8 Q-17 6 -10 -3 M-21 19 Q-9 13 -4 5 M-35 -3 Q-29 -9 -23 -10" fill="none" stroke="#985d47" stroke-width="1.25" stroke-linecap="round" opacity=".57"/>
+ <path d="M-37 -13 Q-34 -3 -37 10" fill="none" stroke="#a36c52" opacity=".4" stroke-width="1.2"/>
+</g>
+<g id="rightGripBack" transform="translate(522 518) rotate(-123)">
+ <path d="M-45 -18 Q-37 -23 -22 -26 C-13 -30 -5 -31 2 -26 C11 -30 18 -25 23 -17 C32 -12 34 1 25 12 C18 23 7 27 -7 28 Q-24 24 -35 17 L-45 16Z" fill="url(#backSkin)" stroke="#98634c" stroke-width="1.45"/>
+ <path d="M-34 -15 Q-15 -28 0 -23 Q8 -23 16 -16 Q4 -13 -5 -16 Q-21 -13 -31 0Z" fill="#eab89a" opacity=".44"/>
+ <path d="M-31 -6 Q-16 -16 -1 -19 M-25 4 Q-10 -4 4 -9" fill="none" stroke="#ad775d" opacity=".34" stroke-width="1.4" stroke-linecap="round"/>
+</g>
 <g id="sticks"><path id="ls" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/><path id="rs" fill="none" stroke="#151515" stroke-width="16" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/><path id="lStick" fill="none" stroke="url(#wood)" stroke-width="12" stroke-linecap="round"/><path id="rStick" fill="none" stroke="url(#wood)" stroke-width="12" stroke-linecap="round"/><circle id="lTip" r="6" fill="#f5db9d"/><circle id="rTip" r="6" fill="#f5db9d"/>
-<g id="leftGrip" transform="translate(168 518) rotate(-57)"><g >
-<!-- Wrist, palm and knuckles around the shaft, in stick-local coordinates. -->
-<path d="M-48 -21 C-37 -27 -24 -30 -14 -31 C5 -34 23 -27 34 -15 C42 -6 44 13 34 25 C25 37 7 35 -14 30 C-28 27 -39 18 -48 15 Z" fill="#bd8a6c" stroke="#734b3e" stroke-width="2" stroke-linejoin="round"/>
-<path d="M-42 -20 C-23 -30 -2 -27 13 -20 C-2 -9 -6 12 -2 29 C-28 23 -38 10 -42 -20Z" fill="#d5a180" opacity=".57"/>
-<!-- Four curved fingers, each separately outlined over the stick. -->
-<path d="M25 -22 C36 -23 45 -17 46 -8 C47 1 38 6 29 5 C21 4 18 -1 21 -7 C25 -11 31 -9 32 -6" fill="#b77d60" stroke="#744839" stroke-width="2" stroke-linecap="round"/>
-<path d="M28 -7 C41 -10 49 -3 48 7 C47 17 37 19 29 16 C24 14 23 9 26 5" fill="#c88e6b" stroke="#754b3b" stroke-width="2" stroke-linecap="round"/>
-<path d="M26 9 C38 8 46 15 41 24 C37 31 27 30 20 26 C16 23 17 17 22 14" fill="#c18a68" stroke="#754b3b" stroke-width="2" stroke-linecap="round"/>
-<path d="M15 19 C25 19 32 26 26 33 C21 39 13 34 5 30 C0 26 4 20 9 20" fill="#af775b" stroke="#754b3b" stroke-width="1.8" stroke-linecap="round"/>
-<!-- Thumb runs diagonally ACROSS the shaft at the fulcrum. -->
-<path d="M-17 -24 C-9 -33 1 -34 10 -28 C19 -22 26 -14 31 -8 C36 -3 36 4 31 8 C27 12 20 9 15 4 L1 -11 C-7 -10 -13 -14 -17 -24Z" fill="#dda582" stroke="#7f5040" stroke-width="2.1" stroke-linejoin="round"/>
-<path d="M16 -11 C20 -12 25 -7 27 -3" fill="none" stroke="#f0c3a2" stroke-width="3" opacity=".8" stroke-linecap="round"/>
-<path d="M-33 4 C-29 9 -24 13 -19 14" fill="none" stroke="#865443" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
+<g id="leftGrip" transform="translate(168 518) rotate(-57)">
+ <!-- Dedos flexionados sem alinhar quatro pontas em uma fileira artificial. -->
+ <path d="M-13 15 C-3 15 1 20 10 20 C18 17 22 21 19 27 C15 34 3 35 -6 30 C-12 27 -16 22 -13 15Z" fill="url(#fingerSkin)" stroke="#9c674e" stroke-width="1.35"/>
+ <path d="M-2 8 C7 10 10 16 18 14 C26 10 32 13 28 22 Q24 32 13 29 C6 27 1 22 -2 18Z" fill="url(#fingerSkin)" stroke="#9c674e" stroke-width="1.35"/>
+ <path d="M11 -1 Q20 0 25 5 C33 3 37 8 33 16 C29 23 19 25 13 18 Q9 11 11 -1Z" fill="url(#fingerSkin)" stroke="#99664e" stroke-width="1.35"/>
+ <path d="M16 -18 C20 -22 29 -20 33 -14 C39 -7 37 3 31 8 C24 13 17 7 18 2 C24 -2 27 -3 25 -6 C21 -7 15 -11 16 -18Z" fill="url(#fingerSkin)" stroke="#98634c" stroke-width="1.35"/>
+ <!-- Polegar repousa transversalmente junto ao fulcro. -->
+ <path d="M-24 -21 C-17 -28 -8 -28 -1 -23 C8 -16 13 -12 19 -10 C25 -10 28 -5 25 0 C20 7 11 7 6 2 L-7 -9 Q-16 -7 -24 -13Z" fill="url(#thumbSkin)" stroke="#99644e" stroke-width="1.4"/>
+ <path d="M14 -9 Q20 -12 24 -6 Q25 -1 19 1 L14 -1Z" fill="#eec2a9" stroke="#bd8c76" stroke-width=".65"/>
+ <path d="M-9 -12 Q-5 -15 0 -13 M17 16 Q23 15 25 11 M6 23 Q11 24 15 22" fill="none" stroke="#94604a" stroke-width="1.1" opacity=".58" stroke-linecap="round"/>
+ <path d="M-16 7 Q-11 5 -7 6" stroke="#f4c8aa" stroke-width="2" opacity=".38" fill="none" stroke-linecap="round"/>
+</g>
+<g id="rightGrip" transform="translate(522 518) rotate(-123)">
+ <!-- Dorso, nós dos dedos e polegar: pegada direita pronada. -->
+ <path d="M-24 -20 C-13 -28 -5 -26 1 -22 Q11 -26 18 -18 Q28 -16 30 -5 C33 7 25 17 17 21 C7 26 -5 24 -16 20 Q-26 14 -28 4Z" fill="url(#backSkin)" stroke="#a57054" stroke-width="1.35"/>
+ <path d="M-1 -23 Q6 -28 13 -23 Q20 -21 21 -13 C29 -13 33 -7 31 0 Q28 10 21 11 Q15 8 16 2 L14 -5 Q9 -7 5 -3" fill="url(#fingerSkin)" stroke="#99644c" stroke-width="1.45" stroke-linecap="round"/>
+ <path d="M17 5 C25 2 32 8 30 15 C28 23 19 25 13 19 Q8 15 10 10" fill="url(#fingerSkin)" stroke="#9a654c" stroke-width="1.35"/>
+ <path d="M10 14 Q19 14 22 20 C22 26 15 31 8 27 Q1 24 1 19" fill="url(#fingerSkin)" stroke="#9a654c" stroke-width="1.3"/>
+ <path d="M-1 19 C7 18 12 24 8 29 Q2 34 -5 28 Q-10 24 -7 21" fill="url(#fingerSkin)" stroke="#9a654c" stroke-width="1.25"/>
+ <path d="M-24 10 C-21 3 -14 0 -5 4 C2 8 9 5 14 3 C21 1 24 7 19 12 C14 17 5 19 -3 13 Q-14 19 -24 15Z" fill="url(#thumbSkin)" stroke="#a36b51" stroke-width="1.25"/>
+ <path d="M12 5 Q17 2 21 6 L19 10 Q16 13 12 10Z" fill="#efc0a4" stroke="#bd8c76" stroke-width=".65"/>
+ <path d="M-14 -16 Q-4 -20 3 -17 M8 -12 Q11 -11 13 -8 M19 12 Q23 12 25 9 M10 22 Q13 23 16 20" fill="none" stroke="#a16a50" stroke-width="1.15" opacity=".55" stroke-linecap="round"/>
 </g></g>
-<g id="rightGrip" transform="translate(522 518) rotate(-123)"><g transform="scale(1 -1)">
-<!-- Wrist, palm and knuckles around the shaft, in stick-local coordinates. -->
-<path d="M-48 -21 C-37 -27 -24 -30 -14 -31 C5 -34 23 -27 34 -15 C42 -6 44 13 34 25 C25 37 7 35 -14 30 C-28 27 -39 18 -48 15 Z" fill="#bd8a6c" stroke="#734b3e" stroke-width="2" stroke-linejoin="round"/>
-<path d="M-42 -20 C-23 -30 -2 -27 13 -20 C-2 -9 -6 12 -2 29 C-28 23 -38 10 -42 -20Z" fill="#d5a180" opacity=".57"/>
-<!-- Four curved fingers, each separately outlined over the stick. -->
-<path d="M25 -22 C36 -23 45 -17 46 -8 C47 1 38 6 29 5 C21 4 18 -1 21 -7 C25 -11 31 -9 32 -6" fill="#b77d60" stroke="#744839" stroke-width="2" stroke-linecap="round"/>
-<path d="M28 -7 C41 -10 49 -3 48 7 C47 17 37 19 29 16 C24 14 23 9 26 5" fill="#c88e6b" stroke="#754b3b" stroke-width="2" stroke-linecap="round"/>
-<path d="M26 9 C38 8 46 15 41 24 C37 31 27 30 20 26 C16 23 17 17 22 14" fill="#c18a68" stroke="#754b3b" stroke-width="2" stroke-linecap="round"/>
-<path d="M15 19 C25 19 32 26 26 33 C21 39 13 34 5 30 C0 26 4 20 9 20" fill="#af775b" stroke="#754b3b" stroke-width="1.8" stroke-linecap="round"/>
-<!-- Thumb runs diagonally ACROSS the shaft at the fulcrum. -->
-<path d="M-17 -24 C-9 -33 1 -34 10 -28 C19 -22 26 -14 31 -8 C36 -3 36 4 31 8 C27 12 20 9 15 4 L1 -11 C-7 -10 -13 -14 -17 -24Z" fill="#dda582" stroke="#7f5040" stroke-width="2.1" stroke-linejoin="round"/>
-<path d="M16 -11 C20 -12 25 -7 27 -3" fill="none" stroke="#f0c3a2" stroke-width="3" opacity=".8" stroke-linecap="round"/>
-<path d="M-33 4 C-29 9 -24 13 -19 14" fill="none" stroke="#865443" stroke-width="1.6" opacity=".5" stroke-linecap="round"/>
-</g></g></g>
-<g id="impactLeft" opacity="0" pointer-events="none">
-<circle id="impactLeftRing" cx="285" cy="326" r="10" fill="none" stroke="#ffe7aa" stroke-width="4"/>
-<circle cx="285" cy="326" r="7" fill="#fff1bd"/>
-</g>
-<g id="impactRight" opacity="0" pointer-events="none">
-<circle id="impactRightRing" cx="405" cy="326" r="10" fill="none" stroke="#ffe7aa" stroke-width="4"/>
-<circle cx="405" cy="326" r="7" fill="#fff1bd"/>
-</g>
 </svg>
 <div class="practice-player" role="group" aria-label="Reprodução e andamento">
  <div class="transport"><button id="play" class="btn">▶ Tocar</button><button id="reset" class="btn alt" aria-label="Voltar ao início" title="Voltar ao início">↺</button></div>
@@ -1130,18 +1139,58 @@ function point(side,ph){
  return {tipX,tipY,gripX,gripY,lift,syllable};
 }
 function drawStick(side,p){
-  const left=side==='L',id=left?'l':'r';
+  const left=side==='L',id=left?'l':'r',name=left?'left':'right';
   const shadow=E(id+'s'),stick=E(id+'Stick'),tip=E(id+'Tip');
-  const grip=E(left?'leftGrip':'rightGrip'),arm=E(left?'leftArm':'rightArm');
-  const d='M'+p.gripX.toFixed(1)+' '+p.gripY.toFixed(1)+' L'+p.tipX.toFixed(1)+' '+p.tipY.toFixed(1);
-  stick.setAttribute('d',d);
-  shadow.setAttribute('d','M'+(p.gripX+7)+' '+(p.gripY+10)+' L'+(p.tipX+7)+' '+(p.tipY+9+p.lift*.15));
-  shadow.setAttribute('opacity',String(clamp(.29-p.lift*.001,0,.29)));
+  const grip=E(name+'Grip'),back=E(name+'GripBack'),arm=E(name+'Arm');
+  const angle=Math.atan2(p.tipY-p.gripY,p.tipX-p.gripX),c=Math.cos(angle),s=Math.sin(angle);
+  const xy=(x,y)=>[p.gripX+x*c-y*s,p.gripY+x*s+y*c];
+  const fmt=v=>v.map(x=>x.toFixed(2)).join(' ');
+  const tail=xy(left?-31:-23,0);
+  stick.setAttribute('d','M'+fmt(tail)+' L'+fmt([p.tipX,p.tipY]));
+  const shadeOffset=3+Math.min(9,p.lift*.035);
+  shadow.setAttribute('d','M'+fmt([tail[0]+7,tail[1]+9])+' L'+fmt([p.tipX+shadeOffset*.65,p.tipY+shadeOffset]));
+  shadow.setAttribute('opacity',String(clamp(.31-p.lift*.001,0,.31)));
   tip.setAttribute('cx',p.tipX);tip.setAttribute('cy',p.tipY);
-  const angle=Math.atan2(p.tipY-p.gripY,p.tipX-p.gripX)*180/Math.PI;
-  grip.setAttribute('transform','translate('+p.gripX.toFixed(2)+' '+p.gripY.toFixed(2)+') rotate('+angle.toFixed(2)+')');
-  if(left)arm.setAttribute('d','M-48 569 C12 545 82 531 '+(p.gripX-17)+' '+(p.gripY-23)+' L'+(p.gripX-14)+' '+(p.gripY+19)+' C79 571 6 604 -38 654 Z');
-  else arm.setAttribute('d','M738 569 C678 545 608 531 '+(p.gripX+17)+' '+(p.gripY-23)+' L'+(p.gripX+14)+' '+(p.gripY+19)+' C611 571 684 604 728 654 Z');
+  const transform='translate('+p.gripX.toFixed(2)+' '+p.gripY.toFixed(2)+') rotate('+(angle*180/Math.PI).toFixed(2)+')';
+  grip.setAttribute('transform',transform);back.setAttribute('transform',transform);
+  // O punho segue o eixo da pegada; o antebraço é uma curva afunilada
+  // articulada entre esse punho e o ponto de entrada no quadro.
+  const b=[left?-36:726,617],w=xy(-43,1);
+  const dx=w[0]-b[0],dy=w[1]-b[1],distance=Math.hypot(dx,dy);
+  const u=[dx/distance,dy/distance],n=[-u[1],u[0]];
+  const add=(v,t,k)=>[v[0]+t[0]*k,v[1]+t[1]*k];
+  const lerp=(v,t,k)=>[v[0]+(t[0]-v[0])*k,v[1]+(t[1]-v[1])*k];
+  const b1=add(b,n,35),b2=add(b,n,-35);
+  const w1=xy(-43,17),w2=xy(-43,-15);
+  const mid=lerp(b,w,.48),curve=left?-11:11;
+  const grad=E(left?'armPalm':'armDorsal'),ga=add(mid,n,-34),gb=add(mid,n,34);
+  grad.setAttribute('x1',ga[0]);grad.setAttribute('y1',ga[1]);grad.setAttribute('x2',gb[0]);grad.setAttribute('y2',gb[1]);
+  const c1=add(lerp(b,w,.28),n,36+curve),c2=add(lerp(b,w,.78),n,20+curve*.5);
+  const c3=add(lerp(b,w,.78),n,-20+curve*.5),c4=add(lerp(b,w,.28),n,-36+curve);
+  arm.setAttribute('d','M'+fmt(b1)+' C'+fmt(c1)+' '+fmt(c2)+' '+fmt(w1)+' L'+fmt(w2)+' C'+fmt(c3)+' '+fmt(c4)+' '+fmt(b2)+' Z');
+  const lit=left?-1:1;
+  E(name+'ArmLine').setAttribute('d','M'+fmt(add(lerp(b,w,.06),n,18*lit))+' Q'+fmt(add(mid,n,13*lit+curve))+' '+fmt(add(lerp(b,w,.89),n,7*lit)));
+  E(name+'ArmTendon').setAttribute('d','M'+fmt(add(lerp(b,w,.49),n,-5*lit))+' Q'+fmt(add(lerp(b,w,.76),n,-8*lit))+' '+fmt(xy(-43,-3)));
+}
+function skinContact(side,ph){
+ const k=Math.floor(ph),frac=ph-k, name=side==='L'?'Left':'Right';
+ const ring=E('impact'+name+'Ring'),light=E('impact'+name+'Light'),group=E('impact'+name);
+ let last=Infinity,strong=false;
+ for(let i=0;i<16;i++){
+  if(SIDE[i]!==side)continue;
+  const events=STROKE[i]==='CRR'?[0,.40,.66,.90,1.14]:[0];
+  for(const offset of events){
+   const elapsed=((ph-i-offset)%16+16)%16*tick();
+   if(elapsed<last){last=elapsed;strong=ACCENT[i]&&STROKE[i]!=='CRR';}
+  }
+ }
+ const active=running&&(!ctx||outputClock()>=origin);
+ const duration=strong?.052:.039;
+ const press=active&&last<duration?(1-last/duration)**2:0;
+ const strength=press*(strong?1:.64);
+ group.setAttribute('opacity',String(strength));
+ ring.setAttribute('rx',String(16+strength*5));ring.setAttribute('ry',String(10+strength*2));
+ light.setAttribute('rx',String(13+strength*3));light.setAttribute('ry',String(6+strength*1.3));
 }
 function highlight(ph){
   const k=Math.floor(clamp(ph,0,15.99999));
@@ -1158,14 +1207,7 @@ function render(){
   updateArrivalTimeline();
   drawStick('L',point('L',ph));
   drawStick('R',point('R',ph));
-  const k=Math.floor(ph), frac=ph-k;
-  for(const side of ['L','R']){
-    const active=running&&SIDE[k]===side&&frac<.30&&(!ctx||outputClock()>=origin);
-    const group=E(side==='L'?'impactLeft':'impactRight');
-    const ring=E(side==='L'?'impactLeftRing':'impactRightRing');
-    group.setAttribute('opacity',active?String((1-frac/.30)*(ACCENT[k]?1:.55)):'0');
-    ring.setAttribute('r',String(10+32*frac/.30));
-  }
+  skinContact('L',ph);skinContact('R',ph);
   updateHatGrid();
   renderSurdoPattern();
   hHighlight();
