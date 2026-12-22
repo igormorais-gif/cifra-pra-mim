@@ -251,6 +251,12 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 <g id="rightWrist3_1"><g clip-path="url(#rightWrist3_1Clip)"><use xlink:href="#rightWhole"/></g></g>
 <g id="rightGrip"><g clip-path="url(#rightPalmClip)"><use xlink:href="#rightWhole"/></g></g>
 </svg>
+<div class="tempo-board">
+ <div class="grade-heading"><strong>Grade · 2/4</strong><span><i class="legend-accent"></i> Acentos <i class="legend-ghost"></i> Golpes leves</span></div>
+ <div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div>
+ <div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div>
+</div>
+
 <div class="practice-player" role="group" aria-label="Reprodução e andamento">
  <div class="transport"><button id="play" class="btn">▶ Tocar</button><button id="reset" class="btn alt" aria-label="Voltar ao início" title="Voltar ao início">↺</button></div>
  <div class="tempo-controls"><div class="bpm-box"><button id="bpmDown" type="button" aria-label="Diminuir 5 BPM">−</button><label for="bpm"><output id="bpmValue">100</output> BPM</label><button id="bpmUp" type="button" aria-label="Aumentar 5 BPM">+</button></div>
@@ -271,11 +277,6 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
    <button type="button" data-rhythm="ilha" aria-pressed="false" style="grid-column:1/-1">União da Ilha do Governador · antiga</button>
   </div>
  </section>
-<div class="tempo-board">
- <div class="grade-heading"><strong>Grade · 2/4</strong><span><i class="legend-accent"></i> Acentos <i class="legend-ghost"></i> Golpes leves</span></div>
- <div class="meter" id="meter" aria-label="Dois compassos com oito subdivisões cada"></div>
- <div class="playhead-track"><div id="playhead" class="playhead-fill"></div></div>
-</div>
 <section class="arrival-panel" aria-label="Visualização do microtiming em quatro tempos">
   <div class="arrival-heading"><strong>Microtiming</strong><div class="arrival-scale" role="group" aria-label="Escala da visualização"><button type="button" data-arrival-scale="real" aria-pressed="true">Real</button><button type="button" data-arrival-scale="zoom" aria-pressed="false">Ampliado ×3</button></div></div>
    <div class="microtop" role="group" aria-label="Microtiming"><strong class="option-heading">Modo</strong>
