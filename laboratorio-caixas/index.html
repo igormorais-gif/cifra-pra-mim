@@ -666,6 +666,8 @@ function renderLoopBuffers(){
  }
  let peak=0;for(let i=0;i<frames;i++)peak=Math.max(peak,Math.abs(data[i]));
  if(peak>.90){const factor=.90/peak;for(let i=0;i<frames;i++)data[i]*=factor;}
+ // Ganho geral da caixa da Ilha: -5,68 dB, sem alterar a dinâmica entre golpes.
+ if(rhythmKind==='ilha'){for(let i=0;i<frames;i++)data[i]*=.52;}
  return {drum,click,bass,hiHat,seconds:frames/rate};
 }
 function launchLoop(startAtPhrase=false,keepKick=false){
