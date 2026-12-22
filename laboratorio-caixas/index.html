@@ -227,10 +227,10 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 <g fill="#c9ced1" stroke="#535a61" stroke-width="2.8"><circle cx="345" cy="51" r="9"/><circle cx="525" cy="125" r="9"/><circle cx="599" cy="305" r="9"/><circle cx="525" cy="485" r="9"/><circle cx="345" cy="559" r="9"/><circle cx="165" cy="485" r="9"/><circle cx="91" cy="305" r="9"/><circle cx="165" cy="125" r="9"/></g>
 <g opacity=".19" stroke="#6f7d84" stroke-width="2.6"><path d="M247 167L482 178"/><path d="M245 174L478 185"/><path d="M241 181L475 192"/><path d="M240 188L473 199"/></g>
 <text id="drumMark" x="345" y="142" text-anchor="middle" class="mark">MOCIDADE INDEPENDENTE DE PADRE MIGUEL</text>
-<g id="impactLeft" opacity="0" pointer-events="none"><ellipse id="impactLeftRing" cx="285" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><path d="M275 328 Q285 335 295 328" fill="none" stroke="#85867e" stroke-width="1.2" stroke-linecap="round" opacity=".24"/><ellipse id="impactLeftLight" cx="288" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
-<g id="impactRight" opacity="0" pointer-events="none"><ellipse id="impactRightRing" cx="405" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><path d="M395 328 Q405 335 415 328" fill="none" stroke="#85867e" stroke-width="1.2" stroke-linecap="round" opacity=".24"/><ellipse id="impactRightLight" cx="408" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
+<g id="impactLeft" opacity="0" pointer-events="none"><ellipse id="impactLeftRing" cx="285" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><path d="M275 328 Q285 335 295 328" fill="none" stroke="#85867e" stroke-width="1.2" stroke-linecap="round" opacity=".24"/><ellipse cx="285" cy="327.4" rx="8.5" ry="3.8" fill="#4b4d47" opacity=".27" filter="url(#stickShadow)"/><ellipse id="impactLeftLight" cx="288" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
+<g id="impactRight" opacity="0" pointer-events="none"><ellipse id="impactRightRing" cx="405" cy="326" rx="18" ry="12" fill="url(#membraneShade)"/><path d="M395 328 Q405 335 415 328" fill="none" stroke="#85867e" stroke-width="1.2" stroke-linecap="round" opacity=".24"/><ellipse cx="405" cy="327.4" rx="8.5" ry="3.8" fill="#4b4d47" opacity=".27" filter="url(#stickShadow)"/><ellipse id="impactRightLight" cx="408" cy="329" rx="15" ry="7" fill="url(#membraneLight)" opacity=".42"/></g>
 <g id="sticks"><path id="ls" fill="none" stroke="#151515" stroke-width="13" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/><path id="rs" fill="none" stroke="#151515" stroke-width="13" stroke-linecap="round" filter="url(#stickShadow)" opacity=".35"/></g>
-<g id="leftFore"><g clip-path="url(#leftForeClip)"><use xlink:href="#leftWhole"/></g></g>
+<g id="fullShafts"><path id="lStick" fill="url(#wood)" stroke="#a7793f" stroke-width=".55" stroke-linejoin="round"/><circle id="lTip" r="3.8" fill="#eac58a" stroke="#bf914d" stroke-width=".45"/><path id="rStick" fill="url(#wood)" stroke="#a7793f" stroke-width=".55" stroke-linejoin="round"/><circle id="rTip" r="3.8" fill="#eac58a" stroke="#bf914d" stroke-width=".45"/></g><g id="leftFore"><g clip-path="url(#leftForeClip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="leftWrist0_0"><g clip-path="url(#leftWrist0_0Clip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="leftWrist0_1"><g clip-path="url(#leftWrist0_1Clip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="leftWrist1_0"><g clip-path="url(#leftWrist1_0Clip)"><use xlink:href="#leftWhole"/></g></g>
@@ -239,7 +239,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 <g id="leftWrist2_1"><g clip-path="url(#leftWrist2_1Clip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="leftWrist3_0"><g clip-path="url(#leftWrist3_0Clip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="leftWrist3_1"><g clip-path="url(#leftWrist3_1Clip)"><use xlink:href="#leftWhole"/></g></g>
-<path id="lStick" fill="url(#wood)" stroke="#a7793f" stroke-width=".55" stroke-linejoin="round"/><circle id="lTip" r="3.8" fill="#eac58a" stroke="#bf914d" stroke-width=".45"/><g id="leftGrip"><g clip-path="url(#leftPalmClip)"><use xlink:href="#leftWhole"/></g></g>
+<g id="leftGrip"><g clip-path="url(#leftPalmClip)"><use xlink:href="#leftWhole"/></g></g>
 <g id="rightFore"><g clip-path="url(#rightForeClip)"><use xlink:href="#rightWhole"/></g></g>
 <g id="rightWrist0_0"><g clip-path="url(#rightWrist0_0Clip)"><use xlink:href="#rightWhole"/></g></g>
 <g id="rightWrist0_1"><g clip-path="url(#rightWrist0_1Clip)"><use xlink:href="#rightWhole"/></g></g>
@@ -249,7 +249,7 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 <g id="rightWrist2_1"><g clip-path="url(#rightWrist2_1Clip)"><use xlink:href="#rightWhole"/></g></g>
 <g id="rightWrist3_0"><g clip-path="url(#rightWrist3_0Clip)"><use xlink:href="#rightWhole"/></g></g>
 <g id="rightWrist3_1"><g clip-path="url(#rightWrist3_1Clip)"><use xlink:href="#rightWhole"/></g></g>
-<path id="rStick" fill="url(#wood)" stroke="#a7793f" stroke-width=".55" stroke-linejoin="round"/><circle id="rTip" r="3.8" fill="#eac58a" stroke="#bf914d" stroke-width=".45"/><g id="rightGrip"><g clip-path="url(#rightPalmClip)"><use xlink:href="#rightWhole"/></g></g>
+<g id="rightGrip"><g clip-path="url(#rightPalmClip)"><use xlink:href="#rightWhole"/></g></g>
 </svg>
 <div class="practice-player" role="group" aria-label="Reprodução e andamento">
  <div class="transport"><button id="play" class="btn">▶ Tocar</button><button id="reset" class="btn alt" aria-label="Voltar ao início" title="Voltar ao início">↺</button></div>
@@ -933,18 +933,18 @@ function point(side,ph){
  const gripX=left?168:522,gripY=518-crest*handHeight;
  return {tipX,tipY,gripX,gripY,lift,syllable};
 }
-const HAND_RIG={"left":{"size":[850,887],"w":[435,446],"e":[140,850],"g":[548,231],"shaft":-43.5,"f":[0.5897158254417084,-0.8076108253506787],"n":[0.8076108253506787,0.5897158254417084],"tris":[{"id":"leftWrist0_0","p":[[228.01974045344238,339.4393498610315],[238.63462531139314,324.9023550047193],[610.1356049727053,596.1716347079051]]},{"id":"leftWrist0_1","p":[[228.01974045344238,339.4393498610315],[610.1356049727053,596.1716347079051],[599.5207201147546,610.7086295642174]]},{"id":"leftWrist1_0","p":[[238.63462531139314,324.9023550047193],[249.2495101693439,310.36536014840704],[620.7504898306561,581.634639851593]]},{"id":"leftWrist1_1","p":[[238.63462531139314,324.9023550047193],[620.7504898306561,581.634639851593],[610.1356049727053,596.1716347079051]]},{"id":"leftWrist2_0","p":[[249.2495101693439,310.36536014840704],[259.8643950272947,295.8283652920949],[631.3653746886068,567.0976449952807]]},{"id":"leftWrist2_1","p":[[249.2495101693439,310.36536014840704],[631.3653746886068,567.0976449952807],[620.7504898306561,581.634639851593]]},{"id":"leftWrist3_0","p":[[259.8643950272947,295.8283652920949],[270.47927988524543,281.2913704357826],[641.9802595465576,552.5606501389685]]},{"id":"leftWrist3_1","p":[[259.8643950272947,295.8283652920949],[641.9802595465576,552.5606501389685],[631.3653746886068,567.0976449952807]]}]},"right":{"size":[874,887],"w":[500,445],"e":[740,850],"g":[280,280],"shaft":-137.5,"f":[-0.5098023903017329,-0.8602915336341743],"n":[0.8602915336341743,-0.5098023903017329],"tris":[{"id":"rightWrist0_0","p":[[320.4858333150023,593.2250449802289],[311.30939028957107,577.7397973748136],[707.0434957612913,343.23069783601653]]},{"id":"rightWrist0_1","p":[[320.4858333150023,593.2250449802289],[707.0434957612913,343.23069783601653],[716.2199387867224,358.7159454414317]]},{"id":"rightWrist1_0","p":[[311.30939028957107,577.7397973748136],[302.13294726413994,562.2545497693985],[697.86705273586,327.7454502306014]]},{"id":"rightWrist1_1","p":[[311.30939028957107,577.7397973748136],[697.86705273586,327.7454502306014],[707.0434957612913,343.23069783601653]]},{"id":"rightWrist2_0","p":[[302.13294726413994,562.2545497693985],[292.9565042387087,546.7693021639834],[688.6906097104289,312.2602026251863]]},{"id":"rightWrist2_1","p":[[302.13294726413994,562.2545497693985],[688.6906097104289,312.2602026251863],[697.86705273586,327.7454502306014]]},{"id":"rightWrist3_0","p":[[292.9565042387087,546.7693021639834],[283.7800612132776,531.2840545585683],[679.5141666849977,296.77495501977114]]},{"id":"rightWrist3_1","p":[[292.9565042387087,546.7693021639834],[679.5141666849977,296.77495501977114],[688.6906097104289,312.2602026251863]]}]}};
+const HAND_RIG={"left":{"size":[850,887],"w":[435,446],"e":[140,850],"g":[444,226],"shaft":-11.6,"f":[0.5897158254417084,-0.8076108253506787],"n":[0.8076108253506787,0.5897158254417084],"tris":[{"id":"leftWrist0_0","p":[[228.01974045344238,339.4393498610315],[238.63462531139314,324.9023550047193],[610.1356049727053,596.1716347079051]]},{"id":"leftWrist0_1","p":[[228.01974045344238,339.4393498610315],[610.1356049727053,596.1716347079051],[599.5207201147546,610.7086295642174]]},{"id":"leftWrist1_0","p":[[238.63462531139314,324.9023550047193],[249.2495101693439,310.36536014840704],[620.7504898306561,581.634639851593]]},{"id":"leftWrist1_1","p":[[238.63462531139314,324.9023550047193],[620.7504898306561,581.634639851593],[610.1356049727053,596.1716347079051]]},{"id":"leftWrist2_0","p":[[249.2495101693439,310.36536014840704],[259.8643950272947,295.8283652920949],[631.3653746886068,567.0976449952807]]},{"id":"leftWrist2_1","p":[[249.2495101693439,310.36536014840704],[631.3653746886068,567.0976449952807],[620.7504898306561,581.634639851593]]},{"id":"leftWrist3_0","p":[[259.8643950272947,295.8283652920949],[270.47927988524543,281.2913704357826],[641.9802595465576,552.5606501389685]]},{"id":"leftWrist3_1","p":[[259.8643950272947,295.8283652920949],[641.9802595465576,552.5606501389685],[631.3653746886068,567.0976449952807]]}]},"right":{"size":[874,887],"w":[500,445],"e":[740,850],"g":[386,276],"shaft":-161.3,"f":[-0.5098023903017329,-0.8602915336341743],"n":[0.8602915336341743,-0.5098023903017329],"tris":[{"id":"rightWrist0_0","p":[[320.4858333150023,593.2250449802289],[311.30939028957107,577.7397973748136],[707.0434957612913,343.23069783601653]]},{"id":"rightWrist0_1","p":[[320.4858333150023,593.2250449802289],[707.0434957612913,343.23069783601653],[716.2199387867224,358.7159454414317]]},{"id":"rightWrist1_0","p":[[311.30939028957107,577.7397973748136],[302.13294726413994,562.2545497693985],[697.86705273586,327.7454502306014]]},{"id":"rightWrist1_1","p":[[311.30939028957107,577.7397973748136],[697.86705273586,327.7454502306014],[707.0434957612913,343.23069783601653]]},{"id":"rightWrist2_0","p":[[302.13294726413994,562.2545497693985],[292.9565042387087,546.7693021639834],[688.6906097104289,312.2602026251863]]},{"id":"rightWrist2_1","p":[[302.13294726413994,562.2545497693985],[688.6906097104289,312.2602026251863],[697.86705273586,327.7454502306014]]},{"id":"rightWrist3_0","p":[[292.9565042387087,546.7693021639834],[283.7800612132776,531.2840545585683],[679.5141666849977,296.77495501977114]]},{"id":"rightWrist3_1","p":[[292.9565042387087,546.7693021639834],[679.5141666849977,296.77495501977114],[688.6906097104289,312.2602026251863]]}]}};
 function drawStick(side,p){
  const left=side==='L',id=left?'l':'r',name=left?'left':'right',o=HAND_RIG[name];
  const shadow=E(id+'s'),stick=E(id+'Stick'),tip=E(id+'Tip');
  const scale=.28,r=Math.PI/180,baseGrip=[left?168:522,477],contact=[left?285:405,326];
  const restAngle=Math.atan2(contact[1]-baseGrip[1],contact[0]-baseGrip[0]),base=restAngle-o.shaft*r;
- const amp=clamp(p.lift/262,0,1),sign=left?-1:1;
- const armAngle=base+sign*9*r*amp,handAngle=armAngle+sign*18*r*amp;
+ const amp=Math.pow(clamp(p.lift/262,0,1),p.syllable==='CRR'?.78:.58),sign=left?-1:1;
+ const armAngle=base+sign*6*r*amp,handAngle=armAngle+sign*15*r*amp;
  const rot=(v,a)=>[scale*(v[0]*Math.cos(a)-v[1]*Math.sin(a)),scale*(v[0]*Math.sin(a)+v[1]*Math.cos(a))];
  const add=(a,b)=>[a[0]+b[0],a[1]+b[1]],sub=(a,b)=>[a[0]-b[0],a[1]-b[1]],fmt=v=>v.map(x=>x.toFixed(6)).join(' ');
  const homeW=sub(baseGrip,rot(sub(o.g,o.w),base)),elbow=add(homeW,rot(sub(o.e,o.w),base));
- const armRaise=clamp((518-p.gripY)/218,0,1);
+ const armRaise=Math.pow(clamp((518-p.gripY)/218,0,1),p.syllable==='CRR'?.9:.64);
  const raisedElbow=add(elbow,[-sign*15*armRaise,-88*armRaise]);
  const worldW=add(raisedElbow,rot(sub(o.w,o.e),armAngle));
  const world=(v,angle)=>add(worldW,rot(sub(v,o.w),angle));
@@ -969,15 +969,15 @@ function drawStick(side,p){
   const a=(X1*y2-X2*y1)/det,b=(Y1*y2-Y2*y1)/det,c=(X2*x1-X1*x2)/det,d=(Y2*x1-Y1*x2)/det;
   E(tri.id).setAttribute('transform','matrix('+fmt([a,b,c,d,A[0]-a*u[0]-c*u[1],A[1]-b*u[0]-d*u[1]])+')');
  }
- const grip=world(o.g,handAngle),angle=restAngle+sign*27*r*amp;
+ const grip=world(o.g,handAngle),angle=restAngle+sign*21*r*amp;
  const direction=[Math.cos(angle),Math.sin(angle)];
  const length=Math.hypot(contact[0]-baseGrip[0],contact[1]-baseGrip[1])+24*amp;
  const tipXY=[grip[0]+direction[0]*length,grip[1]+direction[1]*length];
- const back=140+8*amp;
+ const back=125+8*amp;
  const tail=[grip[0]-direction[0]*back,grip[1]-direction[1]*back];
  stick.setAttribute('transform','translate('+fmt(grip)+') rotate('+(angle/r)+')');
  stick.setAttribute('d',`M${-back+4} -5.5 L${length-45} -4.8 Q${length-20} -4 ${length-4} -2.9 Q${length+2} 0 ${length-4} 2.9 Q${length-20} 4 ${length-45} 4.8 L${-back+4} 5.5 Q${-back-1} 5.5 ${-back-1} 0 Q${-back-1} -5.5 ${-back+4} -5.5 Z`);
- const offset=2+12*amp;
+ const offset=.8+16*amp;
  shadow.setAttribute('d','M'+fmt([tail[0]+offset,tail[1]+offset])+' L'+fmt([tipXY[0]+offset*.45,tipXY[1]+offset]));
  shadow.setAttribute('opacity',String(.34-.18*amp));
  tip.setAttribute('cx',tipXY[0]);tip.setAttribute('cy',tipXY[1]);
@@ -995,9 +995,9 @@ function skinContact(side,ph){
   }
  }
  const active=running&&(!ctx||outputClock()>=origin);
- const duration=strong?.085:.065;
+ const duration=strong?.094:.078;
  const press=active&&last<duration?(1-last/duration)**1.6:0;
- const strength=press*(strong?1:.72);
+ const strength=press*(strong?1:.85);
  group.setAttribute('opacity',String(strength));
  ring.setAttribute('rx',String(15+strength*10));ring.setAttribute('ry',String(7+strength*4));
  light.setAttribute('rx',String(14+strength*4));light.setAttribute('ry',String(6+strength*2));
