@@ -227,7 +227,15 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 h1{margin-bottom:3px}
 .handedness{display:flex;align-items:center;gap:7px;width:fit-content;min-height:40px;margin:0 auto 5px;font-size:14px;font-weight:600;color:var(--wine);cursor:pointer}
 .handedness input{height:18px;width:18px;margin:0;accent-color:#4d583f}
-#takes{margin:6px 0 12px;font-size:13px}#styleBtns,#takeLine,#vary{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}#styleBtns button{flex:auto;padding:8px 5px;font-size:13px}#takeLine{margin:7px 0}#which{font-weight:750}#loadBank,#forget{font-size:12px;padding:6px 10px}#takes summary{font-size:13px;padding:5px 0}#takes details{padding:0;border:0}#takes p{font-size:13px;line-height:1.4}#takes input{vertical-align:middle}#feedback{color:#973c1e}#takes [hidden]{display:none!important}</style></head>
+#takes{margin:6px 0 12px;font-size:13px}#styleBtns,#takeLine,#vary{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}#styleBtns button{flex:auto;padding:8px 5px;font-size:13px}#takeLine{margin:7px 0}#which{font-weight:750}#loadBank,#forget{font-size:12px;padding:6px 10px}#takes summary{font-size:13px;padding:5px 0}#takes details{padding:0;border:0}#takes p{font-size:13px;line-height:1.4}#takes input{vertical-align:middle}#feedback{color:#973c1e}#takes [hidden]{display:none!important}
+.barTitle{display:flex;align-items:center;gap:8px;margin:10px 0 6px;color:var(--wine);font-size:13px;font-weight:700}
+.barTitle:after{content:"";height:1px;flex:1;background:#cdbca7}
+.barTitle small{font-size:12px;font-weight:500}
+.barTitle.playing:before{content:"";border-radius:50%;width:7px;height:7px;background:currentColor;margin-left:-1px}
+.barTitle:not(.playing):before{content:"";width:6px}
+#rows .pair .grid .cell{height:55px;gap:3px}
+#rows .pair .grid{row-gap:5px}
+</style></head>
 <body><main><h1>LABORATÓRIO DE ATABAQUE</h1>
 <label class="handedness"><input type="checkbox" id="invertView" autocomplete="off">Inverter</label>
 <article>
@@ -441,19 +449,27 @@ function paintAudio(out,list,i,sr){
 }
 // Preserve the recorded take and its original attack for every grid position.
 function takeNote(i,e,second){
- const j=e.pos-1,b=alt(i,second),bankId=Number(b);
+ const j=e.pos-1,b=alt(i,second),bankId=Number(!song.combined&&i===1?!b:b);
  const n=performanceNote(i,e,b);
  const edited=p.channels[i][b?'notesB':'notes']?.[j]?.strength;
  if(!song.combined&&e.velocity)n.strength=edited??levelsPCM[i][bankId][j];
- const mark=b&&i===0?(n.accent?'X':n.ghost?'|':'●'):e.mark;
+ const mark=n.grave?'●':n.added?'X':b&&i===0?(n.ghost?'|':'●'):e.mark;
  return {...n,mark,track:song.combined?e.source:i,bankId,hitIndex:j,edited}
 }
 function performanceNote(i,e,b){
  const n=note(i,e,b),j=e.pos-1;
- if(!b||i!==0||p.channels[i].notesB?.[j]||!e.velocity)return n;
- const accent=[0,6,7,9].includes(j);
- const k=(accent?0:syllables.length>4?4:2)+(n.hand==='E'?1:0);
- return {...n,k,word:syllables[k][0],accent,ghost:!accent,art:accent?'X':'L'}
+ if(song.combined||!e.velocity)return n;
+ const edit=p.channels[i][b?'notesB':'notes']?.[j];
+ if(edit?.hand||edit?.ghost!=null)return n;
+ if(i===0){
+  const grave=(b?[0,6,7,9]:[0,11]).includes(j);
+  const k=(grave||syllables.length===4?2:4)+(n.hand==='E'?1:0);
+  return {...n,k,word:syllables[k][0],accent:grave,grave,ghost:!grave,art:grave?'G':'L'}
+ }
+ if(i===1&&b&&j===1){
+  return {...n,k:1,word:syllables[1][0],accent:true,added:true,ghost:false,art:'X'}
+ }
+ return n
 }
 function changeSong(i){
  if(songs[i]===song)return;
@@ -551,7 +567,7 @@ function setWords(){
  syllables=[[a,'D'],[b,'E'],[c,'D'],[d,'E']];
  if(mode!=='caixa'){
   syllables.push(['ti','D'],['ki','E']);
-  $('legend').innerHTML=`<span>${handName('D')} <b class="strongLabel">TÁ</b> · <b class="softLabel">TU</b> · <b class="ghostLabel">ti</b></span><span>${handName('E')} <b class="strongLabel">KÁ</b> · <b class="softLabel">KU</b> · <b class="ghostLabel">ki</b></span><span class="ghostLabel">ti / ki · fantasma</span>`;
+  $('legend').innerHTML=!song.combined&&!p.all&&p.view===0?'<span>Graves <b class="strongLabel">TU · KU</b></span><span class="ghostLabel">ti · ki</span>':`<span>${handName('D')} <b class="strongLabel">TÁ</b> · <b class="softLabel">TU</b> · <b class="ghostLabel">ti</b></span><span>${handName('E')} <b class="strongLabel">KÁ</b> · <b class="softLabel">KU</b> · <b class="ghostLabel">ki</b></span><span class="ghostLabel">ti / ki · fantasma</span>`;
   return
  }
  $('legend').innerHTML=`<span>${handName('D')} <b class="strongLabel">${a}</b> · <b class="softLabel">${c}</b></span><span>${handName('E')} <b class="strongLabel">${b}</b> · <b class="softLabel">${d}</b></span><span><b class="strongLabel">●</b> Acento &nbsp; <b class="softLabel">●</b> ${mode==='caixa'?'Leve':'Grave'}</span>`;
@@ -619,7 +635,11 @@ Array.from($('reading').children).forEach((button,i)=>button.onclick=()=>{
  if(!written)p.metric=i===1;
  closeEditor();save();grid()
 });
-function renderWritten(){
+function dual(){return !p.all&&!song.combined&&modes[p.view]===2}
+function barTitle(second){
+ return '<div class="barTitle" data-label="'+Number(second)+'">'+(second?'B · Variação':'A · Base')+'<small>12/8</small></div>'
+}
+function renderWritten(second){
  const symbols={'●':'●','|':'│','X':'X','▲':'▲','.':'·'};
  let html='';
  for(let start=0;start<N;start+=2*B){
@@ -627,13 +647,13 @@ function renderWritten(){
   html+='<div class="scoreline head"><span>12/8</span>'+count.map(c=>'<b>'+c+'</b>').join('')+'</div>';
   for(const a of (p.all?[...parts].reverse():[parts[p.view]])){
    html+='<div class="scoreline" data-track="'+parts.indexOf(a)+'"><span>'+a.name+'</span>'+a.events.slice(start,start+2*B).map(e=>{
-    e={...e,mark:takeNote(parts.indexOf(a),e,showB).mark};
+    e={...e,mark:takeNote(parts.indexOf(a),e,second).mark};
    const cls=({'|':'stem','X':'cross','.':'rest'})[e.mark]||'';
     return `<b class="${cls}" data-position="${e.pos-1}">${symbols[e.mark]}</b>`
    }).join('')+'</div>'
   }
  }
- $('written').innerHTML=html;$('written').step=null
+ return html
 }
 function grid(){
  if(song!==songs[0])written=false;
@@ -650,19 +670,20 @@ function grid(){
  $('written').hidden=!written;
  Array.from($('reading').children).forEach((b,i)=>on(b,i===(written?2:Number(!!p.metric))));
  if(written){
-  $('rows').innerHTML='';renderWritten();
+  $('rows').innerHTML='';
+  $('written').innerHTML=dual()?[false,true].map(b=>'<div data-bar="'+Number(b)+'">'+barTitle(b)+renderWritten(b)+'</div>').join(''):renderWritten(showB);
   $('guide').textContent='';
   return
  }
  $('rows').classList.toggle('full',p.all);
  $('rows').classList.toggle('metric',!phrases);
 
- $('rows').innerHTML=parts.map((a,i)=>{
+ function drawRows(second){return parts.map((a,i)=>{
   if(!p.all&&i!==p.view)return '';
   // The score fixes the order. Only the blue slur follows the accents.
   const styles=a.events.map((e,j)=>[j%B===0?'start':j%B===B-1?'end':'']);
   if(phrases&&!a.metal){
-   const soft=a.events.map(e=>e.velocity&&!takeNote(i,e,showB).accent);
+   const soft=a.events.map(e=>e.velocity&&!takeNote(i,e,second).accent);
    const anchor=soft.findIndex(v=>!v);
    let run=[];
    function finish(){
@@ -681,9 +702,9 @@ function grid(){
    finish()
   }
   const cells=a.events.map((_,j)=>{
-   const e=a.events[j],n=takeNote(i,e,showB);
+   const e=a.events[j],n=takeNote(i,e,second);
    const count='<span class="count">'+(j%B?['','e','a'][j%B]:1+Math.floor(j/B))+'</span>';
-   const cls=['cell',...styles[j],j%B?'':'beat',!e.velocity?'':n.accent?'strong':'soft',editing?.i===i&&editing.j===j?'picked':''].join(' ');
+   const cls=['cell',...styles[j],j%B?'':'beat',!e.velocity?'':n.accent?'strong':'soft',editing?.i===i&&editing.j===j&&alt(i,editing.second)===alt(i,second)?'picked':''].join(' ');
    const tag=e.velocity&&!a.metal?'button':'b';
    const label=!e.velocity?'Pausa':a.metal?n.word+' · campana grave · '+(n.accent?'com acento':'sem acento'):n.word+' '+handName(n.hand).toLowerCase();
    const word=!e.velocity?'·':n.word;
@@ -691,8 +712,9 @@ function grid(){
   }).join('');
   const row='<div class="grid" '+(a.metal?'data-bell ':'')+'data-i="'+i+'">'+cells+'</div>';
   return p.all?'<div><p class="label">'+a.name+(a.metal?' · Campana grave':'')+'</p>'+row+'</div>':row
- }).join('');
- $('guide').textContent=song.combined?'Um atabaque reúne Rumpi e Lé. Toque na grade para conferir cada golpe.':'1 e a · 2 e a na primeira linha. 3 e a · 4 e a na segunda.'+(phrases?' O traço azul acompanha a frase.':'');
+ }).join('')}
+ $('rows').innerHTML=dual()?[false,true].map(b=>'<div class="pair" data-bar="'+Number(b)+'">'+barTitle(b)+drawRows(b)+'</div>').join(''):drawRows(showB);
+ $('guide').textContent=dual()?'':song.combined?'Um atabaque reúne Rumpi e Lé. Toque na grade para conferir cada golpe.':'1 e a · 2 e a na primeira linha. 3 e a · 4 e a na segunda.'+(phrases?' O traço azul acompanha a frase.':'');
 }
 $('rows').onclick=event=>{
  const b=event.target.closest('button[data-step]');
@@ -703,7 +725,7 @@ $('rows').onclick=event=>{
   $('guide').textContent=where+' · '+n.word+' — '+(e.sources.length?'Acento de '+e.sources.join(' + '):n.ghost?'Golpe fantasma do Rumpi':'Golpe pleno do Rumpi');
   return
  }
- if(b)editNote(+b.parentElement.dataset.i,+b.dataset.step)
+ if(b)editNote(+b.parentElement.dataset.i,+b.dataset.step,dual()?b.closest('[data-bar]').dataset.bar==='1':showB)
 };
 $('all').onclick=()=>{p.all=!p.all;study()};
 $('clear').onclick=()=>{p.channels.forEach(c=>c.mute=c.solo=false);levels()};
@@ -907,7 +929,7 @@ function pose(s,list,t){
  const v=next?.v||.5;
  const lift=idle?.24:Math.min(release,fall)*(.18+raise*(.20+.62*v));
  // TU/KU: fingers together near the rim. TÁ/KÁ: spread toward the centre.
- const region=h=>h?.e.accent?0:h?.e.ghost?.72:1;
+ const region=h=>h?.e.grave?1:h?.e.accent?0:h?.e.ghost?.72:1;
  const zone=idle?.6:region(prev)+(region(next)-region(prev))*smooth(clamp((age-hold)/Math.max(.01,age+until-hold-.025),0,1));
  let x=310+side*(39+zone*(a.radius*.64-39)),y=181+zone*a.radius*.52,rot=side*(17+zone*13);
  const spread=metal?1:1-zone;
@@ -947,7 +969,7 @@ function frame(stamp=performance.now()){
  // Let an anticipated downbeat switch its syllables before the nominal bar line.
  const first=lists[p.view][0].t,second=lists[p.view][N]?.t;
  const nowB=second!=null&&t>=0&&mod(t-first,period)>=second-first&&(t>=first||t>=N);
- if(nowB!==showB){chooseBar(nowB);if(p.all||written||modes[p.view]===2)grid()}
+ if(nowB!==showB){chooseBar(nowB);if(p.all)grid()}
  const counting=live&&t<0&&countIn;
  if($('lead').hidden===counting)$('lead').hidden=!counting;
  if(counting){
@@ -957,24 +979,28 @@ function frame(stamp=performance.now()){
  const active=(live||position!==0)&&t>=Math.min(0,first);
  const beat=active||counting?Math.floor(mod(t,N)/B):-1;
  // Keep the pulse metric, but follow each track's exact attack in every view.
- const rows=written?$('written').querySelectorAll('[data-track]'):$('rows').children;
+ const holder=written?$('written'):$('rows');
+ if(dual())for(const label of holder.querySelectorAll('[data-label]'))label.classList.toggle('playing',active&&+label.dataset.label===Number(nowB));
+ const rows=written?holder.querySelectorAll('[data-track]'):holder.children;
  for(const outer of rows){
   const row=written||outer.hasAttribute('data-i')?outer:outer.querySelector('[data-i]');
   if(!row)continue;
   const i=written?row.dataset.track:row.dataset.i;
+  const visibleBar=!dual()||Number(row.closest('[data-bar]').dataset.bar)===Number(nowB);
+  const rowBeat=visibleBar?beat:-1;
   let j=-1,min=Infinity;
-  if(active&&t>=lists[i][0].t)for(const h of lists[i]){
+  if(visibleBar&&active&&t>=lists[i][0].t)for(const h of lists[i]){
    const age=mod(t-h.t,period);
    if(age<min){min=age;j=h.j}
   }
-  if(row.current===j&&row.beat===beat)continue;
+  if(row.current===j&&row.beat===rowBeat)continue;
   for(const cell of row.children){
    const k=Number(written?cell.dataset.position:cell.dataset.step);
    if(!Number.isFinite(k))continue;
-   cell.classList.toggle('now',Math.floor(k/B)===beat);
+   cell.classList.toggle('now',Math.floor(k/B)===rowBeat);
    cell.classList.toggle(written?'cursor':'hot',k===j)
   }
-  row.current=j;row.beat=beat
+  row.current=j;row.beat=rowBeat
  }
  const status=counting?'Entrada '+(beat+1)+'/4':'';
  if($('phase').textContent!==status&&!$('phase').textContent.startsWith('Áudio'))$('phase').textContent=status;
