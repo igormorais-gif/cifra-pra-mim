@@ -227,7 +227,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 h1{margin-bottom:3px}
 .handedness{display:flex;align-items:center;gap:7px;width:fit-content;min-height:40px;margin:0 auto 5px;font-size:14px;font-weight:600;color:var(--wine);cursor:pointer}
 .handedness input{height:18px;width:18px;margin:0;accent-color:#4d583f}
-</style></head>
+#takes{margin:6px 0 12px;font-size:13px}#styleBtns,#takeLine,#vary{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}#styleBtns button{flex:auto;padding:8px 5px;font-size:13px}#takeLine{margin:7px 0}#which{font-weight:750}#loadBank,#forget{font-size:12px;padding:6px 10px}#takes summary{font-size:13px;padding:5px 0}#takes details{padding:0;border:0}#takes p{font-size:13px;line-height:1.4}#takes input{vertical-align:middle}#feedback{color:#973c1e}#takes [hidden]{display:none!important}</style></head>
 <body><main><h1>LABORATÓRIO DE ATABAQUE</h1>
 <label class="handedness"><input type="checkbox" id="invertView" autocomplete="off">Inverter</label>
 <article>
@@ -239,6 +239,16 @@ h1{margin-bottom:3px}
 <input id="bpm" type="range" aria-label="Andamento em semínimas pontuadas" min="35" max="180" step=".01">
 <button id="original" type="button"></button>
 <div class="practice"><label><input type="checkbox" id="click"> Metrônomo</label><label><input type="checkbox" id="count"> Contar 1 compasso</label></div>
+<div id="takes">
+<div id="styleBtns"><button>Base</button><button>Variação</button><button>Base + variação</button></div>
+<div id="takeLine"><output id="which"></output><button id="loadBank">Carregar sons</button><input id="userBank" type="file" accept="audio/wav,video/mp4,.wav,.mp4" hidden></div>
+<details id="takeOpts"><summary id="bankTitle">Som sintetizado · opções</summary>
+<p>Abra Barravento-AB.wav ou a gravação original de 1min37s. O áudio fica neste navegador. Os dois compassos são recortes selecionados para estudo.</p>
+<label><input type="checkbox" id="useBank" disabled> Usar gravação</label>
+<button id="forget" hidden>Remover sons</button>
+<p>Escolha quem varia. Os demais repetem a base.</p><div id="vary"></div>
+<p>Na gravação, a força ajusta o volume do golpe. Para trocar o timbre, use o som sintetizado. A partitura mostra a célula de referência.</p></details>
+<div id="feedback" role="status"></div></div>
 <nav id="tabs"></nav><div id="lead" hidden>Entrada <b>1</b><b>2</b><b>3</b><b>4</b></div>
 </section>
 <svg viewBox="0 0 620 386" id="stage" role="img" aria-label="Vista de quem toca">
@@ -267,7 +277,7 @@ h1{margin-bottom:3px}
 <label><input type="checkbox" id="loop"> Repetir continuamente</label>
 
 <p id="unit"></p></details></article>
-<footer>Versão de estudo · Sons sintetizados. Mãos e articulações provisórias, a validar com a casa. Matriz de Igor Morais.</footer>
+<footer>Versão de estudo · Síntese ou gravação local. Mãos e articulações provisórias, a validar com a casa. Matriz de Igor Morais.</footer>
 </main><script>
 /* Essência do Lúdico — inicialização de áudio para Safari/iOS e navegadores embutidos.
    Não altera BPM, samples, eventos, clock nem duração dos loops. */
@@ -382,6 +392,103 @@ function makeSynthesis(){
 }
 songs.push({...songs[0],name:'Barravento Síntese',combined:true,parts:[]});
 $('song').innerHTML=songs.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('');
+const stamps=[[[6246, 6417, 6579, 6755, 6928, 7104, 7265, 7435, 7594, 7773, 7941, 8091, 8277], [10330, 10520, 10673, 10845, 11024, 11176, 11351, 11543, 11703, 11854, 12040, 12178, 12374]], [[26953, 27119, 27289, 27473, 27626, 27786, 27983, 28142, 28308, 28491, 28661, 28815, 29011], [29011, 29180, 29337, 29524, 29674, 29831, 30032, 30213, 30361, 30545, 30705, 30862, 31052]], [[51175, 0, 0, 51679, 0, 0, 52187, 0, 0, 52722, 0, 53040, 53224], [53224, 0, 0, 53736, 0, 0, 54241, 0, 0, 54748, 0, 55079, 55264]], [[71575, 0, 71930, 0, 72269, 72438, 0, 72788, 0, 73108, 0, 73443, 73625], [73625, 0, 73974, 0, 74312, 74482, 0, 74818, 0, 75160, 0, 75482, 75672]]];
+let takes=null,cycle=0,showB=false,vary=[true,true,true,true];
+const recorded=()=>!!takes&&!song.combined&&$('useBank').checked;
+const alt=(i,b)=>!song.combined&&b&&vary[i];
+const barsNow=()=>!song.combined&&cycle===2?2:1;
+const isB=k=>cycle===1||cycle===2&&k===1;
+function chooseBar(b){
+ showB=b;
+ $('which').textContent=b?'B · Variação':'A · Base';
+}
+function takeControls(){
+ $('takes').hidden=!!song.combined;
+ $('bankTitle').textContent=(recorded()?'Gravação':'Som sintetizado')+' · opções';
+ $('useBank').disabled=!takes;$('forget').hidden=!takes;
+ $('loadBank').textContent=takes?'Trocar sons':'Carregar sons';
+ Array.from($('styleBtns').children).forEach((el,i)=>on(el,cycle===i));
+}
+function refreshTakes(){
+ takeControls();chooseBar(!song.combined&&cycle===1);rebuild();grid()
+}
+Array.from($('styleBtns').children).forEach((el,i)=>el.onclick=()=>{
+ cycle=i;refreshTakes()
+});
+songs[0].parts.forEach((a,i)=>{
+ const l=document.createElement('label'),c=document.createElement('input');
+ c.type='checkbox';c.checked=true;c.onchange=()=>{vary[i]=c.checked;refreshTakes()};
+ l.append(c,' '+a.name);$('vary').append(l)
+});
+$('useBank').onchange=refreshTakes;
+$('loadBank').onclick=()=>$('userBank').click();
+async function dbOp(action,value){
+ const db=await new Promise((yes,no)=>{
+  const q=indexedDB.open('barravento-local-1',1);
+  q.onupgradeneeded=()=>q.result.createObjectStore('audio');
+  q.onsuccess=()=>yes(q.result);q.onerror=()=>no(q.error)
+ });
+ return new Promise((yes,no)=>{
+  const tx=db.transaction('audio','readwrite'),table=tx.objectStore('audio');
+  const req=action==='put'?table.put(value,'ab'):table[action]('ab');
+  tx.oncomplete=()=>{db.close();yes(req.result)};tx.onabort=()=>no(tx.error)
+ })
+}
+let version=0;
+function useAudio(data){
+ takes=data;$('useBank').checked=!!data;refreshTakes()
+}
+$('forget').onclick=async()=>{
+ version++;useAudio(null);$('feedback').textContent='';
+ try{await dbOp('delete')}catch{$('feedback').textContent='Não foi possível limpar o armazenamento local.'}
+};
+$('userBank').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const id=++version;e.target.value='';$('feedback').textContent='Preparando os golpes…';
+ try{
+  const offline=new OfflineAudioContext(1,1,24000);
+  const buffer=await offline.decodeAudioData(await file.arrayBuffer());
+  const short=Math.abs(buffer.duration-16.8)<.01;
+  if(!short&&Math.abs(buffer.duration-96.9)>.15)throw Error();
+  const data=stamps.map((pair,i)=>pair.map((seq,k)=>{
+   const offset=Math.round((short?(2*i+k)*2100:seq[0]-30)*24);
+   const mono=new Float32Array(50400);
+   for(let c=0;c<buffer.numberOfChannels;c++){
+    const x=buffer.getChannelData(c);
+    for(let j=0;j<mono.length;j++)mono[j]+=x[offset+j]/buffer.numberOfChannels
+   }
+   return mono
+  }));
+  if(id!==version)return;
+  useAudio(data);$('feedback').textContent='';
+  try{await dbOp('put',data)}catch{$('feedback').textContent='Sons carregados só nesta sessão.'}
+ }catch{$('feedback').textContent='Use o arquivo Barravento-AB.wav ou o MP4 original sem cortes.'}
+};
+function clip(i,k,j,sr){
+ const seq=stamps[i][k],src=takes[i][k];
+ const start=seq[j],delta=seq.slice(j+1).find(Boolean)-start;
+ const cut=Math.round((start-seq[0]+20)*24);
+ const n=Math.round(delta*sr/1000),fade=Math.round(.006*sr);
+ const out=new Float32Array(n);
+ for(let x=0;x<n;x++){
+  const f=x*24000/sr,m=Math.floor(f),u=f-m;
+  out[x]=(src[cut+m]*(1-u)+src[cut+m+1]*u)*Math.min(1,x/(fade*.55),(n-1-x)/fade)
+ }
+ return out
+}
+function takeNote(i,e,b){
+ const n=note(i,e),j=e.pos-1;
+ if(!alt(i,b)||p.channels[i].notes?.[j]||!e.velocity)return n;
+ const loud=i===0?[0,6,7,9].includes(j):n.accent;
+ const soft=i===0?!loud:n.ghost;
+ const strength=[[.96,.23,.44,.19,.25,.48,.94,1,.22,.96,.21,.24],
+ [.79,.14,.88,.8,.64,.52,.73,.22,.83,.66,.6,.57],
+ [.68,0,0,.95,0,0,.72,0,0,.83,0,.52],[.8,0,.75,0,.5,.53,0,.8,0,.86,0,.68]][i][j];
+ if(i!==0)return {...n,strength};
+ const k=(loud?0:$('spelling').value==='caixa'?2:4)+(n.hand==='E'?1:0);
+ return {...n,k,word:syllables[k][0],strength,accent:loud,ghost:soft,art:loud?'A':'L'}
+}
+
 function changeSong(i){
  if(songs[i]===song)return;
  const running=live;
@@ -427,7 +534,7 @@ function configure(i,controls={}){
   v.oninput=()=>{ch.vol=+v.value;levels()};
   d.oninput=()=>{ch.power=+d.value;grid();rebuild()};
  });
- tempo(p.bpm);study();levels()
+ takeControls();chooseBar(!song.combined&&cycle===1);tempo(p.bpm);study();levels()
 }
 function on(el,v){el.classList.toggle('on',v);el.setAttribute('aria-pressed',v)}
 function levels(){
@@ -585,7 +692,7 @@ function grid(){
   // The score fixes the order. Only the blue slur follows the accents.
   const styles=a.events.map((e,j)=>[j%B===0?'start':j%B===B-1?'end':'']);
   if(phrases&&!a.metal){
-   const soft=a.events.map(e=>e.velocity&&!note(i,e).accent);
+   const soft=a.events.map(e=>e.velocity&&!takeNote(i,e,showB).accent);
    const anchor=soft.findIndex(v=>!v);
    let run=[];
    function finish(){
@@ -604,7 +711,7 @@ function grid(){
    finish()
   }
   const cells=a.events.map((_,j)=>{
-   const e=a.events[j],n=note(i,e);
+   const e=a.events[j],n=takeNote(i,e,showB);
    const count='<span class="count">'+(j%B?['','e','a'][j%B]:1+Math.floor(j/B))+'</span>';
    const cls=['cell',...styles[j],j%B?'':'beat',!e.velocity?'':n.accent?'strong':'soft',editing?.i===i&&editing.j===j?'picked':''].join(' ');
    const tag=e.velocity&&!a.metal?'button':'b';
@@ -686,12 +793,19 @@ function outputClock(at=performance.now()){
  return time-.006
 }
 function timeline(dt){
- return parts.map((a,i)=>a.events.map((e,j)=>({
-  e:e.velocity?{...voiced(e,note(i,e).art),...note(i,e)}:e,j,v:force(i,e),t:j+(e.velocity?p.channels[i].ms[j]/1000/dt:0)
- })))
+ return parts.map((a,i)=>Array.from({length:barsNow()},(_,bar)=>{
+  const b=alt(i,isB(bar)),k=Number(b);
+  return a.events.map((e,j)=>{
+   const n=takeNote(i,e,b),seq=stamps[i][k];
+   const shift=!e.velocity?0:(recorded()||b)?(seq[j]-seq[0])/(seq[N]-seq[0])*N-j:p.channels[i].ms[j]/1000/dt;
+   const gain=p.channels[i].power/100;
+   return {e:e.velocity?{...voiced(e,n.art),...n}:e,j,k,
+    v:e.velocity?Math.min(1,n.strength*gain):0,t:bar*N+j+shift}
+  })
+ }).flat())
 }
 function renderLoopBuffers(){
- const sr=ctx.sampleRate,bars=1,len=Math.round(sr*60*song.beats/p.bpm)*bars;
+ const sr=ctx.sampleRate,bars=barsNow(),len=Math.round(sr*60*song.beats/p.bpm)*bars;
  const dt=len/sr/N/bars,events=timeline(dt);
  for(const list of events)for(const h of list){
   h.sample=Math.round(h.t*dt*sr);
@@ -701,6 +815,13 @@ function renderLoopBuffers(){
   const buf=ctx.createBuffer(1,len,sr),out=buf.getChannelData(0);
   for(const hit of list){
    if(!hit.v)continue;
+   if(recorded()){
+    const y=clip(i,hit.k,hit.j,sr),start=hit.sample-Math.round(sr*.010);
+    const edited=p.channels[i].notes?.[hit.j]?.strength;
+    const volume=[.78,1.65,1.85,4.3][i]*p.channels[i].power/100*(edited==null?1:edited/Math.max(.25,parts[i].events[hit.j].velocity));
+    for(let k=0;k<y.length;k++)out[mod(start+k,len)]+=y[k]*volume;
+    continue
+   }
    const start=mod(hit.sample,len),y=bank[i][hit.j][hit.e.art];
    for(let k=0;k<y.length;k++)out[(start+k)%len]+=y[k]*hit.v*.53
   }
@@ -708,11 +829,11 @@ function renderLoopBuffers(){
  });
  const click=ctx.createBuffer(1,len,sr),out=click.getChannelData(0);
  // A contagem e o metrônomo usam o mesmo compasso de áudio.
- for(let beat=0;beat<song.beats;beat++){
+ for(let beat=0;beat<song.beats*bars;beat++){
   const first=Math.round(beat*B*dt*sr);
   for(let k=0;k<sr*.11;k++){
    const t=k/sr;
-   out[first+k]=.48*Math.sin(2*Math.PI*(beat?880:1320)*t)*Math.exp(-38*t)
+   out[first+k]=.48*Math.sin(2*Math.PI*(beat%song.beats?880:1320)*t)*Math.exp(-38*t)
   }
  }
  return {channels,click,events,dt,bars}
@@ -758,7 +879,7 @@ function run(from){
 function rebuild(){
  save();
  if(live)run();
- else{stepTime=60/p.bpm/B;period=N;lists=timeline(stepTime);if(position>=0)position=mod(position,period)}
+ else{stepTime=60/p.bpm/B;period=N*barsNow();lists=timeline(stepTime);if(position>=0)position=mod(position,period)}
 }
 function stop(reset){
  if(live){position=(outputClock()-anchor)/stepTime;cut(ctx.currentTime)}
@@ -896,6 +1017,8 @@ function frame(stamp=performance.now()){
  const sample=live?Math.floor((outputClock(paint)-anchor)*ctx.sampleRate+1e-6):0;
  let t=live?(sample+1e-7)/(ctx.sampleRate*stepTime):position;
  if(live&&!p.loop&&t>=period){stop(true);t=0}
+ const nowB=!song.combined&&isB(t<0?0:Math.floor(mod(t,period)/N));
+ if(nowB!==showB){chooseBar(nowB);grid()}
  const counting=live&&t<0&&countIn;
  if($('lead').hidden===counting)$('lead').hidden=!counting;
  if(counting){
@@ -930,4 +1053,5 @@ function frame(stamp=performance.now()){
  requestAnimationFrame(frame)
 }
 configure(0);frame();
+dbOp('get').then(data=>{if(!version&&data)useAudio(data)}).catch(()=>{});
 </script></body></html>
