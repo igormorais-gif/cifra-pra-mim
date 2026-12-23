@@ -423,8 +423,31 @@ async function loadPCM(){
   const bytes=Uint8Array.from(atob(window.toques[i]),c=>c.charCodeAt(0));
   return (await ctx.decodeAudioData(bytes.buffer)).getChannelData(0)
  }))
+ softenLe(ctx.sampleRate)
 }
-// The isolated faders differ from the mix. One linear gain per track, never per hit.
+// Narrow cut at the ringing partial. Process both directions to keep phase;
+// leave the front of each attack and the embedded recordings untouched.
+function softenLe(sr){
+ const y=decoded[2],z=y.slice();
+ const w=2*Math.PI*662/sr,alpha=Math.sin(w)/(2*9),A=10**(-1.75/40);
+ const norm=1+alpha/A,b0=(1+alpha*A)/norm,b1=-2*Math.cos(w)/norm,b2=(1-alpha*A)/norm,a2=(1-alpha/A)/norm;
+ for(const step of [1,-1]){
+  let x1=0,x2=0,y1=0,y2=0;
+  for(let i=step>0?0:z.length-1;i>=0&&i<z.length;i+=step){
+   const x=z[i],v=b0*x+b1*(x1-y1)+b2*x2-a2*y2;
+   z[i]=v;x2=x1;x1=x;y2=y1;y1=v
+  }
+ }
+ for(let k=0;k<2;k++)for(const t of stamps[2][k].slice(0,12)){
+  if(!t)continue;
+  const at=Math.round(sr*(2140*k+50+t)/1000);
+  for(let i=0;i<sr*.145;i++){
+   const age=i/sr,wet=smooth((age-.008)/.015)*smooth((.145-age)/.035);
+   y[at+i]+=(z[at+i]-y[at+i])*wet
+  }
+ }
+}
+
 const mixTrim=[.48,.64,.85,1];
 function paintAudio(out,list,i,sr){
  const scale=1.55*p.channels[i].power/100;
@@ -439,7 +462,9 @@ function paintAudio(out,list,i,sr){
   const fade=at(10),before=at(24);
   const length=Math.min(gap,following-sample);
   const edited=hit.e.edited;
-  const gain=scale*mixTrim[track]*(edited==null?1:edited/Math.max(.12,levelsPCM[track][k][j]));
+  // Rumpi, "e" of beat 3 only. Keep manual edits and the synthesis exercise intact.
+  const touch=!song.combined&&track===1&&j===7&&edited==null?10**(3/20):1;
+  const gain=touch*scale*mixTrim[track]*(edited==null?1:edited/Math.max(.12,levelsPCM[track][k][j]));
   // At reference tempo, adjoining source regions sum to the unmodified continuous wave.
   for(let m=-before;m<length-before+fade;m++){
    const env=Math.min(1,(m+before)/fade,(length-before+fade-m)/fade);
