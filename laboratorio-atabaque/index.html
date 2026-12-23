@@ -369,11 +369,11 @@ function makeSynthesis(){
  const r=parts.findIndex(a=>a.name==='Rumpi'),l=parts.findIndex(a=>a.name==='Lé');
  const base=parts[r];
  const events=base.events.map((e,j)=>{
-  const fill=takeNote(r,e,false);
+  const fill=note(r,e);
   const accents=[r,l].flatMap(i=>{
    const hit=parts[i].events[j];
    if(!hit.velocity)return [];
-   const n=takeNote(i,hit,false);
+   const n=note(i,hit);
    return n.accent?[{name:parts[i].name,v:n.strength,ms:p.channels[i].ms[j]}]:[]
   });
   const lead=accents.reduce((best,x)=>!best||x.v>best.v?x:best,null);
@@ -439,28 +439,21 @@ function paintAudio(out,list,i,sr){
   }
  }
 }
-// A follows the written signs. B uses the measured take, with the added accents.
-const phrasesB=['●|||||XX|X||','●XXX●●●|XX●●','●..X..●..X.●','▲.▲.▲▲.▲.▲.▲'];
+// Preserve the recorded take and its original attack for every grid position.
 function takeNote(i,e,second){
- const j=e.pos-1,b=alt(i,second);
- if(song.combined){
-  const n=note(i,e);
-  return {...n,track:e.source,bankId:0,hitIndex:e.source===1?6+j%6:j,mark:e.mark}
- }
- const track=i,bankId=i===1?0:Number(b);
- // Rumpi A repeats the clean six eighth notes, including the very light second stroke.
- const hitIndex=i===1&&!b?6+j%6:j;
- const sign=b?phrasesB[i][j]:e.mark;
- const change=p.channels[i][b?'notesB':'notes']?.[j];
- const hand=change?.hand??e.hand,metal=parts[i].metal;
- const strength=change?.strength??levelsPCM[i][bankId][hitIndex];
- const accent=metal?strength>=.9:(change?.accent??(sign==='X'));
- const ghost=!metal&&!accent&&(change?.ghost??(sign==='|'));
- const mark=metal||!e.velocity?sign:accent?'X':ghost?'|':'●';
- const art=metal?'▲':accent?'X':ghost?'L':'G';
- const k=(accent?0:ghost&&syllables.length>4?4:2)+(hand==='E'?1:0);
- const word=!e.velocity?'':metal?'TOM':syllables[k][0];
- return {track,bankId,hitIndex,hand,word,mark,k,accent,ghost,art,strength,edited:change?.strength}
+ const j=e.pos-1,b=alt(i,second),bankId=Number(b);
+ const n=performanceNote(i,e,b);
+ const edited=p.channels[i][b?'notesB':'notes']?.[j]?.strength;
+ if(!song.combined&&e.velocity)n.strength=edited??levelsPCM[i][bankId][j];
+ const mark=b&&i===0?(n.accent?'X':n.ghost?'|':'●'):e.mark;
+ return {...n,mark,track:song.combined?e.source:i,bankId,hitIndex:j,edited}
+}
+function performanceNote(i,e,b){
+ const n=note(i,e,b),j=e.pos-1;
+ if(!b||i!==0||p.channels[i].notesB?.[j]||!e.velocity)return n;
+ const accent=[0,6,7,9].includes(j);
+ const k=(accent?0:syllables.length>4?4:2)+(n.hand==='E'?1:0);
+ return {...n,k,word:syllables[k][0],accent,ghost:!accent,art:accent?'X':'L'}
 }
 function changeSong(i){
  if(songs[i]===song)return;
@@ -564,8 +557,8 @@ function setWords(){
  $('legend').innerHTML=`<span>${handName('D')} <b class="strongLabel">${a}</b> · <b class="softLabel">${c}</b></span><span>${handName('E')} <b class="strongLabel">${b}</b> · <b class="softLabel">${d}</b></span><span><b class="strongLabel">●</b> Acento &nbsp; <b class="softLabel">●</b> ${mode==='caixa'?'Leve':'Grave'}</span>`;
 }
 $('spelling').onchange=()=>{p.spelling=$('spelling').value;setWords();rebuild();study()};
-function note(i,e){
- const change=p.channels[i].notes?.[e.pos-1];
+function note(i,e,b=false){
+ const change=p.channels[i][b?'notesB':'notes']?.[e.pos-1];
  const hand=change?.hand??(change?.k!=null?syllables[change.k][1]:e.hand);
  const raw=change?.strength??e.velocity;
  const traditional=$('spelling').value==='caixa'||parts[i].metal||!e.velocity;
