@@ -227,7 +227,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 h1{margin-bottom:3px}
 .handedness{display:flex;align-items:center;gap:7px;width:fit-content;min-height:40px;margin:0 auto 5px;font-size:14px;font-weight:600;color:var(--wine);cursor:pointer}
 .handedness input{height:18px;width:18px;margin:0;accent-color:#4d583f}
-#takes{margin:7px 0}#takes[hidden]{display:none}#styleBtns button{font-size:14px}#tabs button{padding:5px 1px;font-size:clamp(11px,3.45vw,15px)}#mix select{width:100%;margin-top:6px;padding:4px;font-size:13px;min-height:34px;background:#fff9ef;color:#39291f}</style></head>
+#takes{margin:6px 0 12px;font-size:13px}#styleBtns,#takeLine,#vary{display:flex;align-items:center;gap:5px;justify-content:space-between;flex-wrap:wrap}#styleBtns button{flex:auto;padding:8px 5px;font-size:13px}#takeLine{margin:7px 0}#which{font-weight:750}#loadBank,#forget{font-size:12px;padding:6px 10px}#takes summary{font-size:13px;padding:5px 0}#takes details{padding:0;border:0}#takes p{font-size:13px;line-height:1.4}#takes input{vertical-align:middle}#feedback{color:#973c1e}#takes [hidden]{display:none!important}</style></head>
 <body><main><h1>LABORATÓRIO DE ATABAQUE</h1>
 <label class="handedness"><input type="checkbox" id="invertView" autocomplete="off">Inverter</label>
 <article>
@@ -239,7 +239,10 @@ h1{margin-bottom:3px}
 <input id="bpm" type="range" aria-label="Andamento em semínimas pontuadas" min="35" max="180" step=".01">
 <button id="original" type="button"></button>
 <div class="practice"><label><input type="checkbox" id="click"> Metrônomo</label><label><input type="checkbox" id="count"> Contar 1 compasso</label></div>
-<div id="takes"><nav id="styleBtns" aria-label="Todos os instrumentos"><button>A · Partitura</button><button>B · Variação</button><button>A + B</button></nav></div>
+<div id="takes">
+<div id="styleBtns"><button>Base</button><button>Variação</button><button>Base + variação</button></div>
+<div id="takeLine"><output id="which"></output></div>
+</div>
 <nav id="tabs"></nav><div id="lead" hidden>Entrada <b>1</b><b>2</b><b>3</b><b>4</b></div>
 </section>
 <svg viewBox="0 0 620 386" id="stage" role="img" aria-label="Vista de quem toca">
@@ -261,12 +264,14 @@ h1{margin-bottom:3px}
 </section>
 <section id="mixer"><div class="row"><h2>Mixer</h2><button id="clear">Ouvir todos</button></div><div class="channels" id="mix"></div>
 <p>S solo · M silenciar · Selecione o nome para acompanhar o gesto.</p></section>
+<details><summary>Opções de estudo</summary>
 <label>Volume geral <input type="range" id="master" max="100"></label>
 
 
 <label><input type="checkbox" id="loop"> Repetir continuamente</label>
 
-<span hidden id="unit"></span></article><footer>Igor Morais · Barravento · Ebatuki</footer>
+<p id="unit"></p></details></article>
+<footer>Versão de estudo · Barravento · recortes de estudo da gravação do Ebatuki. Mãos e articulações provisórias, a validar com a casa. Matriz de Igor Morais.</footer>
 </main><script>window.toques=[]</script><script src="./banco/rum.js"></script><script src="./banco/rumpi.js"></script><script src="./banco/le.js"></script><script src="./banco/gan.js"></script><script>
 /* Essência do Lúdico — inicialização de áudio para Safari/iOS e navegadores embutidos.
    Não altera BPM, samples, eventos, clock nem duração dos loops. */
@@ -389,14 +394,12 @@ const barsNow=()=>!song.combined&&modes.includes(2)?2:1;
 const alt=(i,second)=>!song.combined&&(modes[i]===1||modes[i]===2&&second);
 function takeControls(){
  $('takes').hidden=!!song.combined;
- Array.from($('styleBtns').children).forEach((el,k)=>on(el,modes.every(v=>v===k)));
- document.querySelectorAll('#mix select').forEach((s,i)=>s.value=String(modes[i]))
+ Array.from($('styleBtns').children).forEach((el,k)=>on(el,p.all?modes.every(v=>v===k):modes[p.view]===k));
+ $('which').textContent=p.all&&!modes.every(v=>v===modes[0])?'':alt(p.view,showB)?'B · Variação':'A · Base';
 }
 function chooseBar(second){
  showB=second;
- Array.from($('tabs').children).forEach((el,i)=>{
-  el.textContent=parts[i].name+(song.combined?'':' · '+(alt(i,second)?'B':'A'))
- })
+ takeControls()
 }
 function switchMode(i,value){
  if(i===null)modes.fill(value);else modes[i]=value;
@@ -404,7 +407,7 @@ function switchMode(i,value){
  chooseBar(barsNow()===2&&mod(live?(outputClock()-anchor)/stepTime:position,period)>=N);
  grid()
 }
-Array.from($('styleBtns').children).forEach((el,i)=>el.onclick=()=>switchMode(null,i));
+Array.from($('styleBtns').children).forEach((el,i)=>el.onclick=()=>switchMode(p.all?null:p.view,i));
 let decoded;
 async function loadPCM(){
  if(decoded)return;
@@ -477,7 +480,7 @@ function configure(i,controls={}){
  p={bpm:song.bpm,view:0,all:false,click:false,count:false,loop:true,master:80,
  channels:parts.map(a=>({vol:82,power:100,solo:false,mute:false,ms:a.events.map(e=>e.ms)}))};
  if(!song.combined){try{Object.assign(p,JSON.parse(localStorage.getItem(key())))}catch{}}
- Object.assign(p,controls);
+ Object.assign(p,controls);p.all=false;
  $('song').value=String(i);
  $('tabs').hidden=$('mixer').hidden=!!song.combined;
  delete p.mode;
@@ -494,12 +497,12 @@ function configure(i,controls={}){
  for(const id of ['click','count','loop'])$(id).checked=p[id];
  $('tabs').innerHTML=parts.map(a=>'<button>'+a.name+'</button>').join('');
  $('mix').innerHTML=parts.map((a,i)=>`<div><button>${a.name}</button><nav><button aria-label="Solo ${a.name}">S</button><button class="mute" aria-label="Silenciar ${a.name}">M</button></nav>
- <select aria-label="Versão de ${a.name}"><option value="0">A</option><option value="1">B</option><option value="2">A + B</option></select><label>Volume<input type="range" value="${p.channels[i].vol}" max="100"></label>
+<label>Volume<input type="range" value="${p.channels[i].vol}" max="100"></label>
  <label>Intensidade<input type="range" value="${p.channels[i].power}" min="30" max="130"></label></div>`).join('');
  parts.forEach((a,i)=>{
   let strip=$('mix').children[i],ch=p.channels[i], [sel,s,m]=strip.querySelectorAll('button'),[v,d]=strip.querySelectorAll('input');
-  strip.querySelector('select').onchange=e=>switchMode(i,+e.target.value);
-  $('tabs').children[i].onclick=sel.onclick=()=>{p.view=i;study()};
+
+  $('tabs').children[i].onclick=sel.onclick=()=>{p.view=i;p.all=false;study()};
   s.onclick=()=>{ch.solo=!ch.solo;levels()};
   m.onclick=()=>{ch.mute=!ch.mute;levels()};
   v.oninput=()=>{ch.vol=+v.value;levels()};
@@ -519,6 +522,7 @@ function levels(){
  save()
 }
 function study(){
+ takeControls();
  closeEditor();
 
  $('caption').textContent=p.all?'Conjunto':parts[p.view].name;
@@ -628,7 +632,7 @@ function renderWritten(){
  for(let start=0;start<N;start+=2*B){
   const count=Array.from({length:2*B},(_,k)=>k%B?['','e','a'][k%B]:1+Math.floor((k+start)/B));
   html+='<div class="scoreline head"><span>12/8</span>'+count.map(c=>'<b>'+c+'</b>').join('')+'</div>';
-  for(const a of [...parts].reverse()){
+  for(const a of (p.all?[...parts].reverse():[parts[p.view]])){
    html+='<div class="scoreline" data-track="'+parts.indexOf(a)+'"><span>'+a.name+'</span>'+a.events.slice(start,start+2*B).map(e=>{
     e={...e,mark:takeNote(parts.indexOf(a),e,showB).mark};
    const cls=({'|':'stem','X':'cross','.':'rest'})[e.mark]||'';
@@ -648,8 +652,8 @@ function grid(){
  if(bellOnly)$('legend').innerHTML='<span>Campana grave</span><span><b class="strongLabel">TOM</b> com acento</span><span><b class="softLabel">TOM</b> sem acento</span>';
  else setWords();
  $('oral').hidden=!!song.combined||written||parts[p.view].metal&&!p.all;
- $('all').hidden=written||song!==songs[0];
- $('caption').textContent=written?'Partitura · Barravento':p.all?'Conjunto':parts[p.view].name;
+ $('all').hidden=song!==songs[0];
+ $('caption').textContent=p.all?'Conjunto':parts[p.view].name;
  $('written').hidden=!written;
  Array.from($('reading').children).forEach((b,i)=>on(b,i===(written?2:Number(!!p.metric))));
  if(written){
@@ -950,7 +954,7 @@ function frame(stamp=performance.now()){
  // Let an anticipated downbeat switch its syllables before the nominal bar line.
  const first=lists[p.view][0].t,second=lists[p.view][N]?.t;
  const nowB=second!=null&&t>=0&&mod(t-first,period)>=second-first&&(t>=first||t>=N);
- if(nowB!==showB){chooseBar(nowB);grid()}
+ if(nowB!==showB){chooseBar(nowB);if(p.all||written||modes[p.view]===2)grid()}
  const counting=live&&t<0&&countIn;
  if($('lead').hidden===counting)$('lead').hidden=!counting;
  if(counting){
