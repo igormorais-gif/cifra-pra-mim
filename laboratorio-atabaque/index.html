@@ -241,13 +241,11 @@ h1{margin-bottom:3px}
 <div class="practice"><label><input type="checkbox" id="click"> Metrônomo</label><label><input type="checkbox" id="count"> Contar 1 compasso</label></div>
 <div id="takes">
 <div id="styleBtns"><button>Base</button><button>Variação</button><button>Base + variação</button></div>
-<div id="takeLine"><output id="which"></output><button id="loadBank">Carregar sons</button><input id="userBank" type="file" accept="audio/wav,video/mp4,.wav,.mp4" hidden></div>
-<details id="takeOpts"><summary id="bankTitle">Som sintetizado · opções</summary>
-<p>Abra Barravento-AB.wav ou a gravação original de 1min37s. O áudio fica neste navegador. Os dois compassos são recortes selecionados para estudo.</p>
-<label><input type="checkbox" id="useBank" disabled> Usar gravação</label>
-<button id="forget" hidden>Remover sons</button>
+<div id="takeLine"><output id="which"></output><span id="sourceName">Sons da gravação</span></div>
+<details id="takeOpts"><summary id="bankTitle">Som e variações</summary>
+<label><input type="checkbox" id="useBank" checked> Usar sons da gravação</label>
 <p>Escolha quem varia. Os demais repetem a base.</p><div id="vary"></div>
-<p>Na gravação, a força ajusta o volume do golpe. Para trocar o timbre, use o som sintetizado. A partitura mostra a célula de referência.</p></details>
+<p>A força ajusta o volume. Desmarque a gravação para usar sons sintetizados. A partitura mostra a célula de referência.</p></details>
 <div id="feedback" role="status"></div></div>
 <nav id="tabs"></nav><div id="lead" hidden>Entrada <b>1</b><b>2</b><b>3</b><b>4</b></div>
 </section>
@@ -277,8 +275,8 @@ h1{margin-bottom:3px}
 <label><input type="checkbox" id="loop"> Repetir continuamente</label>
 
 <p id="unit"></p></details></article>
-<footer>Versão de estudo · Síntese ou gravação local. Mãos e articulações provisórias, a validar com a casa. Matriz de Igor Morais.</footer>
-</main><script>
+<footer>Versão de estudo · Barravento · recortes de estudo da gravação do Ebatuki. Mãos e articulações provisórias, a validar com a casa. Matriz de Igor Morais.</footer>
+</main><script>window.toques=[]</script><script src="./banco/rum.js"></script><script src="./banco/rumpi.js"></script><script src="./banco/le.js"></script><script src="./banco/gan.js"></script><script>
 /* Essência do Lúdico — inicialização de áudio para Safari/iOS e navegadores embutidos.
    Não altera BPM, samples, eventos, clock nem duração dos loops. */
 (function(root){
@@ -386,15 +384,16 @@ function makeSynthesis(){
   const ghost=!lead&&fill.ghost;
   return {...voiced(e,lead?'X':'G'),mark:lead?'X':ghost?'|':'●',
    hand:j%2?'E':'D',velocity:lead?Math.max(.85,lead.v):fill.strength,
-   ms:lead?lead.ms:p.channels[r].ms[j],sources:accents.map(x=>x.name)}
+   source:lead?.name==='Lé'?l:r,ms:lead?lead.ms:p.channels[r].ms[j],sources:accents.map(x=>x.name)}
  });
  return {...base,name:'Rumpi + Lé',events}
 }
 songs.push({...songs[0],name:'Barravento Síntese',combined:true,parts:[]});
 $('song').innerHTML=songs.map((s,i)=>'<option value="'+i+'">'+s.name+'</option>').join('');
-const stamps=[[[6246, 6417, 6579, 6755, 6928, 7104, 7265, 7435, 7594, 7773, 7941, 8091, 8277], [10330, 10520, 10673, 10845, 11024, 11176, 11351, 11543, 11703, 11854, 12040, 12178, 12374]], [[26953, 27119, 27289, 27473, 27626, 27786, 27983, 28142, 28308, 28491, 28661, 28815, 29011], [29011, 29180, 29337, 29524, 29674, 29831, 30032, 30213, 30361, 30545, 30705, 30862, 31052]], [[51175, 0, 0, 51679, 0, 0, 52187, 0, 0, 52722, 0, 53040, 53224], [53224, 0, 0, 53736, 0, 0, 54241, 0, 0, 54748, 0, 55079, 55264]], [[71575, 0, 71930, 0, 72269, 72438, 0, 72788, 0, 73108, 0, 73443, 73625], [73625, 0, 73974, 0, 74312, 74482, 0, 74818, 0, 75160, 0, 75482, 75672]]];
-let takes=null,cycle=0,showB=false,vary=[true,true,true,true];
-const recorded=()=>!!takes&&!song.combined&&$('useBank').checked;
+const stamps=[[[-1.8367, 169.0023, 330.2721, 505.1927, 676.5533, 856.1678, 1021.8821, 1192.2449, 1344.898, 1525.3515, 1692.9932, 1843.1746, 2029.9093], [2.7211, 189.8186, 343.1746, 516.8027, 694.0136, 848.3673, 1020.9977, 1214.8073, 1363.5601, 1527.2562, 1712.1769, 1849.093, 2045.805]], [[-3.288, 161.0884, 331.9955, 515.4422, 668.6395, 829.7052, 1025.9864, 1185.5329, 1350.6349, 1534.3537, 1701.9955, 1858.5261, 2054.5351], [14.5351, 182.6304, 338.0045, 525.7143, 675.3741, 834.3537, 1035.1701, 1216.712, 1363.2653, 1546.7347, 1707.2562, 1865.1701, 2054.9887]], [[-2.2222, 0, 0, 503.2426, 0, 0, 1011.2472, 0, 0, 1546.5986, 0, 1867.5057, 2045.8957], [5.8957, 0, 0, 517.1655, 0, 0, 1023.9683, 0, 0, 1532.2449, 0, 1859.4331, 2047.3469]], [[-14.059, 0, 341.1338, 0, 680.4989, 849.5011, 0, 1200.0454, 0, 1520.0454, 0, 1854.6712, 2036.5079], [-3.4921, 0, 345.5102, 0, 683.6735, 852.9478, 0, 1188.9569, 0, 1532.0408, 0, 1852.7664, 2043.1293]]];
+const levelsPCM=[[[0.825, 0.299, 0.214, 0.161, 0.203, 0.189, 0.121, 0.122, 0.167, 0.215, 0.137, 0.799], [0.876, 0.317, 0.225, 0.132, 0.132, 0.219, 0.775, 0.96, 0.425, 0.845, 0.286, 0.189]], [[0.96, 0.476, 0.457, 0.463, 0.792, 0.925, 0.927, 0.311, 0.51, 0.454, 0.866, 0.805], [0.917, 0.368, 0.561, 0.513, 0.844, 0.954, 0.814, 0.288, 0.555, 0.467, 0.919, 0.917]], [[0.95, 0.0, 0.0, 0.843, 0.0, 0.0, 0.96, 0.0, 0.0, 0.781, 0.0, 0.663], [0.887, 0.0, 0.0, 0.825, 0.0, 0.0, 0.884, 0.0, 0.0, 0.87, 0.0, 0.654]], [[0.922, 0.0, 0.938, 0.0, 0.858, 0.889, 0.0, 0.876, 0.0, 0.96, 0.0, 0.75], [0.881, 0.0, 0.943, 0.0, 0.866, 0.906, 0.0, 0.91, 0.0, 0.94, 0.0, 0.818]]];
+let cycle=0,showB=false,vary=[true,true,true,true];
+const recorded=()=>$('useBank').checked;
 const alt=(i,b)=>!song.combined&&b&&vary[i];
 const barsNow=()=>!song.combined&&cycle===2?2:1;
 const isB=k=>cycle===1||cycle===2&&k===1;
@@ -404,9 +403,7 @@ function chooseBar(b){
 }
 function takeControls(){
  $('takes').hidden=!!song.combined;
- $('bankTitle').textContent=(recorded()?'Gravação':'Som sintetizado')+' · opções';
- $('useBank').disabled=!takes;$('forget').hidden=!takes;
- $('loadBank').textContent=takes?'Trocar sons':'Carregar sons';
+ $('sourceName').textContent=recorded()?'Sons da gravação':'Sons sintetizados';
  Array.from($('styleBtns').children).forEach((el,i)=>on(el,cycle===i));
 }
 function refreshTakes(){
@@ -420,63 +417,49 @@ songs[0].parts.forEach((a,i)=>{
  c.type='checkbox';c.checked=true;c.onchange=()=>{vary[i]=c.checked;refreshTakes()};
  l.append(c,' '+a.name);$('vary').append(l)
 });
-$('useBank').onchange=refreshTakes;
-$('loadBank').onclick=()=>$('userBank').click();
-async function dbOp(action,value){
- const db=await new Promise((yes,no)=>{
-  const q=indexedDB.open('barravento-local-1',1);
-  q.onupgradeneeded=()=>q.result.createObjectStore('audio');
-  q.onsuccess=()=>yes(q.result);q.onerror=()=>no(q.error)
- });
- return new Promise((yes,no)=>{
-  const tx=db.transaction('audio','readwrite'),table=tx.objectStore('audio');
-  const req=action==='put'?table.put(value,'ab'):table[action]('ab');
-  tx.oncomplete=()=>{db.close();yes(req.result)};tx.onabort=()=>no(tx.error)
- })
-}
-let version=0;
-function useAudio(data){
- takes=data;$('useBank').checked=!!data;refreshTakes()
-}
-$('forget').onclick=async()=>{
- version++;useAudio(null);$('feedback').textContent='';
- try{await dbOp('delete')}catch{$('feedback').textContent='Não foi possível limpar o armazenamento local.'}
+$('useBank').onchange=async()=>{
+ if(ctx&&recorded()&&!decoded){try{await loadPCM()}catch{$('useBank').checked=false;$('feedback').textContent='Falha ao abrir a gravação.'}}
+ refreshTakes()
 };
-$('userBank').onchange=async e=>{
- const file=e.target.files[0];if(!file)return;
- const id=++version;e.target.value='';$('feedback').textContent='Preparando os golpes…';
- try{
-  const offline=new OfflineAudioContext(1,1,24000);
-  const buffer=await offline.decodeAudioData(await file.arrayBuffer());
-  const short=Math.abs(buffer.duration-16.8)<.01;
-  if(!short&&Math.abs(buffer.duration-96.9)>.15)throw Error();
-  const data=stamps.map((pair,i)=>pair.map((seq,k)=>{
-   const offset=Math.round((short?(2*i+k)*2100:seq[0]-30)*24);
-   const mono=new Float32Array(50400);
-   for(let c=0;c<buffer.numberOfChannels;c++){
-    const x=buffer.getChannelData(c);
-    for(let j=0;j<mono.length;j++)mono[j]+=x[offset+j]/buffer.numberOfChannels
-   }
-   return mono
-  }));
-  if(id!==version)return;
-  useAudio(data);$('feedback').textContent='';
-  try{await dbOp('put',data)}catch{$('feedback').textContent='Sons carregados só nesta sessão.'}
- }catch{$('feedback').textContent='Use o arquivo Barravento-AB.wav ou o MP4 original sem cortes.'}
-};
-function clip(i,k,j,sr){
- const seq=stamps[i][k],src=takes[i][k];
- const start=seq[j],delta=seq.slice(j+1).find(Boolean)-start;
- const cut=Math.round((start-seq[0]+20)*24);
- const n=Math.round(delta*sr/1000),fade=Math.round(.006*sr);
- const out=new Float32Array(n);
- for(let x=0;x<n;x++){
-  const f=x*24000/sr,m=Math.floor(f),u=f-m;
-  out[x]=(src[cut+m]*(1-u)+src[cut+m+1]*u)*Math.min(1,x/(fade*.55),(n-1-x)/fade)
+let decoded;
+async function loadPCM(){
+ if(decoded)return;
+ decoded=await Promise.all([0,1,2,3].map(async i=>{
+  const bytes=Uint8Array.from(atob(window.toques[i]),c=>c.charCodeAt(0));
+  return (await ctx.decodeAudioData(bytes.buffer)).getChannelData(0)
+ }))
+}
+// The isolated faders differ from the mix. One linear gain per track, never per hit.
+const mixTrim=[.48,.64,.85,1];
+function paintAudio(out,list,i,sr){
+ const scale=1.55*p.channels[i].power/100;
+ const hits=list.filter(h=>h.v);
+ for(let n=0;n<hits.length;n++){
+  const hit=hits[n],next=hits[(n+1)%hits.length],track=song.combined?hit.e.source:i;
+  const j=hit.j,k=hit.k,seq=stamps[track][k],src=decoded[track];
+  const at=ms=>Math.round(ms*sr/1000);
+  const origin=at(k*2140+50),sample=at(seq[j]);
+  const following=at(seq.slice(j+1).find(v=>v!==0));
+  const gap=next.sample-hit.sample+(n===hits.length-1?out.length:0);
+  const fade=at(10),before=at(24);
+  const length=Math.min(gap,following-sample);
+  const edited=p.channels[i].notes?.[j]?.strength;
+  const gain=scale*mixTrim[track]*(edited==null?1:edited/Math.max(.12,levelsPCM[track][k][j]));
+  // At reference tempo, adjoining source regions sum to the unmodified continuous wave.
+  for(let m=-before;m<length-before+fade;m++){
+   const env=Math.min(1,(m+before)/fade,(length-before+fade-m)/fade);
+   out[mod(hit.sample+m,out.length)]+=src[origin+sample+m]*gain*env
+  }
  }
- return out
 }
 function takeNote(i,e,b){
+ const n=performanceNote(i,e,b);
+ if(recorded()&&!song.combined&&e.velocity){
+  n.strength=p.channels[i].notes?.[e.pos-1]?.strength??levelsPCM[i][Number(alt(i,b))][e.pos-1]
+ }
+ return n
+}
+function performanceNote(i,e,b){
  const n=note(i,e),j=e.pos-1;
  if(!alt(i,b)||p.channels[i].notes?.[j]||!e.velocity)return n;
  const loud=i===0?[0,6,7,9].includes(j):n.accent;
@@ -615,9 +598,9 @@ function updateNote(fields){
 $('timbre').onchange=()=>updateNote({art:$('timbre').value});
 function editNote(i,j){
  editing={i,j};
- const n=note(i,parts[i].events[j]);
+ const n=takeNote(i,parts[i].events[j],showB);
  $('choice').hidden=false;
- $('hint').textContent=parts[i].name+' · '+slot(j);$('timbre').value=n.art;$('timbre').hidden=$('spelling').value!=='caixa';
+ $('hint').textContent=parts[i].name+' · '+slot(j);$('timbre').value=n.art;$('timbre').hidden=recorded()||$('spelling').value!=='caixa';
  $('sounds').innerHTML=syllables.map(([word,hand],k)=>'<button class="'+(k<2?'strong':k>=4?'ghost':'soft')+'">'+word+'<small>'+handName(hand)+'</small></button>').join('');
  Array.from($('sounds').children).forEach((b,k)=>{
   on(b,k===n.k);
@@ -796,8 +779,8 @@ function timeline(dt){
  return parts.map((a,i)=>Array.from({length:barsNow()},(_,bar)=>{
   const b=alt(i,isB(bar)),k=Number(b);
   return a.events.map((e,j)=>{
-   const n=takeNote(i,e,b),seq=stamps[i][k];
-   const shift=!e.velocity?0:(recorded()||b)?(seq[j]-seq[0])/(seq[N]-seq[0])*N-j:p.channels[i].ms[j]/1000/dt;
+   const n=takeNote(i,e,b),seq=stamps[song.combined?e.source:i][k];
+   const shift=!e.velocity?0:(recorded()||b)?seq[j]/170-j:p.channels[i].ms[j]/1000/dt;
    const gain=p.channels[i].power/100;
    return {e:e.velocity?{...voiced(e,n.art),...n}:e,j,k,
     v:e.velocity?Math.min(1,n.strength*gain):0,t:bar*N+j+shift}
@@ -805,7 +788,7 @@ function timeline(dt){
  }).flat())
 }
 function renderLoopBuffers(){
- const sr=ctx.sampleRate,bars=barsNow(),len=Math.round(sr*60*song.beats/p.bpm)*bars;
+ const sr=ctx.sampleRate,bars=barsNow(),len=Math.round(sr*(p.bpm===song.bpm?2.04:60*song.beats/p.bpm))*bars;
  const dt=len/sr/N/bars,events=timeline(dt);
  for(const list of events)for(const h of list){
   h.sample=Math.round(h.t*dt*sr);
@@ -813,15 +796,9 @@ function renderLoopBuffers(){
  }
  const channels=events.map((list,i)=>{
   const buf=ctx.createBuffer(1,len,sr),out=buf.getChannelData(0);
+  if(recorded()){paintAudio(out,list,i,sr);return buf}
   for(const hit of list){
    if(!hit.v)continue;
-   if(recorded()){
-    const y=clip(i,hit.k,hit.j,sr),start=hit.sample-Math.round(sr*.010);
-    const edited=p.channels[i].notes?.[hit.j]?.strength;
-    const volume=[.78,1.65,1.85,4.3][i]*p.channels[i].power/100*(edited==null?1:edited/Math.max(.25,parts[i].events[hit.j].velocity));
-    for(let k=0;k<y.length;k++)out[mod(start+k,len)]+=y[k]*volume;
-    continue
-   }
    const start=mod(hit.sample,len),y=bank[i][hit.j][hit.e.art];
    for(let k=0;k<y.length;k++)out[(start+k)%len]+=y[k]*hit.v*.53
   }
@@ -870,7 +847,7 @@ function run(from){
  channels.forEach((buf,i)=>{
   const c=p.channels[i],vol=c.mute||any&&!c.solo?0:c.vol/100;
   // Antecipação do primeiro ataque na entrada com contagem.
-  const pre=pos<0?Math.min(-pos,-Math.min(0,events[i][0].t)):0;
+  const pre=pos<0?Math.min(-pos,Math.max(0,-events[i][0].t)+(recorded()?.009/dt:0)):0;
   gains.push(start(buf,Math.max(now,anchor-pre*dt),Math.max(pos,-pre)*dt,vol,end))
  });
  if(p.click)start(click,Math.max(anchor,now),Math.max(0,pos)*dt,1,end);
@@ -894,14 +871,15 @@ async function play(reset=false){
   if(!ctx){
    ctx=new (window.AudioContext||window.webkitAudioContext)();
    bus=ctx.createGain();bus.gain.value=p.master/100;
-   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-6;limiter.ratio.value=8;
+   const limiter=ctx.createDynamicsCompressor();limiter.threshold.value=-1;limiter.knee.value=0;limiter.ratio.value=12;
    bus.connect(limiter);limiter.connect(ctx.destination)
   }
   await ctx.resume();
   $('phase').textContent='';
+  if(recorded()&&!decoded)await loadPCM();
   if(!bank.length)await prepare();
   countIn=p.count;
-  run(countIn?-N:position===0?-Math.max(0,...lists.map(l=>-l[0].t)):position)
+  run(countIn?-N:position===0?-Math.max(0,...lists.map(l=>-l[0].t))-(recorded()?.009/stepTime:0):position)
  }catch(err){$('phase').textContent='Áudio indisponível. Abra no navegador.';console.error(err)}
  finally{$('song').disabled=$('play').disabled=false}
 }
@@ -1053,5 +1031,5 @@ function frame(stamp=performance.now()){
  requestAnimationFrame(frame)
 }
 configure(0);frame();
-dbOp('get').then(data=>{if(!version&&data)useAudio(data)}).catch(()=>{});
+
 </script></body></html>
