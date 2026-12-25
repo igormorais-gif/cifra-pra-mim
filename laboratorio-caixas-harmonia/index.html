@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101115"><title>Laboratório de Caixas &amp; Harmonia</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#f7f1e2"><title>Laboratório de Caixas &amp; Harmonia</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#101115;color:#f3f2ed;font-family:system-ui,-apple-system,Segoe UI,sans-serif}.shell{max-width:850px;margin:0 auto;padding:22px 14px 48px}.eyebrow{font-size:11px;letter-spacing:.13em;color:#a9a9af;font-weight:700}h1{font-size:clamp(22px,4.6vw,32px);margin:7px 0 4px;letter-spacing:-.035em;font-weight:680}.sub{font-size:13px;color:#b5b5ba;margin:0 0 15px}.panel{background:#1a1b20;border:1px solid #37383d;border-radius:18px;overflow:hidden;box-shadow:0 16px 45px #0003}.stage{width:100%;display:block;overflow:hidden;aspect-ratio:690 / 620;background:#101116}.bar{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:12px;padding:16px;border-top:1px solid #32343a}.btn{border:0;border-radius:10px;cursor:pointer;font-family:inherit;font-weight:750;font-size:15px;padding:13px 20px;min-height:48px;background:#f2c453;color:#191919;min-width:145px}.btn.alt{background:#303138;color:#f3f3f3;min-width:48px;padding:13px 16px}.btn:disabled{opacity:.6}.status{text-align:center;color:#afabb0;font-size:12px;padding:0 14px 15px;min-height:32px}.err{color:#f3a7a7}.foot{color:#a4a4aa;font-size:12px;line-height:1.55;margin:13px 4px 0}.mark{font-size:11px;letter-spacing:.08em;fill:#aaa;font-weight:700}@media(max-width:500px){.shell{padding:11px 8px 32px}.bar{padding:12px}.stage{aspect-ratio:690 / 620}.btn{font-size:14px}}
 
@@ -230,7 +230,119 @@ h1{font-size:clamp(20px,4.5vw,26px);margin:0 3px 9px}
 .harmony-cell{align-items:center;justify-content:center;text-align:center;min-height:59px}.harmony-cell strong{font-size:clamp(13px,3.4vw,19px);line-height:1.2}
 @media(max-width:450px){.harmony-global button{padding:6px 9px}.harmony-cell{min-height:54px;padding:7px 3px}.harmony-cell strong{font-size:clamp(12px,3.45vw,16px)}}
 .step.roll .stroke{color:#f2c453}.step.hold .stroke{color:#93949b}.step.secondary .stroke{color:#f6b080}
-</style></head><body><main class="shell"><h1>Laboratório de Caixas &amp; Harmonia</h1>
+</style>
+<!-- Identidade visual aprovada 25/12/2026: camada somente de tela. -->
+<link rel="stylesheet" href="/cifra-pra-mim/src/essencia-visual-jost-20261225.css" media="screen">
+<style media="screen">
+/* Edição gráfica experimental — cor como informação, tipografia impressa, formas percussivas. */
+:root{color-scheme:light;--paper:#f7f1e2;--ink:#1a2723;--forest:#19392e;--line:#c7c0af;--muted:#575b4e;--mustard:#e5b83d;--verm:#a83329;--cobalt:#24508b;--accent-note:var(--verm);--ghost-note:var(--cobalt);--secondary:#9a5319;--roll:#806006}
+body{background:var(--paper);color:var(--ink);font-family:"Jost Lab",Arial,sans-serif;font-size:14px}
+.shell{max-width:740px;padding:20px 16px 32px}
+.lab-masthead{display:grid;grid-template-columns:minmax(0,1fr) 110px;align-items:end;gap:12px;margin:0 0 12px}
+.lab-series{display:block;font-size:11px;line-height:1.2;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--forest);margin:0 0 5px}
+.lab-masthead h1{font-family:"Jost Lab",Arial,sans-serif;font-weight:400;letter-spacing:.018em;font-size:clamp(37px,7vw,65px);line-height:.87;margin:0;color:var(--forest)}
+.lab-masthead svg{display:block;width:100%;height:auto}
+.panel{border:1px solid var(--ink);border-radius:0;background:var(--paper);box-shadow:none;overflow:hidden}
+.stage{background:var(--forest)}.stage>rect:first-of-type{fill:var(--forest)}
+.mark{fill:#4c5a50;font-family:"Jost Lab",Arial,sans-serif;font-weight:700}
+button,input,select{font-family:"Jost Lab",Arial,sans-serif;accent-color:var(--forest)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--verm);outline-offset:2px}
+.tempo-board,.practice-options,.practice-player,.status,.top-rhythm.rhythm-picker,.advanced{background:var(--paper);color:var(--ink)}
+.tempo-board{border:0;border-bottom:1px solid var(--line)}
+.grade-heading{color:var(--ink);font-size:14px;letter-spacing:.015em}
+.grade-heading>span{color:var(--muted);font-size:11px}
+.legend-accent,.legend-ghost{border-radius:0}
+.meter{gap:2px}
+.measure{border-bottom:1px solid var(--line);gap:3px;padding:3px 0 4px}
+.measure:last-child{border-bottom:0}
+.step{border-radius:0;background:#eee6d4;border-bottom:2px solid transparent}
+.step:nth-child(5){border-left:1px solid #969a8d}
+.step .count,.step.beat .count{color:#555b53;font-family:"Jost Lab",Arial,sans-serif;font-size:11px}
+.step .stroke{font-family:"Jost Lab",Arial,sans-serif;color:var(--ink);font-weight:700;font-size:clamp(13px,3.8vw,19px)}
+.step.accent{background:#edd7cc}.step.ghost{background:#dce5e6}
+.step.secondary{background:#eddfbf;border-bottom-color:#b77636}
+.step.secondary .stroke{color:var(--secondary)}
+.step.roll .stroke{color:var(--roll)}.step.hold .stroke{color:#696b63}
+.step.active{background:var(--mustard);outline:2px solid var(--ink);outline-offset:-2px;border-bottom-color:var(--ink);box-shadow:none}
+.step.active .count,.step.active .stroke{color:var(--ink);text-shadow:none}
+.step.accent.active .stroke{color:var(--verm)}.step.ghost.active .stroke{color:var(--cobalt)}.step.secondary.active .stroke{color:var(--secondary)}
+.playhead-track{background:#d2c9b4;border-radius:0;height:3px}.playhead-fill{background:var(--forest)}
+.practice-player{border-top:0}
+.btn{background:var(--forest);color:var(--paper);border-radius:0;border:1px solid var(--forest);font-weight:700}
+.btn.alt{background:var(--paper);color:var(--forest);border-color:var(--forest)}
+.bpm-box button{border-radius:0;background:transparent;border-color:var(--line);color:var(--ink)}
+.bpm-box label{color:var(--muted)}
+.bpm-box output{font-family:"Jost Lab",Arial,sans-serif;font-weight:400;font-size:31px;color:var(--forest)}
+#bpm,.quick-sound input,.mix-row input{accent-color:var(--forest)}
+.status{color:var(--muted)}.status.err{color:var(--verm)}
+.quick-sound label{border-radius:0;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.quick-sound small{color:var(--cobalt)}
+.top-rhythm.rhythm-picker{border-bottom:1px solid var(--ink)}
+.option-heading{color:var(--ink);font-family:"Jost Lab",Arial,sans-serif;font-size:12px;font-weight:700}
+.rhythm-buttons button{border-radius:0;background:transparent;color:var(--ink);border:1px solid var(--line);font-weight:700}
+.rhythm-buttons button[aria-pressed="true"]{background:var(--mustard);color:var(--ink);border-color:var(--ink)}
+.arrival-panel{background:#18332d;color:var(--paper);border-bottom:1px solid var(--ink)}
+.arrival-heading strong{font-family:"Jost Lab",Arial,sans-serif;font-size:29px;font-weight:400;letter-spacing:.05em;color:var(--paper)}
+.arrival-panel .option-heading{color:#e4e6d2}
+.arrival-scale button,.micromodes button,.micropresets button{border-radius:0;border-color:#819183;background:transparent;color:var(--paper)}
+.arrival-scale button[aria-pressed="true"],.micromodes button[aria-pressed="true"]{color:var(--ink);background:var(--mustard);border-color:var(--mustard)}
+.arrival-legend,.arrival-rowheader,.arrival-caption,.arrival-explain,.microhint,.micro-ruler{color:#e1dfc9}
+.arrival-rowheader b,.arrival-caption strong,.micro-ruler b,.microslot output{color:#f2d179}
+.arrival-rows{gap:6px 16px}
+.arrival-row{background:transparent;border:0;border-top:1px solid #879085;border-radius:0;padding:8px 4px 5px}
+.arrival-row.is-beat{border-color:var(--mustard);box-shadow:none}
+.arrival-rail::before{background:#879b8a}
+.arrival-ghost{background:#18332d;border-color:#91aa9e}
+.arrival-dot{box-shadow:none}
+.arrival-dot.is-sounding{outline:2px solid var(--paper);outline-offset:3px;box-shadow:none}
+.arrival-dot.is-sounding::after{display:none}
+.arrival-cursor{background:var(--paper);box-shadow:none;border-radius:0}
+.arrival-live{background:transparent;border-top:1px solid #879085;border-radius:0;color:#f2d179}
+.microdetails,.arrival-panel .nested-details{border-top-color:#879085}.arrival-panel .nested-details>summary,.microdetails summary{color:var(--paper)}
+.microgroup{background:#213f36;border-color:#718378;border-radius:0}.microgroup h3,.microslot strong{color:var(--paper)}.microslot{color:#d9dfcf}.microslot input{accent-color:var(--mustard)}
+.advanced{border:0}
+.advanced>summary,.nested-details>summary{color:var(--ink);font-weight:700}
+.nested-details{border-color:var(--line)}
+.mix-row output{color:var(--forest)}
+.mix-select select{border-radius:0;background:var(--paper);border:1px solid var(--line);color:var(--ink)}
+.hat-group,.hat-beat,.surdo-beat{border-radius:0;background:#e5e9dc;color:var(--forest);border:1px solid var(--line)}
+.hat-step small,.hat-step em,.hat-group output,.surdo-cell b,.surdo-cell{color:var(--forest)}
+.hat-step i{background:#30674d}.hat-step.playing{background:#b0c8a9}
+.hat-reset{border-radius:0;background:var(--forest);color:var(--paper);border-color:var(--forest)}
+.hat-vol-sliders input{accent-color:var(--forest)}
+.foot{color:var(--muted);font-size:11px}
+@media(max-width:450px){
+.shell{padding:12px 8px 20px}.lab-masthead{grid-template-columns:minmax(0,1fr) 74px;gap:8px;margin-bottom:9px}
+.lab-masthead h1{font-size:clamp(35px,9.4vw,43px)}.lab-series{font-size:10px;letter-spacing:.11em}
+.grade-heading{font-size:13px}.grade-heading>span{font-size:9px}
+.rhythm-buttons button,.micromodes button{font-size:12px;min-height:42px}
+}
+
+/* Uma família só: geometria modernista, unidade e respiro. */
+body,button,input,select,output,summary{font-family:"Jost Lab",Arial,sans-serif}
+.lab-masthead{grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:16px;margin-bottom:14px}
+.lab-series{font-family:"Jost Lab",Arial,sans-serif;letter-spacing:.09em;text-transform:none;font-weight:400;font-size:12px;color:#596a5a;margin-bottom:7px}
+.lab-masthead h1{font-family:"Jost Lab",Arial,sans-serif;font-size:clamp(36px,6.8vw,54px);line-height:.96;font-weight:400;letter-spacing:-.055em;text-transform:lowercase}
+.lab-masthead h1 strong{font-weight:700}
+.arrival-heading strong{font-family:"Jost Lab",Arial,sans-serif;letter-spacing:-.04em;font-size:29px;font-weight:400;line-height:1.1}
+.bpm-box output{font-family:"Jost Lab",Arial,sans-serif;font-size:27px;font-weight:400;letter-spacing:-.02em}
+.step .count,.step.beat .count,.arrival-timing,.micro-ruler b,.mix-row output{font-family:"Jost Lab",Arial,sans-serif;font-weight:400;font-variant-numeric:tabular-nums}
+.grade-heading strong,.option-heading{font-weight:700;letter-spacing:0}
+.rhythm-buttons button,.micromodes button,.arrival-scale button,.quick-sound label{font-weight:400}
+.rhythm-buttons button[aria-pressed="true"],.micromodes button[aria-pressed="true"],.arrival-scale button[aria-pressed="true"]{font-weight:700}
+@media(max-width:450px){.lab-masthead{grid-template-columns:minmax(0,1fr) 76px;gap:10px;margin-bottom:12px}.lab-masthead h1{font-size:clamp(35px,10.2vw,41px);line-height:.93}.lab-masthead h1 strong{display:block}.lab-series{font-size:11px;letter-spacing:.02em;white-space:nowrap}.arrival-heading strong{font-size:24px}.bpm-box output{font-size:24px}}
+.lab-masthead h1{font-size:clamp(30px,5.4vw,44px)}.harmony-panel{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.harmony-head h2{color:var(--forest);font-family:"Jost Lab",Arial,sans-serif;font-weight:700}
+.harmony-switch,.harmony-volume,.harmony-global,.harmony-selects>label,.harmony-duration,.harmony-actions span{color:var(--muted)}
+.harmony-switch input,.harmony-volume input{accent-color:var(--forest)}
+.harmony-cell,.harmony-selects select,.harmony-actions button,.harmony-duration button,.harmony-global button{border-radius:0;background:#eee6d4;color:var(--ink);border-color:var(--line)}
+.harmony-cell small{color:var(--muted)}.harmony-cell[aria-pressed="true"]{border-color:var(--forest);box-shadow:inset 0 0 0 1px var(--forest)}
+.harmony-cell.is-playing,.harmony-duration button[aria-pressed="true"],.harmony-global button[aria-pressed="true"]{background:var(--mustard);color:var(--ink);border-color:var(--ink)}
+.harmony-cell.is-playing::after{background:var(--forest)}
+@media(max-width:450px){.lab-masthead h1{font-size:clamp(26px,7.4vw,32px);line-height:.97}}
+
+</style>
+</head><body><main class="shell"><header class="lab-masthead"><div><span class="lab-series">Essência do Lúdico · Ritmo</span><h1><span>Laboratório</span> <strong>de caixas &amp; harmonia</strong></h1></div><svg viewBox="0 0 110 72" aria-hidden="true"><circle cx="68" cy="36" r="30" fill="#dcb455"/><circle cx="68" cy="36" r="22" stroke="#19392e" fill="none" stroke-width="1.2"/><path d="M69 6A30 30 0 0 1 97 27L68 36Z" fill="#24508b"/><circle cx="68" cy="36" r="4" fill="#19392e"/><path d="M17 66L92 10M30 63L98 19" stroke="#19392e" stroke-width="1.5"/><circle cx="20" cy="19" r="8" fill="#a83329"/></svg></header>
 <section class="panel" aria-label="Prática de caixa">
 <svg xmlns:xlink="http://www.w3.org/1999/xlink" class="stage" viewBox="0 0 690 620" role="img" aria-label="Caixa vista de cima com duas baquetas tocadas em movimento independente">
 <defs><radialGradient id="skin" cx="48%" cy="41%" r="69%"><stop stop-color="#f8f6ee"/><stop offset=".73" stop-color="#e5e4de"/><stop offset="1" stop-color="#a7a9ad"/></radialGradient><linearGradient id="wood" gradientUnits="userSpaceOnUse" x1="0" y1="-5.5" x2="0" y2="5.5"><stop stop-color="#f9dca5"/><stop offset=".35" stop-color="#e0b973"/><stop offset=".78" stop-color="#bd8649"/><stop offset="1" stop-color="#8b5c30"/></linearGradient><linearGradient id="metal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5e7e9"/><stop offset=".44" stop-color="#757c85"/><stop offset=".7" stop-color="#c9cdd1"/><stop offset="1" stop-color="#535963"/></linearGradient><filter id="drop" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="8"/></filter><filter id="stickShadow"><feGaussianBlur stdDeviation="3"/></filter>
