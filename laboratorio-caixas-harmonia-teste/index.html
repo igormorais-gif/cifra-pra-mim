@@ -484,7 +484,7 @@ body,button,input,select,output,summary{font-family:"Jost Lab",Arial,sans-serif}
 <small id="bgMsg" role="status"></small>
 <details id="takePanel"><summary>Gravar minha execução</summary>
 <video id="takeView" hidden muted playsinline autoplay></video>
-<div class="takeRow levels" hidden id="takeMix"><label>Microfone<input type="range" id="takeMic" min="0" max="150" value="85"></label><label>Base<input type="range" id="takeBase" min="0" max="100" value="55"></label></div>
+<div class="takeRow levels" hidden id="takeMix"><label>Microfone<input type="range" id="takeMic" min="0" max="300" value="150"></label><label>Base<input type="range" id="takeBase" min="0" max="200" value="115"></label></div>
 <div class="takeRow"><select id="takeFacing" aria-label="Câmera"><option value="user">Frontal</option><option value="environment">Traseira</option></select><button id="takeGo">Abrir câmera</button><button hidden id="takeCancel">Fechar</button></div>
 <small role="status" id="takeMsg">Use fones com fio para evitar eco.</small>
 <div class="takeRow" hidden id="takeResult"><a id="takeSave">Baixar vídeo</a><button id="takeShare">Compartilhar</button></div>
@@ -914,7 +914,7 @@ async function ensureAudio(){
   ]);
   samples={ghost:{buffer:ghost,...sampleAttack(ghost)},accent:{buffer:accent,...sampleAttack(accent)}};
 }
-function outputClock(){
+function outputClock(){if(takeMode.clock()!=null)return takeMode.clock();
   if(!ctx)return 0;
   if(typeof ctx.getOutputTimestamp==='function'){
     const t=ctx.getOutputTimestamp();
@@ -1539,53 +1539,71 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&running)r
 // Only the optional modes add connections to the existing audio graph.
 const takeMode=(()=>{
  const bg=E('takeBg'),panel=E('takePanel'),view=E('takeView'),go=E('takeGo'),cancel=E('takeCancel'),msg=E('takeMsg'),facing=E('takeFacing'),result=E('takeResult'),save=E('takeSave'),share=E('takeShare');
- let output=null,player=null,baseGain=null,micGain=null,mic=null,mix=null,cam=null,rec=null,file=null,timerId,seq=0,started=false;
+ let player=null,baseGain=null,micGain=null,mic=null,mix=null,cam=null,rec=null,file=null,timerId,seq=0,started=false;
  function wire(node){
-   node.connect(output||ctx.destination);
+   node.connect(ctx.destination);
    if(baseGain)node.connect(baseGain);
  }
  function nodes(){return [...loopParts.filter(p=>p.bus===ctx.destination).map(p=>p.gain),hatBus,kickBus,hBus].filter(Boolean)}
- function route(target){
-   for(const n of nodes()){n.disconnect(output||ctx.destination);n.connect(target||ctx.destination)}
-   output=target;
+ // Freeze one full common cycle. Never stream a live AudioContext across app switches.
+ function cycle(){
+   const b=renderLoopBuffers(),n=loopStepCount(),frames=b.drum.length,rate=ctx.sampleRate;
+   const drum=b.drum.getChannelData(0),hat=b.hiHat.getChannelData(0),kick=b.bass.getChannelData(0);
+   const chords=hEnabled?hBuildBuffer(frames,n).getChannelData(0):null;
+   const len=frames*(chords?hCommonSteps()/n:1),sum=new Float32Array(len);
+   let peak=0;
+   for(let i=0;i<len;i++){
+     const j=i%frames;
+     const x=drum[j]+(hatOn?hat[j]*hatLevel:0)+(kickOn?kick[j]*kickLevel:0)+(chords?chords[i%chords.length]*hVolume*.4:0);
+     sum[i]=x;peak=Math.max(peak,Math.abs(x));
+   }
+   const wav=new ArrayBuffer(44+2*len),v=new DataView(wav);
+   function tag(i,s){for(const ch of s)v.setUint8(i++,ch.charCodeAt(0))}
+   tag(0,'RIFF');v.setUint32(4,36+len*2,true);tag(8,'WAVEfmt ');
+   v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);
+   v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);
+   v.setUint16(34,16,true);tag(36,'data');v.setUint32(40,len*2,true);
+   const level=32767*Math.min(1,.89/(peak||1));
+   for(let i=0;i<len;i++)v.setInt16(44+2*i,Math.round(level*sum[i]),true);
+   return URL.createObjectURL(new Blob([wav],{type:'audio/wav'}));
  }
  function disable(){
-   if(output){const prev=output;route(null);prev.stream.getTracks().forEach(t=>t.stop())}
-   if(player){player.onpause=null;player.pause();player.srcObject=null;player=null}
-   bg.checked=false;
-   const session=navigator.mediaSession;
-   if(session)try{session.setActionHandler('play',null);session.setActionHandler('pause',null);session.metadata=null;session.playbackState='none'}catch{}
+   const el=player;player=null;bg.checked=false;E('bgMsg').textContent='';
+   if(!el)return;
+   phaseOnPause=el.currentTime/tick();el.onpause=el.onplay=el.onerror=null;
+   el.pause();URL.revokeObjectURL(el.src);el.removeAttribute('src');el.load();
+   running=false;stopClock();play.textContent='▶ Tocar';status.textContent='Pausado';render();
  }
- function sync(){
-   if(!player)return;
-   const el=player;
-   if(running)el.play().catch(()=>{if(el===player&&running){disable();E('bgMsg').textContent='O navegador bloqueou o segundo plano.'}});
-   else el.pause();
-   if(navigator.mediaSession)try{navigator.mediaSession.playbackState=running?'playing':'paused'}catch{}
- }
+ function sync(){if(player&& !running)disable()}
  bg.onchange=async()=>{
-   E('bgMsg').textContent='';
    if(!bg.checked)return disable();
-   bg.disabled=true;go.disabled=true;
+   if(loading){bg.checked=false;return}
+   if(running)play.click();
+   bg.disabled=go.disabled=play.disabled=true;
+   let el;
    try{
      await ensureAudio();
-     const dest=ctx.createMediaStreamDestination();
-     player=new Audio();player.srcObject=dest.stream;
-     route(dest);
-     const session=navigator.mediaSession;
-     if(session)try{
-       session.metadata=new MediaMetadata({title:'Caixas e Harmonia',artist:'Igor Morais'});
-       session.setActionHandler('pause',()=>{if(running)play.click()});
-       session.setActionHandler('play',()=>{if(!running)start();else{ctx.resume();sync()}});
-     }catch{}
-     if(!running)await start();else sync();
-     if(!running)throw Error();
-   }catch{disable();E('bgMsg').textContent='Não foi possível ativar o segundo plano.'}
-   finally{bg.disabled=go.disabled=false}
+     el=new Audio(cycle());player=el;el.loop=true;el.preload='auto';
+     origin=0;hAudioStep=tick();
+     el.onplay=()=>{if(player===el){running=true;play.textContent='❚❚ Pausar';microStatus();render()}};
+     el.onpause=()=>{if(player===el){running=false;phaseOnPause=el.currentTime/tick();play.textContent='▶ Tocar';status.textContent='Pausado';render()}};
+     el.onerror=()=>{if(player===el){disable();E('bgMsg').textContent='Não foi possível tocar o ciclo.'}};
+     await el.play();
+     if(player===el)E('bgMsg').textContent='Ciclo em repetição. Editar a base encerra este modo.';
+   }catch{if(!el||player===el){disable();E('bgMsg').textContent='O navegador bloqueou o segundo plano.'}}
+   finally{bg.disabled=go.disabled=play.disabled=false}
  };
+ for(const event of ['click','input','change'])document.addEventListener(event,e=>{
+   if(!player||e.target.closest('#takeBox'))return;
+   if(e.target.closest('#play')){
+     if(event==='click'){e.stopImmediatePropagation();if(player.paused)player.play().catch(disable);else player.pause()}
+     return;
+   }
+   if(e.target.closest('button,select,input,[data-rhythm],[data-micro]'))disable();
+ },true);
  function levels(){
-   if(micGain)micGain.gain.value=+E('takeMic').value/100;
-   if(baseGain)baseGain.gain.value=+E('takeBase').value/100;
+   if(micGain)micGain.gain.setTargetAtTime(+E('takeMic').value/100,ctx.currentTime,.012);
+   if(baseGain)baseGain.gain.setTargetAtTime(+E('takeBase').value/100,ctx.currentTime,.012);
  }
  E('takeMic').oninput=E('takeBase').oninput=levels;
  function captureSession(on){
@@ -1644,7 +1662,17 @@ const takeMode=(()=>{
      stage='Mixagem';
      mix=ctx.createMediaStreamDestination();mic=ctx.createMediaStreamSource(cam);
      micGain=ctx.createGain();baseGain=ctx.createGain();levels();
-     mic.connect(micGain).connect(mix);baseGain.connect(mix);
+     // Fixed gain and a soft peak ceiling only on the recorded copy.
+     const pad=ctx.createGain(),ceiling=ctx.createWaveShaper();
+     pad.gain.value=.125;
+     const curve=new Float32Array(32769);
+     for(let i=0;i<curve.length;i++){
+       const x=(i/16384-1)*8,a=Math.abs(x);
+       curve[i]=Math.sign(x)*(a<=.58?a:.58+.26*Math.tanh((a-.58)/.26));
+     }
+     ceiling.curve=curve;
+     mic.connect(micGain).connect(pad);baseGain.connect(pad);
+     pad.connect(ceiling).connect(mix);
      nodes().forEach(n=>n.connect(baseGain));
      facing.hidden=true;E('takeMix').hidden=cancel.hidden=go.disabled=false;
      go.textContent='Gravar';msg.textContent='Use fones com fio. A base entra após 4 pulsos.';
@@ -1689,7 +1717,7 @@ const takeMode=(()=>{
  }
  go.onclick=()=>rec?close():cam?record():open();
  share.onclick=async()=>{try{await navigator.share({files:[file]})}catch(e){if(e.name!=='AbortError')msg.textContent='Baixe o vídeo e envie pela galeria.'}};
- return {wire,sync};
+ return {wire,sync,clock:()=>player?.currentTime};
 })();
 
 hInit();
