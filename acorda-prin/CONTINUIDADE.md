@@ -8,7 +8,7 @@ Abra por HTTPS ou sirva a pasta com python -m http.server em localhost. A senha 
 - index.html contém a cena, a entrada e o painel musical.
 - app.js abre o pacote e monta as quatro pistas com um relógio AudioContext. O ponto de corte de cada compasso é 49.056 amostras a 24 kHz. O andamento padrão conserva as formas de onda. tempo.js adapta o algoritmo de sobreposição e soma do laboratório original.
 - palco.js usa poses pintadas e recortes articulados em coordenadas de 1536 × 1024. A origem do indicador é (616,595), o contato é (735,579). A boca segue primeiro o Rum. O Lé determina a preparação e o retorno, com o contato disparado pelos tempos da pista. Carol dorme durante todo o ciclo. A grade apresenta quatro grupos de três colcheias, com uma sílaba por subdivisão do Rum.
-- pele00 até pele08 devem ser concatenadas na ordem numérica. Primeiros 16 bytes de sal, 12 bytes de IV, restante AES-GCM com tag de 16 bytes e chave de 256 bits via PBKDF2 SHA-256 com 600000 iterações. O conteúdo começa com uma linha JSON de nomes e tamanhos, seguida dos arquivos em ordem. Para editar, use a rotina de abertura local com autorização do dono, gere novo sal e IV ao empacotar e nunca versione material em claro.
+- mao00 até mao08 devem ser concatenadas na ordem numérica. Primeiros 16 bytes de sal, 12 bytes de IV, restante AES-GCM com tag de 16 bytes e chave de 256 bits via PBKDF2 SHA-256 com 600000 iterações. O conteúdo começa com uma linha JSON de nomes e tamanhos, seguida dos arquivos em ordem. Para editar, use a rotina de abertura local com autorização do dono, gere novo sal e IV ao empacotar e nunca versione material em claro.
 - Dentro do pacote, 2.webp é a base em desenho animado e 7.webp a pose de contato com a boca aberta. Pistas FLAC 0 e 2 com a voz do Nilo, 1 e 3 com Rumpi e Gan, 4 e 5 com Rum e Lé instrumentais. score.json preserva os dados dos 10 compassos. ev.json guarda os ataques do Rum e do Lé em amostras, índice silábico, frase, intensidade, compasso e posição na grade.
 
 ## Decisões e verificação
@@ -35,3 +35,6 @@ sustainCom prolonga a vogal nasal de COM em 1.016 amostras (42,33 ms) dentro da 
 
 ## Revisão 7
 As pistas de Rumpi e Gan são exclusivamente instrumentais. As pistas 4 e 5 são Rum e Lé instrumentais, com ajustes de camada independentes no painel e Solo/Mute vinculados à voz de cada um. O banco instrumental foi renderizado em 24 kHz com realBuffer em modo integral. Rum instrumental acompanha AAAB AAAB com transição de 14 ms iniciada 68 ms antes do compasso. Lé, Rumpi e Gan seguem os 10 compassos originais. A grade do Rumpi lê as sílabas da matriz. Gan alterna TU e KU como convenção de leitura dos sete ataques, todos originalmente anotados TOM. As quatro linhas usam o mesmo relógio.
+
+## Revisão 8
+A mão de cima segue os eventos reais do Rumpi em rows[2]. A pose 8.webp contém a manga vermelha, o antebraço e os cinco dedos. A ponta do indicador chega à manga rosa em (733,310). A mão de baixo continua seguindo o Lé em rows[1]. As duas respeitam os estados de solo e mute. Áudios e eventos preservados da revisão 7.

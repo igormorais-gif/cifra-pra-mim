@@ -5,7 +5,7 @@ async function openStory(pass){
  let bytes
  if(window.archive)bytes=Uint8Array.from(atob(window.archive),x=>x.charCodeAt(0))
  else{
- const chunks=await Promise.all(Array.from({length:9},async(_,i)=>{const r=await fetch('pele'+String(i).padStart(2,'0'));if(!r.ok)throw Error('Arquivo indisponível');return r.arrayBuffer()}))
+ const chunks=await Promise.all(Array.from({length:9},async(_,i)=>{const r=await fetch('mao'+String(i).padStart(2,'0'));if(!r.ok)throw Error('Arquivo indisponível');return r.arrayBuffer()}))
  bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())
  }
  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
@@ -15,7 +15,7 @@ async function openStory(pass){
  let off=data.indexOf(10)+1,files={}
  for(let [n,size] of Object.entries(JSON.parse(decode.decode(data.slice(0,off-1))))){files[n]=data.slice(off,off+size);off+=size}
  score=JSON.parse(decode.decode(files['score.json']));events=JSON.parse(decode.decode(files['ev.json']))
- await Promise.all([2,7].map(async i=>{let im=new Image(),url=URL.createObjectURL(new Blob([files[i+'.webp']],{type:'image/webp'}));im.src=url;await im.decode();URL.revokeObjectURL(url);pictures[i]=im}))
+ await Promise.all([2,7,8].map(async i=>{let im=new Image(),url=URL.createObjectURL(new Blob([files[i+'.webp']],{type:'image/webp'}));im.src=url;await im.decode();URL.revokeObjectURL(url);pictures[i]=im}))
  await Promise.all([...names,4,5].map(async(_,i)=>{let b=await new OfflineAudioContext(2,1,S).decodeAudioData(files[i+'.flac'].buffer);tracks[i]=[0,1].map(j=>b.getChannelData(j%b.numberOfChannels).slice().map(v=>v*([null,[1.09,.78],null,[.55,1.15],[1.13,.8],[.57,1.2]][i]?.[j]??1)))}))
 }
 document.querySelector('form').onsubmit=async e=>{
@@ -199,6 +199,6 @@ function frame(now){
  grade(bar,t,a,b)
  let time=(story+d)/S,u=0
 
- draw(started?time:now/1000,u,a,b,started&&channels[0].on,started&&channels[2].on)
+ draw(started?time:now/1000,u,a,b,started&&channels[0].on,started&&channels[2].on,eventAt(rows[2],t),started&&channels[1].on)
  requestAnimationFrame(frame)
 }
