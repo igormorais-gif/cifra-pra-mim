@@ -19,7 +19,11 @@ function initArt(){
  }
  piece('farSleeve',8,'M350 583 L398 538 Q449 543 469 543 L486 617 L452 635 Q441 694 410 691 L366 692 Z',340,515,166,190)
  piece('farArm',8,'M447 632 Q470 584 467 547 L503 496 L526 454 Q548 412 561 376 L604 395 Q577 476 565 514 Q531 615 505 620 Q470 632 447 632Z',427,355,200,300)
- piece('farHand',8,'M557 409 L575 350 Q581 332 622 307 Q641 293 647 282 Q654 277 656 286 Q658 299 643 315 Q664 305 678 305 L724 304 Q741 304 730 315 Q718 323 686 324 L661 331 Q687 335 691 349 Q692 364 680 361 Q682 381 667 379 Q668 395 656 394 Q651 392 650 385 L641 382 Q624 402 601 403 L583 418Z',530,260,220,200)
+ // Keep the original painted palm, thumb, ring finger and little finger.
+ // Index and middle are independently articulated from the same painted skin.
+ piece('farPalm',8,'M557 409 L575 350 Q585 332 622 307 Q641 293 647 282 Q654 277 656 286 Q658 299 643 315 L651 322 Q658 338 650 348 L646 352 Q672 351 680 366 Q682 381 667 379 Q668 395 656 394 Q651 392 650 385 L641 382 Q624 402 601 403 L583 418Z',530,260,180,200)
+ piece('farIndex',8,'M628 319 Q649 313 667 308 Q685 304 705 305 L724 304 Q736 304 733 312 Q729 320 716 322 L685 325 Q664 326 649 334 L637 338Z',620,295,120,50)
+
  piece('arm',7,'M128 826 Q187 768 291 762 L315 804 Q371 754 464 667 L535 694 Q460 822 321 962 Q259 1022 198 898 L171 833Z',113,650,420,360)
  piece('hand',7,'M371 749 L465 662 Q504 630 546 611 L601 580 L625 582 L640 607 Q665 634 648 645 Q646 662 629 675 Q621 712 585 693 Q550 715 524 709 L421 838 Z',355,565,320,260)
  piece('tip',7,'M584 594 Q601 579 626 579 Q674 570 713 574 Q732 582 706 596 L654 603 L626 613 Z',570,560,170,65)
@@ -35,31 +39,60 @@ function paint(key,opacity=1){
  c.globalAlpha=clamp(opacity);c.drawImage(...layers[key]);c.globalAlpha=1
 }
 function pivot(x,y,r){c.translate(x,y);c.rotate(r);c.translate(-x,-y)}
+// Rumpi is written from the barline as TU ki TÁ KÁ TU KU.
+// The six-note spoken cycle begins at slot 4: TU KU TU ki TÁ KÁ.
+const rumpiFingers=['index','middle','index','middle','index','middle']
+const rumpiHeight=[-1,0,1,1,-1,-1]
+function ease(x){x=clamp(x);return x*x*(3-2*x)}
 function upperGesture(r,on){
- if(!on)return 0
- const phase=r.dt/(r.dt+r.wait)
- const lift=sin(pi*phase)**2
- return 1-lift*(.64+.36*(r.v*(1-phase)+r.next.v*phase))
+ if(!on)return {height:-1,index:0,middle:0,active:'index',level:0}
+ const slot=r.slot%6,next=r.next.slot%6
+ const a=rumpiFingers[slot],b=rumpiFingers[next]
+ const duration=Math.max(.001,r.dt+r.wait)
+ // Transport the wrist gradually to the next contact height, reaching it at the attack.
+ const height=rumpiHeight[slot]+(rumpiHeight[next]-rumpiHeight[slot])*ease(clamp((r.dt-duration*.18)/(duration*.82)))
+ const release=Math.pow(clamp(1-r.dt/.095),1.3)
+ const approach=ease(clamp(1-r.wait/Math.min(.075,duration*.45)))
+ return {height,index:Math.max(a==='index'?release:0,b==='index'?approach:0),
+   middle:Math.max(a==='middle'?release:0,b==='middle'?approach:0),active:a,level:r.v}
 }
-function upperArm(r,on,amount){
- const back=1-amount
+function finger(key,rootX,rootY,pressure,baseAngle,length,thickness){
+ c.save();c.translate(rootX,rootY)
+ // The finger shortens in projection as its joints curl away from the fabric.
+ const middle=rootY===344; c.rotate(baseAngle+(1-pressure)*(middle?.22:-.30))
+ c.scale(length*((middle?.65:.82)+(middle?.35:.18)*pressure),thickness*(1+.05*(1-pressure)))
+ c.translate(-650,-326);paint(key);c.restore()
+}
+function upperArm(r,on,g){
+ const h=g.height,back=1-Math.max(g.index,g.middle)
  c.save()
- pivot(385,585,-.021*back)
+ pivot(385,585,-.01*back)
  paint('farSleeve')
- pivot(477,584,-.060*back)
+ pivot(477,584,.039*h-.018*back)
  paint('farArm')
- pivot(578,386,-.164*back)
- paint('farHand')
- c.restore()
- if(on&&r.dt<.088){
-  c.save();c.globalAlpha=(1-r.dt/.088)*(.55+.45*r.v)
-  c.strokeStyle='#ffe18e';c.lineWidth=4;c.lineCap='round'
+ pivot(578,386,-.15*h-.040*back)
+ // Middle finger originates below index on the painted palm; it is slightly longer.
+ // Draw behind palm so the knuckle seam stays hidden. The other three never disappear.
+ finger('farIndex',649,344,g.middle,-.055,1.04,1.00)
+ paint('farPalm')
+ finger('farIndex',650,326,g.index,-.015,1,1)
+ // Derive actual active fingertip from the transformed drawing, not a fixed sparkle point.
+ const press=g.active==='index'?g.index:g.middle
+ const pivotX=g.active==='index'?650:649,pivotY=g.active==='index'?326:344
+ const angle=(g.active==='index'?-.015:-.055)-(1-press)*.30
+ const length=(g.active==='index'?1:1.04)*(.82+.18*press)
+ const dx=82*length,dy=-15
+ const tipX=pivotX+dx*cos(angle)-dy*sin(angle),tipY=pivotY+dx*sin(angle)+dy*cos(angle)
+ if(on&&r.dt<.068){
+  c.globalAlpha=(1-r.dt/.068)*(.35+.45*r.v)
+  c.strokeStyle='#ffe18e';c.lineWidth=3;c.lineCap='round'
   for(let k=-1;k<=1;k++){
-   let a=-.26+k*.67,d=17+110*r.dt
-   c.beginPath();c.moveTo(733+cos(a)*d,310+sin(a)*d);c.lineTo(733+cos(a)*(d+10),310+sin(a)*(d+10));c.stroke()
+   let a=-.26+k*.67,d=9+80*r.dt
+   c.beginPath();c.moveTo(tipX+cos(a)*d,tipY+sin(a)*d);c.lineTo(tipX+cos(a)*(d+7),tipY+sin(a)*(d+7));c.stroke()
   }
-  c.restore()
+  c.globalAlpha=1
  }
+ c.restore()
 }
 function draw(t,u,a,b,sing,tap,r,upperOn){
  const beat=t*2*pi/.511,breath=sin(t*2.1),pulse=started?sin(beat):0
