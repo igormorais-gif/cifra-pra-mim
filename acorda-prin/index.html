@@ -22,6 +22,19 @@ dialog{background:#1a1834;color:#ffeacf;border:1px solid #a6807e;border-radius:2
 #scene{max-height:calc(100svh - 280px)}canvas#art{object-fit:cover}
 @media(max-width:450px){#lyrics{margin:17px auto}.line{gap:5px}#music{right:6px;top:6px}}
 @media(orientation:landscape) and (max-height:620px){#scene{max-height:none}#lyrics{margin:0;bottom:64px;width:min(76%,540px);font-size:12px;padding:5px 10px;background:#11132cf2;gap:3px}#lyrics .line span{height:25px}nav{margin-bottom:6px}}
+
+[data-tone=pulso]{--ink:#704329;--shine:#ffcf99}
+[data-tone=grave]{--ink:#185394;--shine:#9ad9ff}
+[data-tone=medio]{--ink:#a22c39;--shine:#ffb9af}
+#lyrics .line span[data-tone]{background:var(--ink,#ffffff08);color:#fff7e9;border-color:#ffffff29}
+#lyrics .line span[data-tone=pausa]{color:#b4adbf}
+#lyrics .line span.here{border-color:var(--shine,#aaa)}
+#lyrics .line span[data-tone] i.lit{background:var(--shine);color:#211423;box-shadow:0 0 0 2px #fff6e0;transform:scale(1.04)}
+.tonekey{display:flex;gap:16px;justify-content:center;margin-top:4px;font:500 12px system-ui;color:#f7e5d6}
+.tonekey b:before{content:'';display:inline-block;background:var(--ink);border:1px solid var(--shine);border-radius:3px;width:10px;height:10px;margin-right:5px;vertical-align:-1px}
+#score b{background:var(--ink,transparent);padding:2px 3px;color:white;border-radius:3px}
+@media(orientation:landscape) and (max-height:620px){.tonekey{display:none}}
+@media(max-height:740px) and (orientation:portrait){#scene{max-height:calc(100svh - 315px)}#lyrics{margin:7px auto}}
 </style>
 <body><main id="door"><canvas id="space"></canvas><div id="gate"><h1>Acorda <em>Prin!</em></h1><p>Uma aventura ao som do Barravento</p><form><input id="pass" type="password" required placeholder="Senha da família" aria-label="Senha da família" autocomplete="current-password"><button class="gold" id="enter">Abrir a história</button><output id="msg" aria-live="polite"></output></form></div></main>
 <main hidden id="book"><h1>Acorda <em>Prin!</em><svg viewBox="0 0 60 40"><path fill="#ffce6c" d="M8 36L2 6L20 19L30 1L40 19L58 6L52 36Z"/></svg></h1><div id="scene"><canvas width="1536" height="1024" id="art" aria-label="Nilo canta ao lado de sua mãe, a Princesa Carol, deitada sobre o atabaque"></canvas><button id="music" aria-label="Painel musical"><svg viewBox="0 0 24 24" stroke="#ffe5ba" stroke-width="2"><path d="M2 6H22M2 12H22M2 18H22"/><circle cx="7" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></div>
@@ -33,5 +46,5 @@ dialog{background:#1a1834;color:#ffeacf;border:1px solid #a6807e;border-radius:2
 
 <label><input type="checkbox" checked id="repeat">Repetir trecho</label><label><input type="checkbox" checked id="show">Mostrar sílabas</label>
 <button id="reset">Restaurar mixagem</button> <button onclick="location.reload()">Trancar</button>
-<h3 id="bar"></h3><div id="score"></div><small>● grave · X aberto · | leve · ▲ Gan · ponto indica pausa</small><p>O Lé atravessa o compasso. Depois de TU KA TU KA KU, os próximos TU KA iniciam a nova célula.</p></dialog>
-<script src="tempo.js"></script><script src="app.js?v=4"></script><script src="palco.js?v=4"></script></body></html>
+<h3 id="bar"></h3><div id="score"></div><small>● grave · X médio · | pulso · ▲ Gan · ponto indica pausa</small><p>O Lé atravessa o compasso. Depois de TU KA TU KA KU, os próximos TU KA iniciam a nova célula.</p></dialog>
+<script src="tempo.js"></script><script src="app.js?v=5"></script><script src="palco.js?v=5"></script></body></html>

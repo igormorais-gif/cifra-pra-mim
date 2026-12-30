@@ -26,3 +26,6 @@ Na gravação de origem, nos compassos 3, 4, 5 e 9 a chamada é BO RA PRIN A COR
 
 ## Revisão 4
 Rum em A A A B | A A A B (16,352 s), com seletores de estudo só A e só B. As tomadas originais usadas em ordem são 0,1,6,2,7,0,1,8 em base zero. A troca de frase ocorre no BO para preservar o TU anterior. As outras pistas mantêm seus dez compassos (20,44 s). O relógio comum fecha em 40 compassos. Sem repetição, para ao fim da forma selecionada do Rum.
+
+## Revisão 5
+A resposta inteira TÔ FA LAN DO COM TU do terceiro A (índice 6 na fonte) é copiada em estéreo para todas as respostas antes da mudança de andamento. A virada mantém o TU que antecede o TÔ. A grade e o painel seguem as articulações da matriz. Pulso marrom, grave azul, médio vermelho.

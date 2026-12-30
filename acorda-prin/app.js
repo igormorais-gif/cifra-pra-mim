@@ -40,6 +40,9 @@ function levels(){
 }
 let rumIds,baseIds,cycle
 function build(){
+ // Third A in the eight-bar form. Copy the entire approved response, including
+ // the final TU that crosses the barline, before applying tempo changes.
+ const ref=events[0][6*12+6][0],size=Math.round(.954*S)
  const sec=$('section').selectedIndex
  // A takes 0,1,6,7 and B takes 2,8 in the integral recording.
  rumIds=[[0,1,6,2,7,0,1,8],[0,1,6,7],[2,8]][sec]
@@ -62,6 +65,13 @@ function build(){
    }
    y.set(x.subarray(b*B+first,(b+1)*B),k*B+first)
   })
+  order.forEach((b,k)=>{
+   const at=k*B+events[0][12*b+6][0]-b*B
+   const next=order[(k+1)%order.length]
+   const end=(k+1)*B+events[0][12*next][0]-next*B-140
+   for(let j=0;j<size;j++)y[(at+j)%cycle]=x[ref+j]
+   for(let j=at+size;j<end;j++)y[j%cycle]=0
+  })
   return y
  })
  let out=tempo(src,order.map(b=>score[i][b]),scale),buf=ctx.createBuffer(2,out[0].length,S)
@@ -70,7 +80,7 @@ function build(){
  rows=events.map((r,i)=>{let order=i?baseIds:rumIds
  return Array.from({length:len/B},(_,k)=>{
   let b=order[k%order.length]
-  return r.filter(a=>a[4]===b).map(([t,j,g,v,,slot])=>({t:mod(t+(k-b)*B,len),j,g,v,slot}))
+  return r.filter(a=>a[4]===b).map(([t,j,g,v,,slot])=>({t:mod((!i&&slot>=7?events[0][12*b+6][0]+events[0][72+slot-1][0]-ref:t)+(k-b)*B,len),j,g,v,slot}))
  }).flat().sort((a,b)=>a.t-b.t)})
  levels();lastBar=-1
 }
@@ -105,6 +115,7 @@ function eventAt(r,t){
  let a=r[mod(k-1,r.length)],next=r[k],dt=mod(t-a.t,len)/S,wait=mod(next.t-t,len)/S
  return {...a,dt,wait,next}
 }
+const tone=m=>({'|':'pulso','●':'grave','X':'medio','▲':'gan'}[m]||'pausa')
 function grade(bar,t,a,b){
  let root=$('lyrics'),ix=rumIds[bar%rumIds.length],turn=score[0][ix].words[6]==='TU'
  let col=Math.floor(t*12/B)%12
@@ -114,6 +125,15 @@ function grade(bar,t,a,b){
   if(turn)rum=['TU','BO','RA','PRIN','A','COR',...phrases[3].slice(0,6)]
   let le=score[2][bar%10].marks.split('').map((m,i)=>m==='.'?'·':i===11?'KU':i%6===0?'TU':'KA')
   root.innerHTML=['12/8','Rum','Lé'].map((label,i)=>'<div class="line"><b>'+label+'</b>'+[0,1,2,3].map(j=>'<div class="beat">'+(i===0?j+1:(i===1?rum:le).slice(j*3,j*3+3).map(v=>'<span>'+[v].flat().map(z=>'<i>'+z+'</i>').join('')+'</span>').join(''))+'</div>').join('')+'</div>').join('')
+  for(const [row,track,src] of [[1,0,ix],[2,2,bar%10]]){
+   root.children[row].querySelectorAll('span').forEach((cell,j)=>{
+    cell.dataset.tone=tone(score[track][src].marks[j])
+    cell.title=cell.dataset.tone.replace('medio','médio')
+   })
+  }
+  const key=document.createElement('div');key.className='tonekey'
+  key.innerHTML='<b data-tone="pulso">Pulso</b><b data-tone="grave">Grave</b><b data-tone="medio">Médio</b>'
+  root.append(key)
  }
  let [top,rum,le]=root.children
  for(let i=1;i<=4;i++)top.children[i].classList.toggle('now',started&&i===1+Math.floor(col/3))
@@ -135,7 +155,7 @@ function frame(now){
  let t=mod(clock+d,len),a=eventAt(rows[0],t),b=eventAt(rows[1],t),bar=Math.floor(t/B)
  if(lastBar!==bar){
  lastBar=bar;let ix=rumIds[bar%rumIds.length];$('bar').textContent='Rum · '+(bar%rumIds.length+1)+'/'+rumIds.length+' · '+rumIds.map((b,k)=>{const f=b===2||b===8?'B':'A';return (k===4?' | ':'')+(k===bar%rumIds.length?'['+f+']':f)}).join(' ')
- $('score').textContent=names.map((n,i)=>n.padEnd(7)+score[i][i?bar%10:ix].marks.match(/.../g).join('  ')).join('\n')
+ $('score').innerHTML=names.map((n,i)=>n.padEnd(7)+score[i][i?bar%10:ix].marks.match(/.../g).map(group=>[...group].map(m=>'<b data-tone="'+tone(m)+'">'+m+'</b>').join('')).join('  ')).join('\n')
  }
  grade(bar,t,a,b)
  let time=(story+d)/S,u=0
