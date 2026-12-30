@@ -105,16 +105,32 @@ function surdoGrooveMap(id){
  });
 }
 
-return [...DATA.map(p=>({...p,map:p.id===13?P13_FOTO_MAP:p.id===4?P4_FOTO_MAP:surdoGrooveMap(p.id),gates:p.id===13?P13_FOTO_GATES:p.id===4?P4_FOTO_GATES:null})),{id:55,name:'Cortador 5 · quinta grave',map:P5_GINGA_MAP,gates:P5_GINGA_GATES}];
+// Pontas: revoicing dos ataques existentes; nenhuma célula rítmica nova.
+function moreTips(id,map){
+ return map.map((row,b)=>{
+  let r=row.slice();
+  if(id===13){if(b===1)r[5]='5';if(b===3){r[5]='8';r[7]='5'}return r}
+  if(id===55)return r; // mantém alternativa explicitamente grave
+  if(id===4){if(b===1)r[6]='8';if(b===3){r[5]='5';r[6]='8'}return r}
+  const tips=r.filter(v=>v==='5'||v==='8').length;
+  if(tips===0 || (b===3&&tips<2)){
+   let k=[7,6,5].find(k=>r[k]==='L'&&r.slice(4,k).includes('L'));
+   if(k!=null)r[k]=b%2?'5':'8';
+  }
+  return r;
+ });
+}
+return [...DATA.map(p=>({...p,map:moreTips(p.id,p.id===13?P13_FOTO_MAP:p.id===4?P4_FOTO_MAP:surdoGrooveMap(p.id)),gates:p.id===13?P13_FOTO_GATES:p.id===4?P4_FOTO_GATES:null})),{id:55,name:'Cortador 5 · quinta grave',map:P5_GINGA_MAP,gates:P5_GINGA_GATES}];
 })();
 
 /* Linha do baixo: padrões, samples e articulações do Laboratório de Baixo do Igor.
    Estudo de Léo de Paula, 15 compassos: P2 = -35,2 ms / 112,46 BPM (6,60%),
    P4 = -39,3 ms / 103,18 BPM (6,76%). Referência: cabeça escrita do tempo 2.
    Adotamos experimentalmente -6,7% do pulso na 4ª semicolcheia;
-   demais subdivisões ficam retas, e a caixa, clique e hi-hat não são alterados.
+   P5 (7 ataques) e P6 (8 ataques): 3ª semicolcheia aproximadamente -6,4% do pulso.
+   2ª subdivisão fica reta por amostra insuficiente; caixa, clique e hi-hat intactos.
    A aplicação ao tempo 1 e a outros padrões é uma extrapolação pedagógica. */
-const B_MICRO=.067, B_COUNTS=['1','e','&','a','2','e','&','a'];
+const B_MICRO=.067, B_MICRO_THIRD=.064, B_COUNTS=['1','e','&','a','2','e','&','a'];
 const B_NOTE_NAMES=['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 let bPattern=B_PATTERNS[0],bEnabled=true,bVolume=.68,bSamples=null,bLoadPromise=null;
 let bBuffer=null,bKey='',bBus=null,bParts=[],bAudioStep=0,bReady=false,bSignature='',bPlaying=-1,bLastInfo='';
@@ -134,17 +150,21 @@ function bDegree(c,v){
 }
 function bPitch(midi){return midi==null?'':B_NOTE_NAMES[bMod(midi,12)]+(Math.floor(midi/12)-1)}
 function bModeShifted(step){return microMode==='shifted'||(microMode==='ab'&&bMod(Math.floor(step/16),2)===1)}
-function bOffsetSteps(step){return bModeShifted(step)&&bMod(step,4)===3?-4*B_MICRO:0;}
+function bOffsetSteps(step){return !bModeShifted(step)?0:bMod(step,4)===3?-4*B_MICRO:bMod(step,4)===2?-4*B_MICRO_THIRD:0;}
 function bGate(bar,k,v){
- const gate=bPattern.gates?.[bar]?.[k];
- if(Number.isFinite(gate)){if(v==='8')return 85;if(v==='5')return Math.max(55,gate);return gate}
- if(v==='5')return 55;if(v==='8')return 85;if(v==='x')return 55;
- if(v==='1'&&k===0)return bar===0?105:115;
+ const original=bPattern.gates?.[bar]?.[k],row=bPattern.map[bar];
+ const next=row.findIndex((n,j)=>j>k&&!!n);
+ // A ponta é curta e falada, o centro tem corpo. Gates relativos ao andamento.
+ if(v==='x')return Math.min(42,Number.isFinite(original)?original:38);
+ if(v==='5'||v==='8')return Math.min(v==='8'?72:61,Number.isFinite(original)?original:65);
+ if(v==='1')return Math.max(105,Number.isFinite(original)?original:130);
  if(v==='L'){
- const next=bPattern.map[bar].findIndex((n,j)=>j>k&&!!n);
- return next===k+1?80:next===k+2?135:next>k+2?180:k===7?85:195;
+   if(next===k+1)return Math.min(79,Number.isFinite(original)?original:76);
+   if(next===k+2)return Math.max(100,Math.min(150,Number.isFinite(original)?original:138));
+   if(k===7)return 71; // deixa o próximo compasso respirar
+   return Math.max(150,Math.min(235,Number.isFinite(original)?original:205));
  }
- return k===0?[150,125,140,95][bar]:k===4?190:k===5?120:k===6?105:k===7?185:155;
+ return Number.isFinite(original)?original:100;
 }
 function bEvents(total=bTotalSteps()){
  const events=[];
@@ -163,7 +183,7 @@ function bEvents(total=bTotalSteps()){
   const change=after.root!==e.chord.root||after.quality!==e.chord.quality;
   // Preserva a duração aprovada; evita sobrepor notas de um baixo monofônico
   // quando a antecipação aproxima dois ataques ou quando muda o acorde.
-  e.duration=Math.max(.02,Math.min(e.pct/100,nextAt-e.at,change?boundary-e.at:Infinity));
+  e.duration=Math.max(.02,Math.min(e.pct/100,Math.max(.02,nextAt-e.at-.045),change?boundary-e.at:Infinity));
  }
  return events;
 }
@@ -190,9 +210,9 @@ function bBuildBuffer(drumFrames,drumSteps){
  const key=[rate,drumFrames,drumSteps,microMode,bPattern.id,hDuration,JSON.stringify(hChords)].join('|');
  if(bBuffer&&bKey===key)return bBuffer;
  const out=ctx.createBuffer(1,frames,rate),wave=out.getChannelData(0),events=bEvents(total);
- // Original samples de contrabaixo, pitch por grau da harmonia; filtro de 2,2 kHz.
+ // Original samples de contrabaixo, pitch por grau da harmonia; filtro de 5,5 kHz e presença paralela nos ataques.
  // A ressonância e a envoltória são da versão aprovada do Laboratório de Baixo.
- const w=2*Math.PI*2200/rate,cosw=Math.cos(w),alpha=Math.sin(w)/(2*.7071),a0=1+alpha;
+ const w=2*Math.PI*5500/rate,cosw=Math.cos(w),alpha=Math.sin(w)/(2*.7071),a0=1+alpha;
  const b0=(1-cosw)/(2*a0),b1=(1-cosw)/a0,b2=b0,a1=-2*cosw/a0,a2=(1-alpha)/a0;
  for(const e of events){
   const isGhost=e.v==='x';
@@ -202,17 +222,20 @@ function bBuildBuffer(drumFrames,drumSteps){
   const speed=sample.rate/rate*pitch,lead=Math.round(sample.lead/speed);
   const at=Math.round(e.at*stepFrames),first=at-lead,
         held=Math.max(1,Math.round(e.duration*stepFrames)),length=held+lead;
-  const attack=Math.max(1,Math.min(Math.round(.007*rate),Math.floor(held*.22))),
-        release=Math.max(1,Math.min(Math.round(.016*rate),Math.floor(held*.25))),
-        volume=isGhost?.47:.74;
-  let x1=0,x2=0,y1=0,y2=0;
+  const attack=Math.max(1,Math.min(Math.round(.002*rate),Math.floor(held*.22))),
+        release=Math.max(1,Math.min(Math.round(.009*rate),Math.floor(held*.25))),
+        volume=isGhost?.62:e.v==='1'?.81:e.v==='L'?(e.step%8===4?.85:.72):.72;
+  let x1=0,x2=0,y1=0,y2=0,body=0;
+  const presence=1-Math.exp(-2*Math.PI*1150/rate),edge=isGhost?.65:e.v==='5'||e.v==='8'?.62:.40;
   for(let p=0;p<length;p++){
    const pos=sample.trim+p*speed,j=Math.floor(pos),f=pos-j;
    if(j+1>=sample.input.length)break;
    const x=sample.input[j]*(1-f)+sample.input[j+1]*f;
    const y=b0*x+b1*x1+b2*x2-a1*y1-a2*y2;x2=x1;x1=x;y2=y1;y1=y;
    const env=p<attack?Math.max(.0001,p/attack):p>=length-release?Math.pow(.00015,clamp((p-(length-release))/release,0,1)):1;
-   wave[bMod(first+p,frames)]+=y*env*volume;
+   body+=presence*(y-body);
+   const voiced=y+edge*(y-body);
+   wave[bMod(first+p,frames)]+=voiced*env*volume;
   }
  }
  // Limite independente: não normaliza as outras camadas.
@@ -282,7 +305,8 @@ function bHighlight(){
   bPlaying=active;
  }
  const ms=bModeShifted(Math.floor(pos))?Math.round(60000/bpm*B_MICRO):0;
- const label=ms?'4ª semicolcheia: −'+ms+' ms · Léo (6,7% do tempo)':'4ª semicolcheia: 0 ms · Reto';
+ const third=ms?Math.round(60000/bpm*B_MICRO_THIRD):0;
+ const label=ms?'3ª: −'+third+' ms · 4ª: −'+ms+' ms (Léo)':'3ª e 4ª: 0 ms · Reto';
  if(label!==bLastInfo){E('bMicroInfo').textContent=label;bLastInfo=label}
 }
 function bInit(){
