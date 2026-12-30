@@ -39,6 +39,22 @@ function levels(){
  channels.forEach(c=>{c.on=(!any||c.solo.ariaPressed==='true')&&c.mute.ariaPressed!=='true'&&+c.vol.value>0;c.g.gain.setTargetAtTime(c.on?+c.vol.value/100:0,ctx.currentTime,.005)})
 }
 let rumIds,baseIds,cycle
+// Extend the nasal vowel of COM inside the existing gap before TU.
+// Two waveform-matched overlaps for this 24 kHz take, linked in stereo.
+function sustainCom(source){
+ const out=source.slice()
+ for(const [start,lag] of [[14808,470],[15288,546]]){
+  const prev=out.slice()
+  for(let j=start;j<718*24;j++){
+   const ms=j/24
+   const weight=Math.sin(clamp((j-start)/240)*Math.PI/2)**2*
+                Math.cos(clamp((ms-692)/26)*Math.PI/2)**2
+   const level=.94+.46*clamp((ms-657)/22)
+   out[j]+=(prev[j-lag]*level-prev[j])*weight
+  }
+ }
+ return out
+}
 function build(){
  // Third A in the eight-bar form. Copy the entire approved response, including
  // the final TU that crosses the barline, before applying tempo changes.
@@ -54,6 +70,7 @@ function build(){
  liveBuffer=tracks.map((tr,i)=>{
  const order=i?baseIds:rumIds
  const src=i?tr:tr.map(x=>{
+  const response=sustainCom(x.subarray(ref,ref+size))
   const y=new Float32Array(cycle)
   // The previous phrase sings TU over beat one. Switch at the next BO.
   order.forEach((b,k)=>{
@@ -69,7 +86,7 @@ function build(){
    const at=k*B+events[0][12*b+6][0]-b*B
    const next=order[(k+1)%order.length]
    const end=(k+1)*B+events[0][12*next][0]-next*B-140
-   for(let j=0;j<size;j++)y[(at+j)%cycle]=x[ref+j]
+   for(let j=0;j<size;j++)y[(at+j)%cycle]=response[j]
    for(let j=at+size;j<end;j++)y[j%cycle]=0
   })
   return y

@@ -29,3 +29,6 @@ Rum em A A A B | A A A B (16,352 s), com seletores de estudo só A e só B. As t
 
 ## Revisão 5
 A resposta inteira TÔ FA LAN DO COM TU do terceiro A (índice 6 na fonte) é copiada em estéreo para todas as respostas antes da mudança de andamento. A virada mantém o TU que antecede o TÔ. A grade e o painel seguem as articulações da matriz. Pulso marrom, grave azul, médio vermelho.
+
+## Revisão 6
+sustainCom prolonga a vogal nasal de COM em 1.016 amostras (42,33 ms) dentro da duração já disponível. Alteração restrita a 617–718 ms da resposta aprovada, antes da mudança de andamento. TU e FA LAN DO permanecem intactos. Os valores de sobreposição são específicos desta tomada de 24 kHz.
