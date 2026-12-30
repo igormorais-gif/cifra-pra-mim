@@ -59,8 +59,8 @@ function upperGesture(r,on){
 function finger(key,rootX,rootY,pressure,baseAngle,length,thickness){
  c.save();c.translate(rootX,rootY)
  // The finger shortens in projection as its joints curl away from the fabric.
- const middle=rootY===344; c.rotate(baseAngle+(1-pressure)*(middle?.22:-.30))
- c.scale(length*((middle?.65:.82)+(middle?.35:.18)*pressure),thickness*(1+.05*(1-pressure)))
+ const middle=rootY===338; c.rotate(baseAngle+(1-pressure)*(middle?.09:-.11))
+ c.scale(length*((middle?.74:.82)+(middle?.26:.18)*pressure),thickness*(1+.05*(1-pressure)))
  c.translate(-650,-326);paint(key);c.restore()
 }
 function upperArm(r,on,g){
@@ -70,17 +70,19 @@ function upperArm(r,on,g){
  paint('farSleeve')
  pivot(477,584,.039*h-.018*back)
  paint('farArm')
- pivot(578,386,-.15*h-.040*back)
+ pivot(578,386,-.13*h-.027*back)
+ // Roll the hand so the dorsum is more horizontal; preserve the wrist attachment.
+ c.translate(578,386);c.transform(1,-.018,.16,.73,0,0);c.translate(-578,-386)
  // Middle finger originates below index on the painted palm; it is slightly longer.
  // Draw behind palm so the knuckle seam stays hidden. The other three never disappear.
- finger('farIndex',649,344,g.middle,-.055,1.04,1.00)
+ finger('farIndex',649,338,g.middle,.01,1.04,1.00)
  paint('farPalm')
  finger('farIndex',650,326,g.index,-.015,1,1)
  // Derive actual active fingertip from the transformed drawing, not a fixed sparkle point.
  const press=g.active==='index'?g.index:g.middle
- const pivotX=g.active==='index'?650:649,pivotY=g.active==='index'?326:344
- const angle=(g.active==='index'?-.015:-.055)-(1-press)*.30
- const length=(g.active==='index'?1:1.04)*(.82+.18*press)
+ const pivotX=g.active==='index'?650:649,pivotY=g.active==='index'?326:338
+ const angle=(g.active==='index'?-.015:.01)+(1-press)*(g.active==='index'?-.11:.09)
+ const length=(g.active==='index'?1:1.04)*(g.active==='index'?.82+.18*press:.74+.26*press)
  const dx=82*length,dy=-15
  const tipX=pivotX+dx*cos(angle)-dy*sin(angle),tipY=pivotY+dx*sin(angle)+dy*cos(angle)
  if(on&&r.dt<.068){
