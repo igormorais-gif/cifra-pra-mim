@@ -38,22 +38,40 @@ function levels(){
  let any=channels.some(c=>c.solo.ariaPressed==='true')
  channels.forEach(c=>{c.on=(!any||c.solo.ariaPressed==='true')&&c.mute.ariaPressed!=='true'&&+c.vol.value>0;c.g.gain.setTargetAtTime(c.on?+c.vol.value/100:0,ctx.currentTime,.005)})
 }
+let rumIds,baseIds,cycle
 function build(){
  const sec=$('section').selectedIndex
- ids=[[0,1,2,3,4,5,6,7,8,9],[0,1,6,7],[8,2],[3,4],[9,5]][sec]
- len=B*ids.length;scale=100/+$('speed').value
+ // A takes 0,1,6,7 and B takes 2,8 in the integral recording.
+ rumIds=[[0,1,6,2,7,0,1,8],[0,1,6,7],[2,8]][sec]
+ baseIds=Array.from({length:10},(_,i)=>i)
+ cycle=B*rumIds.length
+ len=B*[40,20,10][sec]
+ // Exact same integer number of output frames per bar on every track.
+ scale=Math.round(B*100/+$('speed').value)/B
  liveBuffer=tracks.map((tr,i)=>{
- let src=tr.map(x=>{if(!sec)return x
- const y=new Float32Array(len)
- ids.forEach((b,j)=>y.set(x.subarray(b*B,b*B+B),j*B))
- ids.forEach((b,j)=>{if((ids[mod(j-1,ids.length)]+1)%10===b)return
- for(let k=-1704;k<0;k++){let u=mod(j*B+k,len),w=clamp((1704+k)/288);y[u]+=w*(x[mod(b*B+k,x.length)]-y[u])}})
- return y})
- let out=tempo(src,ids.map(b=>score[i][b]),scale),buf=ctx.createBuffer(2,out[0].length,S)
+ const order=i?baseIds:rumIds
+ const src=i?tr:tr.map(x=>{
+  const y=new Float32Array(cycle)
+  // The previous phrase sings TU over beat one. Switch at the next BO.
+  order.forEach((b,k)=>{
+   const first=events[0][12*b][0]-B*b
+   const prev=order[mod(k-1,order.length)]
+   for(let j=0;j<first;j++){
+    const fade=clamp((first-j)/140)
+    y[k*B+j]=x[((prev+1)%10)*B+j]*fade+x[b*B+j]*(1-fade)
+   }
+   y.set(x.subarray(b*B+first,(b+1)*B),k*B+first)
+  })
+  return y
+ })
+ let out=tempo(src,order.map(b=>score[i][b]),scale),buf=ctx.createBuffer(2,out[0].length,S)
  out.forEach((x,j)=>buf.copyToChannel(x,j));return buf
  })
- scale=liveBuffer[0].length/len
- rows=events.map(r=>ids.flatMap((b,k)=>r.filter(a=>a[4]===b).map(([t,j,g,v,,slot])=>({t:mod(t+(k-b)*B,len),j,g,v,slot}))).sort((a,b)=>a.t-b.t))
+ rows=events.map((r,i)=>{let order=i?baseIds:rumIds
+ return Array.from({length:len/B},(_,k)=>{
+  let b=order[k%order.length]
+  return r.filter(a=>a[4]===b).map(([t,j,g,v,,slot])=>({t:mod(t+(k-b)*B,len),j,g,v,slot}))
+ }).flat().sort((a,b)=>a.t-b.t)})
  levels();lastBar=-1
 }
 function elapsed(){return playing?Math.max(0,ctx.currentTime-start)*S/scale:0}
@@ -70,7 +88,7 @@ function controls(){
 }
 function run(){
  ctx.resume();if(!clock&&!story)clock=len-1000;start=ctx.currentTime+.045;playing=started=true
- group=liveBuffer.map((buf,i)=>{let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.loop=true;s.connect(g);g.connect(channels[i].g);g.gain.value=0;g.gain.setTargetAtTime(1,start,.003);s.start(start,(clock||(!story?len-1000:0))*scale/S);return [s,g]})
+ group=liveBuffer.map((buf,i)=>{let s=ctx.createBufferSource(),g=ctx.createGain();s.buffer=buf;s.loop=true;s.connect(g);g.connect(channels[i].g);g.gain.value=0;g.gain.setTargetAtTime(1,start,.003);s.start(start,mod(clock,i?10*B:cycle)*scale/S);return [s,g]})
  controls()
 }
 $('play').onclick=()=>playing?halt():run()
@@ -88,13 +106,13 @@ function eventAt(r,t){
  return {...a,dt,wait,next}
 }
 function grade(bar,t,a,b){
- let root=$('lyrics'),ix=ids[bar],turn=score[0][ix].words[6]==='TU'
+ let root=$('lyrics'),ix=rumIds[bar%rumIds.length],turn=score[0][ix].words[6]==='TU'
  let col=Math.floor(t*12/B)%12
  if(root.dataset.id!==String(ix)){
   root.dataset.id=ix
   let rum=['TU',...phrases[0],...phrases[1].slice(0,5)]
   if(turn)rum=['TU','BO','RA','PRIN','A','COR',...phrases[3].slice(0,6)]
-  let le=score[2][ix].marks.split('').map((m,i)=>m==='.'?'·':i===11?'KU':i%6===0?'TU':'KA')
+  let le=score[2][bar%10].marks.split('').map((m,i)=>m==='.'?'·':i===11?'KU':i%6===0?'TU':'KA')
   root.innerHTML=['12/8','Rum','Lé'].map((label,i)=>'<div class="line"><b>'+label+'</b>'+[0,1,2,3].map(j=>'<div class="beat">'+(i===0?j+1:(i===1?rum:le).slice(j*3,j*3+3).map(v=>'<span>'+[v].flat().map(z=>'<i>'+z+'</i>').join('')+'</span>').join(''))+'</div>').join('')+'</div>').join('')
  }
  let [top,rum,le]=root.children
@@ -113,11 +131,11 @@ function grade(bar,t,a,b){
 }
 function frame(now){
  let d=elapsed()
- if(playing&&!$('repeat').checked&&clock+d>=len+(clock===len-1000?len:0)){halt();clock=0;d=0}
+ if(playing&&!$('repeat').checked&&clock+d>=(Math.floor((clock+1000)/cycle)+1)*cycle){halt();clock=0;d=0}
  let t=mod(clock+d,len),a=eventAt(rows[0],t),b=eventAt(rows[1],t),bar=Math.floor(t/B)
  if(lastBar!==bar){
- lastBar=bar;let ix=ids[bar];$('bar').textContent='Compasso '+(ix+1)+' · '+'AABCCDAABD'[ix]
- $('score').textContent=names.map((n,i)=>n.padEnd(7)+score[i][ix].marks.match(/.../g).join('  ')).join('\n')
+ lastBar=bar;let ix=rumIds[bar%rumIds.length];$('bar').textContent='Rum · '+(bar%rumIds.length+1)+'/'+rumIds.length+' · '+rumIds.map((b,k)=>{const f=b===2||b===8?'B':'A';return (k===4?' | ':'')+(k===bar%rumIds.length?'['+f+']':f)}).join(' ')
+ $('score').textContent=names.map((n,i)=>n.padEnd(7)+score[i][i?bar%10:ix].marks.match(/.../g).join('  ')).join('\n')
  }
  grade(bar,t,a,b)
  let time=(story+d)/S,u=0

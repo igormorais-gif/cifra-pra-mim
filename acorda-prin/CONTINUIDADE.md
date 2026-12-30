@@ -13,7 +13,7 @@ Abra por HTTPS ou sirva a pasta com python -m http.server em localhost. A senha 
 
 ## Decisões e verificação
 
-Matriz do Laboratório de Atabaque Integral, revisão 9614651, sala-0 a sala-3. Rumpi e Gan estéreo PCM 24 bits em FLAC sem perdas. A matriz vocal tem quatro vozes. A a D seguem as famílias do Rum e os outros instrumentos acompanham os mesmos compassos. Na virada, TU ocupa o lugar de DAR antes do TÔ seguinte. O Lé tem cinco ataques por compasso, nos índices 0, 3, 6, 9 e 11, com microtempo individual. A sequência de sete atravessa o início do compasso seguinte.
+Matriz do Laboratório de Atabaque Integral, revisão 9614651, sala-0 a sala-3. Rumpi e Gan estéreo PCM 24 bits em FLAC sem perdas. A matriz vocal tem quatro vozes. O Rum segue a forma da revisão 4. Na virada, TU ocupa o lugar de DAR antes do TÔ seguinte. O Lé tem cinco ataques por compasso, nos índices 0, 3, 6, 9 e 11, com microtempo individual. A sequência de sete atravessa o início do compasso seguinte.
 
 Testado em Chromium com telas 390 × 844 e 844 × 390. Conferir ainda no Safari e no Android físicos, sobretudo latência de saída por Bluetooth, contato do indicador e pronúncia no andamento final. A cena usa animação 2D por recortes e poses, com expressões parciais. A partitura é uma grade de símbolos, sem fac-símile. Para evoluir, ampliar as poses faciais e revisar a virada com o autor. Manter a pasta do laboratório original intacta.
 
@@ -22,4 +22,7 @@ Testado em Chromium com telas 390 × 844 e 844 × 390. Conferir ainda no Safari 
 Rum montado em frases contínuas, sem cortes internos em “falando”. Duas tomadas, com ajuste de duração por frase quando necessário. Lé em 78% de volume por padrão. Os ataques do Lé continuam seguindo a matriz. A grade de canto representa as posições musicais de referência, não uma medição fonética.
 
 ## Revisão 3
-Nos compassos 3, 4, 5 e 9 a chamada é BO RA PRIN A COR TU TÔ FA LAN DO COM TU. O último TU atravessa a barra. O TU de substituição vem de boraprin, 3,118 a 3,301 s. Rum 44% à esquerda e Lé 73% à direita com reverberação estéreo filtrada e pré-atraso de 31 ms. Rumpi e Gan originais. Duas novas poses em aquarela. Carol dorme durante a execução inteira.
+Na gravação de origem, nos compassos 3, 4, 5 e 9 a chamada é BO RA PRIN A COR TU TÔ FA LAN DO COM TU. O último TU atravessa a barra. O TU de substituição vem de boraprin, 3,118 a 3,301 s. Rum 44% à esquerda e Lé 73% à direita com reverberação estéreo filtrada e pré-atraso de 31 ms. Rumpi e Gan originais. Duas novas poses em aquarela. Carol dorme durante a execução inteira.
+
+## Revisão 4
+Rum em A A A B | A A A B (16,352 s), com seletores de estudo só A e só B. As tomadas originais usadas em ordem são 0,1,6,2,7,0,1,8 em base zero. A troca de frase ocorre no BO para preservar o TU anterior. As outras pistas mantêm seus dez compassos (20,44 s). O relógio comum fecha em 40 compassos. Sem repetição, para ao fim da forma selecionada do Rum.
