@@ -1,0 +1,18 @@
+# Acorda Prin!
+
+Aplicativo independente em https://igormorais-gif.github.io/cifra-pra-mim/acorda-prin/
+Abra por HTTPS ou sirva a pasta com python -m http.server em localhost. A senha é fornecida separadamente ao proprietário. Não a registre no Git. A página e o código são públicos. Imagens, partituras e áudio ficam em um pacote cifrado autenticado. Fotos e tomadas brutas ficam fora dele.
+
+## Mapa do projeto
+
+- index.html contém a cena, a entrada e o painel musical.
+- app.js abre o pacote e monta as quatro pistas com um relógio AudioContext. O ponto de corte de cada compasso é 49.056 amostras a 24 kHz. O andamento padrão conserva as formas de onda. tempo.js adapta o algoritmo de sobreposição e soma do laboratório original.
+- palco.js usa poses pintadas e recortes articulados em coordenadas de 1536 × 1024. A origem do indicador é (616,595), o contato é (735,579). A boca segue primeiro o Rum. O Lé determina a preparação e o retorno, com o contato disparado pelos tempos da pista. O despertar padrão leva três ciclos completos.
+- parte00 até parte15 devem ser concatenadas na ordem numérica. Primeiros 16 bytes de sal, 12 bytes de IV, restante AES-GCM com tag de 16 bytes e chave de 256 bits via PBKDF2 SHA-256 com 600000 iterações. O conteúdo começa com uma linha JSON de nomes e tamanhos, seguida dos arquivos em ordem. Para editar, use a rotina de abertura local com autorização do dono, gere novo sal e IV ao empacotar e nunca versione material em claro.
+- Dentro do pacote, 2.webp é a base, 5.webp o amanhecer, 7.webp o toque, 8.webp a boca aberta. Pistas FLAC de 0 a 3 em ordem Rum, Rumpi, Lé, Gan. score.json preserva os dados dos 10 compassos. ev.json guarda os ataques do Rum e do Lé em amostras, índice silábico, frase, intensidade, compasso e posição na grade.
+
+## Decisões e verificação
+
+Matriz do Laboratório de Atabaque Integral, revisão 9614651, sala-0 a sala-3. Rumpi e Gan estéreo PCM 24 bits em FLAC sem perdas. A matriz vocal tem quatro vozes. A a D seguem as famílias do Rum e os outros instrumentos acompanham os mesmos compassos. Na virada, DAR é antecipado entre COR e o primeiro TÔ. Os dois TÔ vêm de tomadas diferentes do canto. O Lé tem cinco ataques por compasso, nos índices 0, 3, 6, 9 e 11, com microtempo individual. A sequência de sete atravessa o início do compasso seguinte.
+
+Testado em Chromium com telas 390 × 844 e 844 × 390. Conferir ainda no Safari e no Android físicos, sobretudo latência de saída por Bluetooth, contato do indicador e pronúncia no andamento final. A cena usa animação 2D por recortes e poses, com expressões parciais. A partitura é uma grade de símbolos, sem fac-símile. Para evoluir, ampliar as poses faciais e revisar a virada com o autor. Manter a pasta do laboratório original intacta.
