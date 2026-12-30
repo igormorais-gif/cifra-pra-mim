@@ -62,6 +62,27 @@ function sustainCom(source){
  }
  return out
 }
+// Sustain the end of LAN from its own voiced cycles, not a new syllable.
+ // The original DO transient begins after 560 ms: leave it exactly in place.
+ function clarifyLan(source){
+  const out=source.slice(),start=522*24,end=558*24,lag=436;
+  for(let j=start;j<end;j++){
+   const ms=j/24;
+   const blend=Math.sin(clamp((ms-522)/9)*Math.PI/2)**2*
+    Math.cos(clamp((ms-546)/12)*Math.PI/2)**2;
+   out[j]+=(source[j-lag]*.94-out[j])*blend;
+  }
+  // Gentle vowel presence, with identical processing L/R and a tapered window.
+  let slow=0,fast=0;
+  const a=1-Math.exp(-2*Math.PI*1050/S),b=1-Math.exp(-2*Math.PI*3100/S);
+  for(let j=300*24;j<558*24;j++){
+   slow+=a*(out[j]-slow);fast+=b*(out[j]-fast);
+   const ms=j/24,w=Math.sin(clamp((ms-352)/18)*Math.PI/2)**2*
+     Math.cos(clamp((ms-542)/16)*Math.PI/2)**2;
+   out[j]=out[j]+.23*w*(fast-slow);
+  }
+  return out;
+ }
 function build(){
  // Third A in the eight-bar form. Copy the entire approved response, including
  // the final TU that crosses the barline, before applying tempo changes.
@@ -88,7 +109,7 @@ function build(){
   })
   return y
  }):i?tr:tr.map(x=>{
-  const response=sustainCom(x.subarray(ref,ref+size))
+  const response=sustainCom(clarifyLan(x.subarray(ref,ref+size)))
   const y=new Float32Array(cycle)
   // The previous phrase sings TU over beat one. Switch at the next BO.
   order.forEach((b,k)=>{
@@ -199,6 +220,6 @@ function frame(now){
  grade(bar,t,a,b)
  let time=(story+d)/S,u=0
 
- draw(started?time:now/1000,u,a,b,started&&channels[0].on,started&&channels[2].on,eventAt(rows[2],t),started&&channels[1].on)
+ draw(started?time:now/1000,u,a,b,started&&channels[0].on,started&&channels[2].on,eventAt(rows[2],t),started&&channels[1].on,eventAt(rows[3],t),started&&channels[3].on)
  requestAnimationFrame(frame)
 }
