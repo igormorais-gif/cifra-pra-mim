@@ -35,16 +35,36 @@ dialog{background:#1a1834;color:#ffeacf;border:1px solid #a6807e;border-radius:2
 #score b{background:var(--ink,transparent);padding:2px 3px;color:white;border-radius:3px}
 @media(orientation:landscape) and (max-height:620px){.tonekey{display:none}}
 @media(max-height:740px) and (orientation:portrait){#scene{max-height:calc(100svh - 315px)}#lyrics{margin:7px auto}}
+
+fieldset{border:1px solid #ffcf8844;border-radius:16px;margin:16px 0}fieldset output{width:46px;text-align:right}
+[data-tone=gan]{--ink:#795617;--shine:#ffe073}
+#lyrics .line{grid-template-columns:1.74fr repeat(4,3fr);gap:clamp(3px,1vw,8px)}
+#lyrics .line b{font-size:.88em}
+#lyrics .line span{height:clamp(24px,4svh,37px)}
+#lyrics{margin:7px auto;font-size:clamp(9px,2.72vw,17px)}
+#scene{max-height:calc(100svh - 334px);width:min(100%,calc((100svh - 334px)*1.5))}
+@media(max-aspect-ratio:3/4){#scene{width:100%;max-height:calc(100svh - 328px)}}
+@media(orientation:landscape) and (max-height:620px){
+#book{display:grid;grid-template-columns:50% 50%;grid-template-rows:auto auto;align-content:center}
+#scene{grid-row:1/3;width:100%;max-height:100svh;aspect-ratio:1.23;align-self:center}
+#lyrics{position:static;width:100%;align-self:end;margin-bottom:8px;padding:5px;font-size:clamp(9px,1.3vw,14px)}
+nav{position:static;gap:4px;align-self:start;margin:4px 0}
+nav .gold{font-size:16px;padding:10px}
+}
 </style>
 <body><main id="door"><canvas id="space"></canvas><div id="gate"><h1>Acorda <em>Prin!</em></h1><p>Uma aventura ao som do Barravento</p><form><input id="pass" type="password" required placeholder="Senha da família" aria-label="Senha da família" autocomplete="current-password"><button class="gold" id="enter">Abrir a história</button><output id="msg" aria-live="polite"></output></form></div></main>
 <main hidden id="book"><h1>Acorda <em>Prin!</em><svg viewBox="0 0 60 40"><path fill="#ffce6c" d="M8 36L2 6L20 19L30 1L40 19L58 6L52 36Z"/></svg></h1><div id="scene"><canvas width="1536" height="1024" id="art" aria-label="Nilo canta ao lado de sua mãe, a Princesa Carol, deitada sobre o atabaque"></canvas><button id="music" aria-label="Painel musical"><svg viewBox="0 0 24 24" stroke="#ffe5ba" stroke-width="2"><path d="M2 6H22M2 12H22M2 18H22"/><circle cx="7" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg></button></div>
 <div id="lyrics"><div></div><div></div></div>
 <nav><button id="sleep" hidden aria-label="Deixa ela dormir">☾<small>Dormir</small></button><button class="gold" id="play">▷ Acordar a Prin!</button><button hidden id="again" aria-label="Mais uma vez!">↻<small>De novo</small></button></nav></main>
 <dialog id="panel"><button id="close">Fechar</button><h2>Barravento · 12/8</h2><div id="mix"></div>
+<fieldset><legend>Tambores atrás da voz</legend>
+<label>Rum<input type="range" id="peleRum" max="180" value="100"><output>100%</output></label>
+<label>Lé<input type="range" id="peleLe" max="180" value="100"><output>100%</output></label>
+<small>Em 0% fica só a voz de Nilo. Solo e Mute controlam o conjunto de cada linha.</small></fieldset>
 <label>Rum <select id="section"><option>A A A B | A A A B</option><option>Só A</option><option>Só B</option></select></label>
 <label>Andamento <input type="range" id="speed" min="75" max="120" step="5" value="100"><output id="rate">100%</output></label>
 
 <label><input type="checkbox" checked id="repeat">Repetir trecho</label><label><input type="checkbox" checked id="show">Mostrar sílabas</label>
 <button id="reset">Restaurar mixagem</button> <button onclick="location.reload()">Trancar</button>
-<h3 id="bar"></h3><div id="score"></div><small>● grave · X médio · | pulso · ▲ Gan · ponto indica pausa</small><p>O Lé atravessa o compasso. Depois de TU KA TU KA KU, os próximos TU KA iniciam a nova célula.</p></dialog>
-<script src="tempo.js"></script><script src="app.js?v=6"></script><script src="palco.js?v=6"></script></body></html>
+<h3 id="bar"></h3><div id="score"></div><small>● grave · X médio · | pulso · ▲ Gan · ponto indica pausa</small><p>No Gan, TU e KU alternam nos ataques como guia de leitura. O som é o do instrumento.</p><p>O Lé atravessa o compasso. Depois de TU KA TU KA KU, os próximos TU KA iniciam a nova célula.</p></dialog>
+<script src="tempo.js"></script><script src="app.js?v=7"></script><script src="palco.js?v=7"></script></body></html>
