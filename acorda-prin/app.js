@@ -1,11 +1,11 @@
-const $=s=>document.getElementById(s), S=24000,B=49056,mod=(x,n)=>(x%n+n)%n,clamp=x=>Math.max(0,Math.min(1,x)),names=['Rum','Rumpi','Lé','Gan'],pictures={},tracks=[],channels=[],phrases=['BO RA PRIN A COR DAR','TÔ FA LAN DO COM TU','TU KA TU KA KU TU KA','TÔ TÔ FA LAN DO COM TU'].map(s=>s.split(' '))
+const $=s=>document.getElementById(s), S=24000,B=49056,mod=(x,n)=>(x%n+n)%n,clamp=x=>Math.max(0,Math.min(1,x)),names=['Rum','Rumpi','Lé','Gan'],pictures={},tracks=[],channels=[],phrases=['BO RA PRIN A COR DAR','TÔ FA LAN DO COM TU','TU KA TU KA KU TU KA','TU TÔ FA LAN DO COM TU'].map(s=>s.split(' '))
 let ctx,events,score,ids,rows,len,scale=1,clock=0,story=0,start=0,playing=false,started=false,group=[],liveBuffer=[],lastBar=-1,ready=false
 const decode=new TextDecoder()
 async function openStory(pass){
  let bytes
  if(window.archive)bytes=Uint8Array.from(atob(window.archive),x=>x.charCodeAt(0))
  else{
- const chunks=await Promise.all(Array.from({length:12},async(_,i)=>{const r=await fetch('cel'+String(i).padStart(2,'0'));if(!r.ok)throw Error('Arquivo indisponível');return r.arrayBuffer()}))
+ const chunks=await Promise.all(Array.from({length:14},async(_,i)=>{const r=await fetch('lua'+String(i).padStart(2,'0'));if(!r.ok)throw Error('Arquivo indisponível');return r.arrayBuffer()}))
  bytes=new Uint8Array(await new Blob(chunks).arrayBuffer())
  }
  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey'])
@@ -93,7 +93,7 @@ function grade(bar,t,a,b){
  if(root.dataset.id!==String(ix)){
   root.dataset.id=ix
   let rum=['TU',...phrases[0],...phrases[1].slice(0,5)]
-  if(turn)rum=['TU','BO','RA','PRIN','A',['COR','DAR'],...phrases[3].slice(0,6)]
+  if(turn)rum=['TU','BO','RA','PRIN','A','COR',...phrases[3].slice(0,6)]
   let le=score[2][ix].marks.split('').map((m,i)=>m==='.'?'·':i===11?'KU':i%6===0?'TU':'KA')
   root.innerHTML=['12/8','Rum','Lé'].map((label,i)=>'<div class="line"><b>'+label+'</b>'+[0,1,2,3].map(j=>'<div class="beat">'+(i===0?j+1:(i===1?rum:le).slice(j*3,j*3+3).map(v=>'<span>'+[v].flat().map(z=>'<i>'+z+'</i>').join('')+'</span>').join(''))+'</div>').join('')+'</div>').join('')
  }
@@ -103,7 +103,7 @@ function grade(bar,t,a,b){
   let enabled=channels[k].on
   line.style.opacity=enabled?1:.35
   let slot=e.slot%12
-  if(k===0&&e.g===0&&e.j===5&&turn)slot=5
+
   let active=started&&enabled&&e.dt<(k===2?.31:.19)
   for(let [i,cell] of line.querySelectorAll('span').entries()){
    cell.classList.toggle('here',started&&col===i)
