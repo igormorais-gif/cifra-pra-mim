@@ -24,6 +24,7 @@ function initArt(){
  piece('farDorsum',7,'M477 646 Q532 616 584 587 Q598 579 611 578 L620 594 L624 605 Q627 630 640 644 Q647 656 634 670 L625 676 Q627 687 614 693 Q599 701 585 695 Q575 691 583 685 Q551 703 519 705 L492 727 L465 710Z',455,565,200,180,.8)
  const dorsum=layers.farDorsum[0],dg=dorsum.getContext('2d');dg.setTransform(1,0,0,1,0,0);dg.globalCompositeOperation='destination-in'; const fade=dg.createLinearGradient(65,0,101,0);fade.addColorStop(0,'rgba(0,0,0,0)');fade.addColorStop(1,'rgba(0,0,0,1)');dg.fillStyle=fade;dg.fillRect(0,0,dorsum.width,dorsum.height);dg.globalCompositeOperation='source-over'
  piece('farWrist',8,'M557 409 L575 365 Q582 357 598 351 Q611 347 622 345 L630 354 Q626 374 613 390 L601 403 L583 418Z',545,305,100,130,1.5)
+ piece('leftThumb',8,'M596 338 Q604 322 622 307 Q641 293 647 282 Q654 277 656 286 Q658 299 643 315 Q631 329 614 342Z',590,270,78,80,.9)
  piece('farDigit',7,'M590 584 Q608 578 633 576 Q674 572 708 573 Q720 573 719 582 Q716 593 700 596 L660 600 Q641 606 632 607 Q621 603 613 597 L598 600Z',580,565,150,50,.4)
 
  piece('carolIndex',2,'M1238 548 Q1256 552 1270 565 Q1285 578 1290 587 Q1295 598 1285 599 Q1274 600 1265 591 L1245 578 L1236 570Z',1228,540,80,70)
@@ -74,7 +75,7 @@ function dorsalDigit(x,y,pressure,middle){
  c.translate(-613,-592);paint('farDigit');c.restore();
 }
 function dorsalHand(g){
- c.save();c.translate(582,391);c.rotate(-.10);c.scale(.77,.68);c.translate(-530,-660);
+ c.save();c.translate(582,391);c.rotate(-.10);c.scale(.77,.68);c.rotate(-.42);c.scale(1,-1);c.rotate(.42);c.translate(-530,-660);
  // The middle digit mounts below the index; the original remaining three
  // fingers and thumb shading stay in the intact painted dorsum.
  dorsalDigit(617,610,g.middle,true);
@@ -98,15 +99,18 @@ function upperArm(r,on,g){
  pivot(477,584,.039*h-.018*back)
  paint('farArm')
  pivot(578,386,-.13*h-.027*back)
- paint('farWrist');dorsalHand(g)
+ paint('farWrist');
+ c.save();c.translate(615,394);c.rotate(.99);c.scale(.98,.90);c.translate(-612,-332);paint('leftThumb');c.restore();
+ dorsalHand(g)
  const isMiddle=g.active==='middle',press=isMiddle?g.middle:g.index;
  // Same geometric transform as the painted finger tip, including wrist bend.
  const rot=(isMiddle?-.045:0)+(1-press)*(isMiddle?.13:-.16);
  const ext=(.84+.16*press)*(isMiddle?1.01:1);
  const sx=(isMiddle?617:613)+Math.cos(rot)*105*ext-Math.sin(rot)*(-10);
  const sy=(isMiddle?610:592)+Math.sin(rot)*105*ext+Math.cos(rot)*(-10);
- const tipX=582+.77*(sx-530)*cos(-.10)-.68*(sy-660)*sin(-.10);
- const tipY=391+.77*(sx-530)*sin(-.10)+.68*(sy-660)*cos(-.10);
+ const hx=(sx-530)*cos(-.84)+(sy-660)*sin(-.84),hy=(sx-530)*sin(-.84)-(sy-660)*cos(-.84);
+ const tipX=582+.77*hx*cos(-.10)-.68*hy*sin(-.10);
+ const tipY=391+.77*hx*sin(-.10)+.68*hy*cos(-.10);
  if(on&&r.dt<.068){
   c.globalAlpha=(1-r.dt/.068)*(.35+.45*r.v)
   c.strokeStyle='#ffe18e';c.lineWidth=3;c.lineCap='round'
